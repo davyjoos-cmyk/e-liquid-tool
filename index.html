@@ -17,7 +17,7 @@
 </head>
 <body>
 <div class="app">
-<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs">Master Edition v5.10.0</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="qf" onclick="qfOpen()" aria-label="Opgevuld loggen" title="Opgevuld loggen" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">💧</button><button id="th" onclick="toggleTheme()">🌙</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
+<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs">Master Edition v5.11.0</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="qf" onclick="qfOpen()" aria-label="Opgevuld loggen" title="Opgevuld loggen" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">💧</button><button id="th" onclick="toggleTheme()">🌙</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
 
 <div id="tab-calc" class="pane on">
 <div class="card">
@@ -74,6 +74,7 @@
 <div class="card" id="podCard"><div class="ch"><span class="ct">🔧 Pods en toestellen</span></div><p class="note">Elk toestel krijgt zijn eigen teller, ook als je er twee van hetzelfde model hebt. Je ziet hoe oud de pod is, hoe lang ze gemiddeld meegaan en wat het kost.</p><div id="podBody"></div></div>
 <div class="card" id="piCard"><div class="ch"><span class="ct">📦 Podvoorraad</span></div><p class="note">Houd bij hoeveel pods je van elk type hebt. Koppel een type aan een toestel, dan gaat de voorraad automatisch omlaag bij elke pod-wissel.</p><div id="piBody"></div></div>
 <div class="card" id="wkCard"><div class="ch"><span class="ct">📅 Kosten en weekoverzicht</span></div><div id="wkBody"></div></div>
+<div class="card" id="trCard"><div class="ch"><span class="ct">📈 Trends</span></div><div id="trBody"></div></div>
 <div class="card" id="fuCard" style="display:none"><div class="ch"><span class="ct">🗓️ Opvolging</span></div><div id="fuBody"></div></div>
 <div class="card"><div class="ch"><span class="ct">🔔 Aandachtspunten</span></div><div id="dAlerts"></div></div>
 <div class="card"><div class="ch"><span class="ct">⏳ Hoelang reikt je voorraad</span></div><div class="fg"><label>Je verbruik (ml per dag)</label><input type="number" id="pDay" step="0.5" min="0" oninput="savePrice()"></div><div id="dRun" class="note"></div></div>
@@ -226,7 +227,7 @@
 <div id="sec-backup" style="display:flex;flex-direction:column;gap:14px"><div class="sec-h">📂 Backup en telefoon</div><div class="card"><div class="ch"><span class="ct">📲 Op je telefoon gebruiken</span></div><div class="note" style="line-height:1.6"><b>Android (Chrome):</b> open de app via je eigen https-link, tik op ⋮ → <i>App installeren</i> of <i>Toevoegen aan startscherm</i>.<br><b>iPhone (Safari):</b> open de link, tik op het deel-icoon → <i>Zet op beginscherm</i>.<br>Daarna start hij als eigen app, werkt offline en bewaart alles op je telefoon. Maak regelmatig een backup: wis je de browsergegevens, dan verdwijnt ook je data.</div><button class="b2" id="inst2" onclick="doInstall()" style="display:none">📲 Nu installeren</button></div><div class="card">
  <div class="ch"><span class="ct">📂 Backup</span></div><p class="note">Exporteer recepten, voorraad en steep-batches als .json. Op je telefoon opent dit het deelmenu, zodat je het naar Drive, iCloud of Bestanden kunt sturen.</p>
  <div class="fg" style="margin-bottom:10px"><label>Back-upherinnering</label><select id="bkInt" onchange="bkSet(this.value)"><option value="1">Elke dag</option><option value="3">Elke 3 dagen</option><option value="7">Elke week</option><option value="14">Om de 2 weken</option><option value="30">Elke maand</option><option value="0">Uit</option></select><div class="sub" id="bkInfo" style="margin-top:4px"></div></div>
-<button class="b1" style="margin-bottom:14px" onclick="exportBackup()">💾 Exporteer backup</button>
+<button class="b1" style="margin-bottom:14px" onclick="exportBackup()">💾 Exporteer backup</button><button class="b2" style="margin-bottom:14px" onclick="bkDrive()">☁️ Back-up naar Google Drive (via deelmenu)</button>
  <div id="stSt" class="note" style="margin-bottom:10px">…</div><button class="b2" style="margin-bottom:14px" onclick="persistAsk(true)">🔒 Beveilig opslag</button>
  
  <div class="g2" style="margin-bottom:14px"><button class="b2" onclick="csvOut('inv')">📄 Voorraad (CSV)</button><button class="b2" onclick="csvOut('log')">📄 Mixlog (CSV)</button><button class="b2" onclick="csvOut('rec')">📄 Recepten (CSV)</button><button class="b2" onclick="csvOut('steep')">📄 Steep (CSV)</button></div>
