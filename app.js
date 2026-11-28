@@ -2037,7 +2037,7 @@ function spGo(){const p=spPlan();if(!p)return toast('⚠️ Kies eerst een liqui
 
 /* ===== v5.9.5: pods en coils per toestel bijhouden ===== */
 const POD_D=14,podLife=d=>+d.life||POD_D,podCur=d=>{const p=(d.pods||[]).slice(-1)[0];return p&&!p.end?p:null};
-const podAgeD=p=>(Date.now()-p.t)/864e5,podHist=d=>(d.pods||[]).filter(p=>p.end);
+const podAgeD=p=>(Date.now()-p.t)/864e5,podHist=d=>(d.pods||[]).filter(p=>p.end&&p.end-p.t>=6*36e5);
 function podAvg(d){const h=podHist(d);return h.length?h.reduce((a,p)=>a+(p.end-p.t)/864e5,0)/h.length:null}
 function podState(d){const p=podCur(d);if(!p)return{k:'none',t:'Geen pod',c:'var(--tx)'};const a=podAgeD(p),L=podLife(d),LM=+d.lifeMl||0,mlu=LM?pfSum(pfSince(d,p.t)):0,r=Math.max(a/L,LM?mlu/LM:0);return r>=1?{k:'red',t:'🔴 Vervangen',c:'#fb7185',a,L,p,r}:r>=.8?{k:'orange',t:'🟠 Bijna',c:'var(--am)',a,L,p,r}:{k:'green',t:'🟢 Goed',c:'var(--ok)',a,L,p,r}}
 const podFmt=t=>new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'short'});
@@ -2111,7 +2111,7 @@ const piGet=id=>podinv.find(x=>String(x.id)===String(id));
 function piDays(x){const ds=devs.filter(d=>String(d.podType)===String(x.id));if(!ds.length||!(+x.qty>0))return null;const rate=ds.reduce((s,d)=>s+1/(podAvg(d)||podLife(d)),0);return rate>0?+x.qty/rate:null}
 function piLow(x){const dl=piDays(x),ld=lsNum('vape_podlead',14);return +x.qty<=+x.min||(ld>0&&dl!=null&&dl<=ld)}
 const piTgt=x=>+x.tgt>0?+x.tgt:Math.max(6,(+x.min||0)*3);
-function piStats(x){const P=[];devs.forEach(d=>(d.pods||[]).forEach(p=>{if(p.end&&String(p.type)===String(x.id))P.push({d,p})}));if(!P.length)return null;
+function piStats(x){const P=[];devs.forEach(d=>(d.pods||[]).forEach(p=>{if(p.end&&p.end-p.t>=6*36e5&&String(p.type)===String(x.id))P.push({d,p})}));if(!P.length)return null;
  const days=P.reduce((s,o)=>s+(o.p.end-o.p.t)/864e5,0)/P.length,fl=P.map(o=>pfSince(o.d,o.p.t,o.p.end)),ml=fl.reduce((s,a)=>s+pfSum(a),0)/P.length,nf=fl.reduce((s,a)=>s+a.length,0)/P.length;
  return{n:P.length,days,ml,nf,perDay:+x.price>0&&days>0?x.price/days:null}}
 function piOrder(){const L=podinv.filter(piLow).map(x=>({x,q:Math.max(1,piTgt(x)-(+x.qty||0))}));if(!L.length)return'';let tot=0;
