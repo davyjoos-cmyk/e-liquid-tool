@@ -17,7 +17,7 @@
 </head>
 <body>
 <div class="app">
-<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs">Master Edition v5.9.1</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="th" onclick="toggleTheme()">🌙</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
+<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs">Master Edition v5.9.2</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="th" onclick="toggleTheme()">🌙</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
 
 <div id="tab-calc" class="pane on">
 <div class="card">
@@ -71,6 +71,7 @@
 </div>
 <div id="tab-today" class="pane">
 <div class="card"><div class="ch"><span class="ct">📅 Vandaag</span><span class="sub" id="todayD"></span></div><div id="today"></div></div>
+<div class="card" id="fuCard" style="display:none"><div class="ch"><span class="ct">🗓️ Opvolging</span></div><div id="fuBody"></div></div>
 <div class="card"><div class="ch"><span class="ct">🔔 Aandachtspunten</span></div><div id="dAlerts"></div></div>
 <div class="card"><div class="ch"><span class="ct">⏳ Hoelang reikt je voorraad</span></div><div class="fg"><label>Je verbruik (ml per dag)</label><input type="number" id="pDay" step="0.5" min="0" oninput="savePrice()"></div><div id="dRun" class="note"></div></div>
 </div>
@@ -103,7 +104,7 @@
  <div class="g2"><div class="fg"><label>Stijl</label><select id="gStyle" onchange="saveCfg()"><option value="watercolor">Aquarel</option><option value="neon">Neon synthwave</option><option value="vintage">Vintage poster</option><option value="vector">Platte vector</option><option value="oilpaint">Olieverf</option><option value="pop">Pop-art</option></select></div>
  <div class="fg"><label>Model</label><input id="gModel" oninput="saveCfg()"></div></div>
  <label style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="gAuto" onchange="saveCfg()" style="width:auto"> Automatisch genereren voor nieuwe recepten</label>
- <button class="b1" id="gBtn" onclick="genAI()">✨ Genereer AI-achtergrond</button><div class="note" id="gStat" style="margin-top:8px"></div></div><div class="card"><div style="display:flex;justify-content:center"><canvas id="lblCanvas" style="max-width:100%;height:auto;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.4);background:#fff"></canvas></div><div class="note" id="lblInfo" style="text-align:center;margin:10px 0 0"></div></div><div class="card"><div class="ch"><span class="ct">🤖 Instructie voor Gemini</span></div>
+ <button class="b1" id="gBtn" onclick="genAI()">✨ Genereer AI-achtergrond</button><div class="note" id="gStat" style="margin-top:8px"></div></div><div class="card"><div style="display:flex;justify-content:center"><canvas id="lblCanvas" style="max-width:100%;height:auto;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.4);background:#fff"></canvas></div><div class="note" id="lblInfo" style="text-align:center;margin:10px 0 0"></div><div id="lblCheck" style="margin-top:8px"></div></div><div class="card"><div class="ch"><span class="ct">🤖 Instructie voor Gemini</span></div>
   <div class="g2"><div class="fg"><label>Wat moet Gemini maken?</label><select id="gMode"><option value="full">Volledig etiket</option><option value="bg">Alleen achtergrondfoto</option></select></div>
   <div class="fg"><label>Stijl van de foto</label><select id="gArt"><option>zwart-wit fotografie</option><option>gravure / lijntekening</option><option>linoleumsnede (linocut)</option><option>halftone krantenstijl</option><option>vintage apothekersillustratie</option><option>minimalistische vectorillustratie</option></select></div></div>
   <textarea id="gPrompt" rows="12" readonly></textarea>
@@ -138,6 +139,7 @@
 <div class="card"><div class="ch"><span class="ct">Aroma-bibliotheek</span></div><p class="note">Tik op ✎ bij een aroma voor aanbevolen %, maximum, steep, prijs en VG/PG-basis. De calculator gebruikt dit voor waarschuwingen, echte kosten en een nauwkeurigere VG/PG-berekening. De voorbeeldwaarden zijn indicatief: controleer ze bij je leverancier.</p>
   <div class="g2" style="margin-bottom:10px"><input id="invName" placeholder="Naam" autocomplete="off" list="aromaDL"><input type="number" id="invMl" placeholder="Volume (ml)"></div><div class="g2" style="margin-bottom:10px"><select id="invKindSel"><option value="">Soort: aroma</option><option value="add">Soort: additief</option></select><span></span></div><div class="g2" style="margin-bottom:10px"><input type="number" id="invSize" placeholder="Flesjesgrootte (ml)" list="flSizes"><input type="number" id="invPrice" placeholder="Prijs flesje (€)" step="0.01"></div><datalist id="aromaDL"></datalist><datalist id="flSizes"><option value="10"><option value="15"><option value="30"><option value="50"><option value="60"><option value="100"><option value="120"></datalist>
   <button class="b1" onclick="addInv()">+ Toevoegen</button></div>
+<div class="card" id="laCard"><div class="ch"><span class="ct">🧳 Lade-etiket</span></div><p class="note">Een etiket voor een koffer, lade of kamer, met een QR-code naar de inhoud. Het formaat volgt je etiketinstelling (Recepten › Etiket).</p><div class="fg"><label>Kamer › koffer</label><select id="laSel" onchange="laRender()"></select></div><div style="text-align:center"><canvas id="laCv" style="max-width:100%;border:1px solid var(--bd);background:#fff"></canvas></div><div class="note" id="laInfo" style="text-align:center"></div><div style="display:flex;gap:8px;margin-top:8px"><button class="b2" style="flex:1" onclick="laPng()">⬇️ PNG</button><button class="b2" style="flex:1" onclick="laPrint()">🖨️ Print</button></div></div>
 <div class="card" id="shopCard"><div class="ch"><span class="ct">🛒 Samen bestellen</span></div><p class="note">Bijna-op-aroma's en verlanglijst, gegroepeerd per webshop. Vul per aroma een webshop in via ✎ om te groeperen.</p><div id="shopBody"></div></div>
 <div class="card" id="gBulkCard"><div class="ch"><span class="ct">🤖 Lege velden aanvullen</span></div><div id="gBulk"></div></div>
 <div class="card" id="lqCard"><div class="ch"><span class="ct">🍶 Liquids tussen je aroma's</span></div><p class="note">Staan er kant-en-klare liquids in je aroma-database? Zoek ze op via de omschrijving ("liquid" of "reeds gemengd") en verplaats ze naar het tabblad Liquids.</p><button class="b2" style="width:100%" onclick="lqScan()">🔍 Zoek liquids in aroma-database</button><div id="lqOut" style="margin-top:8px"></div></div>

@@ -21,7 +21,7 @@ const presets=[
 const TABS=[['calc','🧪','Mixen'],['today','📅','Vandaag'],['saved','📖','Recepten'],['suggest','💡','Ideeën'],['inv','📦','Voorraad'],['liq','🍶','Liquids'],['dash','📊','Stats']];
 $('nav').innerHTML=TABS.map(([id,i,l],n)=>`<button data-tab="${id}" class="${n?'':'on'}"><i>${i}</i>${l}</button>`).join('');
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)switchTab(b.dataset.tab)};
-const R={fles:()=>renderBottle(),liq:()=>{renderLiquids();renderSteep();renderBottle()},calc:()=>calcCorrection(),today:()=>{renderToday();renderDash();checkBadges()},dash:()=>{try{bkInfo()}catch{}renderDash();renderBadges();checkBadges();renderToday();renderLog()},suggest:()=>{try{gRender()}catch{}nRender();renderTaste();renderSuggestions();renderMatcher();renderCook();renderMyTaste();renderBuy();ingFill();renderInvMap()},inv:()=>{try{gBulkInfo();shopRender()}catch{}},saved:()=>{renderSaved();renderCmp();updateLabel()},label:()=>{updateLabel();autoAI()},correct:()=>calcCorrection(),steep:()=>renderSteep()};
+const R={fles:()=>renderBottle(),liq:()=>{renderLiquids();renderSteep();renderBottle()},calc:()=>calcCorrection(),today:()=>{try{fuRender()}catch{}renderToday();renderDash();checkBadges()},dash:()=>{try{bkInfo()}catch{}renderDash();renderBadges();checkBadges();renderToday();renderLog()},suggest:()=>{try{gRender()}catch{}nRender();renderTaste();renderSuggestions();renderMatcher();renderCook();renderMyTaste();renderBuy();ingFill();renderInvMap()},inv:()=>{try{gBulkInfo();shopRender();laInit()}catch{}},saved:()=>{renderSaved();renderCmp();updateLabel()},label:()=>{updateLabel();autoAI()},correct:()=>calcCorrection(),steep:()=>renderSteep()};
 function toggleTheme(){const d=document.documentElement,l=d.dataset.theme==='dark';d.dataset.theme=l?'light':'dark';$('th').textContent=l?'☀️':'🌙'}
 ['recipeName','targetMl','targetNic','targetVg','nicBaseMg','nicBaseVg'].forEach(id=>$(id).addEventListener('input',calculate));
 ['cMl','cNic','tNic','cRatio'].forEach(id=>$(id).addEventListener('input',calcCorrection));
@@ -388,7 +388,7 @@ function post(cv,mode){
  x.putImageData(d,0,0);return cv}
 function drawLabel(W,H,mode){
  const th=$('bgTheme').value,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
- if(gemImg){const k=Math.max(W/gemImg.width,H/gemImg.height),dw=gemImg.width*k,dh=gemImg.height*k;x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(gemImg,(W-dw)/2,(H-dh)/2,dw,dh);qrOverlay(x,W,H);return post(cv,mode)}
+ if(gemImg){const k=Math.max(W/gemImg.width,H/gemImg.height),dw=gemImg.width*k,dh=gemImg.height*k;x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(gemImg,(W-dw)/2,(H-dh)/2,dw,dh);window._lblSkip=0;qrOverlay(x,W,H);return post(cv,mode)}
  const s=Math.min(W,H)/600*(H<W?1.3:1),m=Math.round(Math.min(W,H)*.045),c=calc(),art=th==='art',pr=blend.length?aromaProfile():flavors.filter(f=>f.name).map(f=>({name:f.name,pct:f.pct}));
  const nic=num('targetNic'),pct=(nic/10).toLocaleString('nl-BE',{maximumFractionDigits:2}),name=($('recipeName').value||'Custom DIY').toUpperCase(),o=$('lblOwner').value.trim(),bt=$('lblBatch').value.trim(),warn=$('lblWarn').checked&&nic>0&&H>=300;
  if(art)x.drawImage(bgSource(W,H),0,0);else{x.fillStyle='#fff';x.fillRect(0,0,W,H)}
@@ -405,7 +405,7 @@ function drawLabel(W,H,mode){
  T(nic>0?`NICOTINE ${nic} MG/ML`:'NICOTINEVRIJ 0 MG/ML',19,yy);yy+=26*s;
  T(`${c.vg}VG / ${c.pg}PG  |  ${c.ml} ML  |  ${nicType==='salts'?'NIC SALT':'FREEBASE'}`,16,yy);yy+=14*s;
  x.lineWidth=2*s;x.beginPath();x.moveTo(m*1.7,yy);x.lineTo(W-m*1.7-(qr&&fy-22*s-qr.q<yy+6*s?rs:0),yy);x.stroke();yy+=26*s;
- pr.forEach(f=>{if(yy>fy-18*s)return;T('• '+f.name,15,yy,'left');T(f.pct+'%',15,yy,'right');yy+=24*s});rs=0;if(qr)qrDraw(x,qr,W-m-18*s-qr.q,fy-8*s-14*s-qr.q);
+ let sk=0;pr.forEach(f=>{if(yy>fy-18*s){sk++;return}T('• '+f.name,15,yy,'left');T(f.pct+'%',15,yy,'right');yy+=24*s});window._lblSkip=sk;rs=0;if(qr)qrDraw(x,qr,W-m-18*s-qr.q,fy-8*s-14*s-qr.q);
  panel(fy,fh);T(`DATUM ${today()}  |  STEEP ${$('lblSteep').value||0}D`,15,fy+34*s);
  if(o||bt)T([o&&'VOOR: '+o.toUpperCase(),bt&&bt.toUpperCase()].filter(Boolean).join('  |  '),13,fy+66*s);
  if(warn){
@@ -421,7 +421,7 @@ function renderLabel(){
  cv.width=sp.W;cv.height=sp.H;cv.getContext('2d').drawImage(src,0,0);cv.style.width=Math.min(sp.W*.7,560)+'px';
  const rt=gemImg?Math.abs(gemImg.width/gemImg.height/(sp.mw/sp.mh)-1):0;
  $('lblInfo').textContent=`${sp.mw} × ${sp.mh} mm · ${sp.W} × ${sp.H} px (300 dpi)`+(gemImg?(rt>.05?' · geïmporteerd etiket wordt bijgesneden: vraag Gemini om exact deze verhouding':' · geïmporteerd etiket'):'')+(window._qrNote||'');
- $('gPrompt').value=gemPrompt()}
+ $('gPrompt').value=gemPrompt();try{labCheck()}catch{}}
 function updateLabel(){if(!$('tab-saved').classList.contains('on'))return;cancelAnimationFrame(lraf);lraf=requestAnimationFrame(renderLabel)}
 function gemPrompt(){
  const{mw,mh,W,H}=labelSpec(),c=calc(),pr=blend.length?aromaProfile():flavors.filter(f=>f.name).map(f=>({name:f.name,pct:f.pct})),nic=num('targetNic'),pct=(nic/10).toLocaleString('nl-BE',{maximumFractionDigits:2});
@@ -440,8 +440,8 @@ function copyPrompt(){copy($('gPrompt').value,'📋 Instructie gekopieerd')}
 function loadGem(e){const f=e.target.files[0];if(!f)return;const i=new Image(),r=new FileReader();i.onload=()=>{gemImg=i;updateLabel();toast('📥 Etiket geïmporteerd')};r.onload=()=>{i.src=r.result};r.readAsDataURL(f)}
 const clearGem=()=>{gemImg=null;updateLabel();toast('Import verwijderd')};
 function exportCanvas(cv,name){cv.toBlob(async b=>{if(!b)return toast('❌ Afbeelding maken mislukt');b=await pngDpi(b).catch(()=>b);if(typeof saveFile==='function')saveFile(name,b);else outFile(name,b)},'image/png')}
-function downloadPNG(){bump('labels');const sp=labelSpec();exportCanvas(drawLabel(sp.W,sp.H,$('lblMode').value),`label_${($('recipeName').value||'liquid').replace(/\W+/g,'_')}_${sp.mw}x${sp.mh}mm.png`)}
-async function printLabel(){
+function downloadPNG(){if(!labGuard())return;bump('labels');const sp=labelSpec();exportCanvas(drawLabel(sp.W,sp.H,$('lblMode').value),`label_${($('recipeName').value||'liquid').replace(/\W+/g,'_')}_${sp.mw}x${sp.mh}mm.png`)}
+async function printLabel(){if(!labGuard())return;
  const sp=labelSpec(),u=drawLabel(sp.W,sp.H,$('lblMode').value).toDataURL('image/png');
  let st=$('pgStyle');if(!st){st=document.createElement('style');st.id='pgStyle';document.head.appendChild(st)}
  st.textContent=`@page{size:${sp.mw}mm ${sp.mh}mm;margin:0}`;
@@ -1799,10 +1799,10 @@ async function gAlt(i){const it=inventory[i];if(!it)return;const box=$('gAltOut-
   if(box)box.innerHTML=A.length?A.map(a=>`<div class="sub">🤖 <b>${esc(a.r.name)}</b>: ${esc(a.why||'')}</div>`).join('')+'<div class="sub" style="opacity:.7">AI-suggestie: proef eerst.</div>':'<div class="sub">Gemini vond geen duidelijk alternatief in je voorraad.</div>'}catch(e){if(box)box.innerHTML='<div class="sub" style="color:#fb7185">⚠️ '+esc(e.message)+'</div>'}}
 
 /* --- paneel --- */
-const GMODES=[['review','📝 Beoordelen','none'],['idea','💡 Idee','text','bijv. aardbei en room, zoet, 6 mg'],['adjust','🔧 Aanpassen','text','bijv. 6 mg nicsalt, 50/50, minder zoet'],['fault','🩺 Foutzoeker','text','bijv. proeft bitter of vlak, of droge keel'],['name','🏷️ Naam','none'],['notes','📈 Patronen','none'],['imp','📥 Importeer','text','plak recepttekst, of laat leeg en voeg in Gemini een foto toe'],['bon','🧾 Bon','none'],['lab','📷 Etiketfoto','none'],['clone','🧬 Kloon','text','naam en smaakomschrijving van de liquid die je wilt nabootsen'],['season','🍂 Seizoen','text','leeg = huidig seizoen, of bijv. kerst'],['mood','🌧️ Sfeer','text','bijv. regenachtige zondag']];
+const GMODES=[['review','📝 Beoordelen','none'],['idea','💡 Idee','text','bijv. aardbei en room, zoet, 6 mg'],['adjust','🔧 Aanpassen','text','bijv. 6 mg nicsalt, 50/50, minder zoet'],['fault','🩺 Foutzoeker','text','bijv. proeft bitter of vlak, of droge keel'],['name','🏷️ Naam','none'],['notes','📈 Patronen','none'],['imp','📥 Importeer','text','plak recepttekst, of laat leeg en voeg in Gemini een foto toe'],['bon','🧾 Bon','none'],['lab','📷 Etiketfoto','none'],['clone','🧬 Kloon','text','naam en smaakomschrijving van de liquid die je wilt nabootsen'],['season','🍂 Seizoen','text','leeg = huidig seizoen, of bijv. kerst'],['mood','🌧️ Sfeer','text','bijv. regenachtige zondag'],['rev','🔎 Omgekeerd','text','wat proef je? bijv. room, vers fruit, bittere kers'],['learn','📚 Leer van ander','text','plak een recept van een forum of site']];
 function gModes(){const el=$('gModes');if(!el)return;el.innerHTML=GMODES.map(([k,l])=>`<span class="chip${gMode===k?' on':''}" onclick="gMode='${k}';gModes()">${l}</span>`).join('');const m=GMODES.find(x=>x[0]===gMode),t=m[2],ph=m[3]||'';
  const keep=$('gTxt')?$('gTxt').value:'';$('gIn').innerHTML=(t==='text'||t==='both'?`<textarea id="gTxt" rows="3" placeholder="${esc(ph)}" style="margin-bottom:8px">${esc(keep)}</textarea>`:'')+(t==='both'||t==='img'?`<label style="display:block;margin-bottom:4px" class="sub">${t==='img'?'Foto van bestelbon of etiket':'Of een foto of screenshot (optioneel)'}</label><input type="file" id="gFile" accept="image/*" multiple style="margin-bottom:8px">`:'')+`<button class="b1" style="width:100%" onclick="gGo()">🤖 Vraag Gemini</button>`}
-function gGo(){const w=($('gTxt')?$('gTxt').value:'').trim();({review:()=>gReview(),idea:()=>gIdea(w),adjust:()=>gAdjust(w),fault:()=>gFault(w),name:()=>gName(),notes:()=>gNotes(),imp:()=>gImport(w),bon:()=>gBon(),lab:()=>gLabel(),clone:()=>gClone(w),season:()=>gSeason(w),mood:()=>gMood(w)})[gMode]()}
+function gGo(){const w=($('gTxt')?$('gTxt').value:'').trim();({review:()=>gReview(),idea:()=>gIdea(w),adjust:()=>gAdjust(w),fault:()=>gFault(w),name:()=>gName(),notes:()=>gNotes(),imp:()=>gImport(w),bon:()=>gBon(),lab:()=>gLabel(),clone:()=>gClone(w),season:()=>gSeason(w),mood:()=>gMood(w),rev:()=>gRev(w),learn:()=>gLearn(w)})[gMode]()}
 function gSave(){}
 function gStat(){}
 function gRender(){const c=$('gCard');if(!c)return;if(!$('gModes').innerHTML)gModes()}
@@ -1926,6 +1926,63 @@ function qrPick(q){window._qrNote='';if(!$('lblQr')||!$('lblQr').checked)return 
  for(const k of kinds){const r=QR.make(qrText(k));if(!r)continue;const mp=Math.floor(q/(r.n+8));if(mp>=3){window._qrNote=' · QR: '+(k==='short'&&$('lblQrC').value!=='short'?'kort (volledig past niet op dit formaat)':k==='short'?'kort':'volledig recept');return{r,mp,kind:k,q:mp*(r.n+8)}}}window._qrNote=' · QR past niet op dit formaat';return null}
 function qrDraw(x,qr,px,py){x.fillStyle='#fff';x.fillRect(px,py,qr.q,qr.q);x.fillStyle='#000';const o=qr.mp*4;for(let y=0;y<qr.r.n;y++)for(let c=0;c<qr.r.n;c++)if(qr.r.M[y][c])x.fillRect(px+o+c*qr.mp,py+o+y*qr.mp,qr.mp,qr.mp)}
 function qrOverlay(x,W,H){const q=Math.round(Math.min(W,H)*.24),qr=qrPick(q);if(!qr)return;const m=Math.round(Math.min(W,H)*.03);qrDraw(x,qr,W-m-qr.q,H-m-qr.q)}
+
+/* ===== v5.9.2: omgekeerd recept, leer van de ander, opvolging, lade-etiket, dubbelcheck ===== */
+function gRev(w){if(!w)return gOutSet('<p class="note">Beschrijf wat je proeft of wilt proeven, bijvoorbeeld "room, vers fruit, een bittere kers".</p>');return gRecs('Opdracht voor het omgekeerde recept klaarzetten',`Een hobbyist beschrijft een smaak: "${w}". Ontleed die in smaakbouwstenen (top-, midden- en basisnoten) en bouw recepten die dit zo goed mogelijk nabootsen.`)}
+async function gLearn(w){if(!w)return gOutSet('<p class="note">Plak een recept van een forum of site, bijvoorbeeld met aroma\'s en percentages.</p>');
+ await gRun('Opdracht om te vertalen klaarzetten',async()=>{const stock=gStock(200);
+  const j=await gText(`Een hobbyist vond dit recept:\n"""${w}"""\nVertaal het naar een versie die hij met zijn eigen voorraad kan mixen. Gebruik waar mogelijk dezelfde aroma's; vervang alleen wat hij niet heeft door het best passende aroma uit zijn voorraad.\nVoorraad: ${JSON.stringify(stock)}\nGeef JSON: {"naam":"...","uitleg":"korte samenvatting","vervangingen":[{"origineel":"naam uit het recept","vervanger":"exacte naam uit de voorraadlijst of null","reden":"kort"}],"nicotine_mg":getal of null,"vg_procent":getal of null,"aromas":[{"naam":"exacte naam uit de voorraadlijst","procent":getal}]}. Houd de percentages van het origineel aan. Zeg eerlijk als een aroma geen goede vervanger heeft.`,{json:true,t:.2});
+  const V=(Array.isArray(j.vervangingen)?j.vervangingen:[]),fl=gCleanFl(j.aromas),o={name:j.naam||'Vertaald recept',why:j.uitleg,nic:gClamp(j.nicotine_mg,0,50),vg:gClamp(j.vg_procent,0,100),flavors:fl};GR.list=[o];
+  return(V.length?`<div class="it" style="display:block"><b style="font-size:.86rem">🔄 Wat is vervangen</b>${V.slice(0,12).map(v=>`<div class="sub">${esc(v.origineel||'?')} → <b>${esc(v.vervanger||'geen goede vervanger')}</b>${v.reden?' · '+esc(v.reden):''}</div>`).join('')}</div>`:'')+(fl.length?gRecHTML(o,0):'<p class="note">Geen bruikbaar recept ontvangen.</p>')})}
+/* opvolging na twee weken */
+const FU_D=14;
+function fuDue(){const now=Date.now();return steep.filter(b=>{const age=(now-(b.start||b.id))/864e5,fu=b.fu||[];if(age<FU_D||age>90||fu.length>=3||fu.some(x=>x.v==='slecht')||(b.fuSnooze||0)>now)return false;return !fu.length||now-fu[fu.length-1].t>=FU_D*864e5})}
+function fuRender(){const c=$('fuCard');if(!c)return;const L=fuDue().slice(0,3);if(!L.length){c.style.display='none';return}c.style.display='';
+ $('fuBody').innerHTML=L.map(b=>{const age=Math.floor((Date.now()-(b.start||b.id))/864e5),last=(b.fu||[]).slice(-1)[0];return`<div class="it" style="display:block;margin-bottom:8px"><b style="font-size:.88rem">${esc(b.name)}</b><div class="sub">${age} dagen geleden gemixt${last?' · vorige keer: '+({goed:'nog top',minder:'minder'}[last.v]||last.v):''}. Hoe smaakt hij nu?</div><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="b2 sm" onclick="fuAns('${b.id}','goed')">😋 Nog top</button><button class="b2 sm" onclick="fuAns('${b.id}','minder')">😐 Minder</button><button class="b2 sm" onclick="fuAns('${b.id}','slecht')">🤢 Niet meer</button><button class="b2 sm" onclick="fuLater('${b.id}')">Later</button></div></div>`}).join('')}
+function fuAns(id,v){const b=steep.find(x=>String(x.id)===String(id));if(!b)return;(b.fu=b.fu||[]).push({t:Date.now(),v});store('vape_steep_master',steep);fuRender();toast(v==='goed'?'😋 Genoteerd: nog top':v==='minder'?'😐 Genoteerd: minder':'🤢 Genoteerd: niet meer')}
+function fuLater(id){const b=steep.find(x=>String(x.id)===String(id));if(!b)return;b.fuSnooze=Date.now()+2*864e5;store('vape_steep_master',steep);fuRender()}
+setTimeout(()=>{try{const n=fuDue().length;if(n)toast('🗓️ '+n+' batch'+(n>1?'es':'')+' om op te volgen (tab Vandaag)')}catch{}},4500);
+/* lade-etiket */
+function laList(){const T={};inventory.concat(liquids).forEach(x=>{if(!x||!(x.room||x.case))return;const r=x.room||NOROOM,c=x.case||NOCASE;T[JSON.stringify([r,null])]=1;T[JSON.stringify([r,c])]=1});return Object.keys(T).sort((a,b)=>a.localeCompare(b,'nl'))}
+function laInit(){const s=$('laSel');if(!s)return;const cur=s.value,L=laList();s.innerHTML=L.length?L.map(k=>{const[r,c]=JSON.parse(k);return`<option value='${esc(k)}'>${c===null?'🏠 '+esc(r)+' (hele kamer)':'🧳 '+esc(r)+' › '+esc(c)}</option>`}).join(''):'<option value="">Geen locaties ingesteld</option>';if(cur&&L.includes(cur))s.value=cur;laRender()}
+function laItems(r,c){return inventory.concat(liquids).filter(x=>x&&!x.wish&&(+x.ml||0)>0&&(x.room||NOROOM)===r&&(c===null||(x.case||NOCASE)===c)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'nl',{numeric:true}))}
+function laDraw(r,c,W,H){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),s=Math.min(W,H)/600*(H<W?1.3:1),m=Math.round(Math.min(W,H)*.045),I=laItems(r,c),title=c===null?r:r+' › '+c,tot=I.reduce((a,i)=>a+(+i.ml||0),0);
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.strokeStyle='#000';x.lineWidth=6*s;x.strokeRect(m/2,m/2,W-m,H-m);x.textBaseline='alphabetic';
+ const F=px=>{x.font=`bold ${Math.max(8,Math.round(px*s))}px "Courier New",monospace`},fit=(t,px,mw)=>{let p=px;F(p);while(p>9&&x.measureText(t).width>mw){p--;F(p)}return p};
+ let qr=null;const head=[title,'Inhoud (E-Liquid Lab, '+today()+'):'];let n=I.length;
+ const lines=k=>head.concat(I.slice(0,k).map(i=>i.name+' '+(+i.ml||0)+' ml')).concat(k<I.length?['… +'+(I.length-k)+' meer']:[]).join('\n'),qmax=Math.min(H*.45,W*.38);
+ for(let k=I.length;k>=0;k=k>40?k-10:k-1){const q0=QR.make(lines(k));if(!q0)continue;const mp=Math.floor(qmax/(q0.n+8));if(mp>=3){qr={r:q0,mp,q:mp*(q0.n+8),k};break}}
+ x.fillStyle='#000';x.textAlign='left';const tw=W-2*m-8*s;fit(title.toUpperCase(),34,tw);x.fillText(title.toUpperCase(),m*1.6,m*1.6+30*s);
+ F(15);x.fillText(`${I.length} item${I.length===1?'':'s'} · ${Math.round(tot)} ml`,m*1.6,m*1.6+58*s);
+ const lw=W-m*3.2-(qr?qr.q+14*s:0);let y=m*1.6+92*s,shown=0;F(15);
+ for(const i of I){if(y>H-m*1.6)break;const t='• '+i.name+' '+(+i.ml||0)+'ml';let tt=t;while(tt.length>6&&x.measureText(tt).width>lw)tt=tt.slice(0,-2);x.fillText(tt+(tt!==t?'…':''),m*1.6,y);y+=22*s;shown++}
+ if(shown<I.length){F(13);x.fillText('… +'+(I.length-shown)+' meer'+(qr&&qr.k>=I.length?' (staan wel in de QR)':''),m*1.6,Math.min(y,H-m*1.2))}
+ if(qr)qrDraw(x,qr,W-m*1.4-qr.q,H-m*1.4-qr.q);
+ return{cv,qr,n:I.length,shown}}
+function laRender(){const s=$('laSel'),cv=$('laCv'),info=$('laInfo');if(!s||!cv)return;if(!s.value){cv.style.display='none';info.textContent='Geef eerst bij je aroma\'s of liquids een kamer en koffer op (✎ of de bulk-bewerking).';return}cv.style.display='';const[r,c]=JSON.parse(s.value),sp=labelSpec(),d=laDraw(r,c,sp.W,sp.H);cv.width=sp.W;cv.height=sp.H;cv.getContext('2d').drawImage(d.cv,0,0);cv.style.width=Math.min(sp.W*.7,520)+'px';
+ info.textContent=`${sp.mw} × ${sp.mh} mm · ${d.n} item${d.n===1?'':'s'}`+(d.qr?(d.qr.k>=d.n?' · QR met alle inhoud':' · QR met de eerste '+d.qr.k+' items'):' · QR past niet op dit formaat')+(d.shown<d.n?' · lijst past niet volledig':'')}
+function laPng(){const s=$('laSel');if(!s||!s.value)return;const[r,c]=JSON.parse(s.value),sp=labelSpec();exportCanvas(laDraw(r,c,sp.W,sp.H).cv,'lade_'+(r+'_'+(c||'')).replace(/\W+/g,'_')+'.png')}
+async function laPrint(){const s=$('laSel');if(!s||!s.value)return;const[r,c]=JSON.parse(s.value),sp=labelSpec(),u=laDraw(r,c,sp.W,sp.H).cv.toDataURL('image/png');
+ let st=$('pgStyle');if(!st){st=document.createElement('style');st.id='pgStyle';document.head.appendChild(st)}st.textContent=`@page{size:${sp.mw}mm ${sp.mh}mm;margin:0}`;
+ let pa=$('pa');if(!pa){pa=document.createElement('div');pa.id='pa';document.body.appendChild(pa)}pa.innerHTML=`<img src="${u}" style="width:${sp.mw}mm;height:${sp.mh}mm;display:block">`;await pa.firstChild.decode().catch(()=>{});
+ try{window.print()}catch{toast('⚠️ Printen is hier niet beschikbaar: download de PNG en print die op 100%')}}
+/* dubbelcheck voor het etiket */
+function labIssues(){const c=calc(),r=curRecipe(),out=[],nic=+r.targetNic||0,fl=curList().filter(f=>f.name&&+f.pct>0),tot=fl.reduce((a,f)=>a+(+f.pct||0),0),st=+($('lblSteep')?$('lblSteep').value:0)||0;
+ if(!(c.ml>0))out.push(['e','Er is geen volume ingesteld.']);
+ if(nic>20)out.push(['e',`Nicotine ${nic} mg/ml ligt boven 20 mg/ml, de gebruikelijke wettelijke grens voor e-liquid in de EU.`]);
+ const sum=(c.nicMl||0)+(c.flMl||0)+(c.vgMl||0)+(c.pgMl||0)+(c.mixMl||0);if(c.ml>0&&Math.abs(sum-c.ml)>Math.max(.3,c.ml*.02))out.push(['w',`De delen tellen op tot ${sum.toFixed(1)} ml, niet ${c.ml} ml. Controleer je basis en premix.`]);
+ if(Math.abs((+c.vg||0)+(+c.pg||0)-100)>.6)out.push(['w',`VG en PG tellen op tot ${((+c.vg||0)+(+c.pg||0)).toFixed(0)}%, niet 100%.`]);
+ if(!fl.length)out.push(['w','Er staan geen aroma\'s op het recept.']);
+ if(tot>25)out.push(['w',`Aroma totaal ${tot.toFixed(1)}% is hoog; boven ongeveer 20 tot 25% krijg je vaak een zwaar of chemisch resultaat.`]);
+ fl.forEach(f=>{const L=findInv(f.name),mx=L&&(+L.max||0);if(mx&&+f.pct>mx)out.push(['w',`${f.name} zit op ${f.pct}%, boven het ingestelde maximum van ${mx}%.`])});
+ const need=Math.max(0,...fl.map(f=>{const L=findInv(f.name);return L&&+L.steep||0}));if(need>st)out.push(['w',`Het etiket zegt steep ${st} dagen, maar een aroma vraagt om ongeveer ${need} dagen.`]);
+ if(nic>0&&$('lblWarn')&&!$('lblWarn').checked)out.push(['w','De nicotinewaarschuwing staat uit terwijl dit recept nicotine bevat.']);
+ if(!($('recipeName').value||'').trim())out.push(['w','Het recept heeft nog geen naam.']);
+ if((window._lblSkip||0)>0)out.push(['w',`${window._lblSkip} aroma${window._lblSkip>1?"'s passen":' past'} niet op dit etiketformaat.`]);
+ if($('lblQr')&&$('lblQr').checked&&/past niet/.test(window._qrNote||''))out.push(['w','De QR-code past niet op dit etiketformaat.']);
+ return out}
+function labCheck(){const el=$('lblCheck');if(!el)return;const I=labIssues();el.innerHTML=I.length?`<div class="it" style="display:block;text-align:left"><b style="font-size:.86rem">🔎 Dubbelcheck: ${I.length} punt${I.length>1?'en':''}</b>${I.map(([t,m])=>`<div class="sub">${t==='e'?'⛔':'⚠️'} ${esc(m)}</div>`).join('')}</div>`:'<div class="sub" style="color:var(--ok)">✅ Dubbelcheck: alles klopt (volume, VG/PG, nicotine, aroma\'s en steep).</div>'}
+function labGuard(){const I=labIssues();try{labCheck()}catch{}const e=I.filter(x=>x[0]==='e');if(!e.length)return true;if(window._lgT&&Date.now()-window._lgT<10000)return true;window._lgT=Date.now();toast('⛔ '+e.length+' punt'+(e.length>1?'en':'')+' eerst bekijken. Tik nogmaals om toch door te gaan.');return false}
 /* ===== v5.4: tabbladen, short-/longfills, import-metadata ===== */
 var TAB_ALIAS={steep:['liq','steep'],fles:['liq','fles'],label:['saved','label'],correct:['calc','correct'],backup:['dash','backup']},liqSecCur='liq',recMeta=null,metaOpen=-1,sfKind='short';
 function liqSec(sec,noRender){
