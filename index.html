@@ -17,7 +17,7 @@
 </head>
 <body>
 <div class="app">
-<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs">Master Edition v5.8.3</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="th" onclick="toggleTheme()">🌙</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
+<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs">Master Edition v5.9</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="th" onclick="toggleTheme()">🌙</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
 
 <div id="tab-calc" class="pane on">
 <div class="card">
@@ -110,6 +110,10 @@
  </div></div>
 </div>
 <div id="tab-suggest" class="pane">
+<div class="sec-h">🧭 Recept-assistent</div>
+<div class="card" id="nCard"><div class="ch"><span class="ct">🧭 Lagen, bijsturen en keel</span></div><p class="note">Werkt met het recept dat nu in de calculator staat. Geen AI nodig.</p><div class="sub" style="margin-bottom:6px"><b>Noten van je recept</b></div><div id="nNoten"></div>
+<div class="sub" style="margin:12px 0 6px"><b>🎯 Doelgericht bijsturen</b></div><div class="g2" style="margin-bottom:8px"><select id="nDir"><option value="meer">Meer</option><option value="minder">Minder</option></select><select id="nCat"></select></div><button class="b2" style="width:100%" onclick="nSteer()">Geef één aanpassing</button><div id="nOut" style="margin-top:8px"></div>
+<div class="sub" style="margin:12px 0 6px"><b>🫁 Droge keel-detector</b></div><div id="nKeel"></div></div>
 <div class="sec-h">🤖 Gemini-assistent</div>
 <div class="card" id="gCard"><div class="ch"><span class="ct">🤖 Gemini</span></div><p class="note">Geen sleutel nodig: de app maakt een opdracht, jij plakt die in Gemini en plakt het antwoord terug. De app leest het antwoord in en toont het hier. Alleen wat je zelf kopieert gaat naar Gemini: je recept en de namen van je aroma's. Contextknoppen vind je ook bij een recept (🤖), bij een aroma (🗂️ en selecteren) en bij de radar.</p>
 <div class="chips" id="gModes"></div><div id="gIn" style="margin-top:8px"></div><div id="gOut" style="margin-top:8px"></div></div>
@@ -131,6 +135,7 @@
 <div class="card"><div class="ch"><span class="ct">Aroma-bibliotheek</span></div><p class="note">Tik op ✎ bij een aroma voor aanbevolen %, maximum, steep, prijs en VG/PG-basis. De calculator gebruikt dit voor waarschuwingen, echte kosten en een nauwkeurigere VG/PG-berekening. De voorbeeldwaarden zijn indicatief: controleer ze bij je leverancier.</p>
   <div class="g2" style="margin-bottom:10px"><input id="invName" placeholder="Naam" autocomplete="off" list="aromaDL"><input type="number" id="invMl" placeholder="Volume (ml)"></div><div class="g2" style="margin-bottom:10px"><select id="invKindSel"><option value="">Soort: aroma</option><option value="add">Soort: additief</option></select><span></span></div><div class="g2" style="margin-bottom:10px"><input type="number" id="invSize" placeholder="Flesjesgrootte (ml)" list="flSizes"><input type="number" id="invPrice" placeholder="Prijs flesje (€)" step="0.01"></div><datalist id="aromaDL"></datalist><datalist id="flSizes"><option value="10"><option value="15"><option value="30"><option value="50"><option value="60"><option value="100"><option value="120"></datalist>
   <button class="b1" onclick="addInv()">+ Toevoegen</button></div>
+<div class="card" id="shopCard"><div class="ch"><span class="ct">🛒 Samen bestellen</span></div><p class="note">Bijna-op-aroma's en verlanglijst, gegroepeerd per webshop. Vul per aroma een webshop in via ✎ om te groeperen.</p><div id="shopBody"></div></div>
 <div class="card" id="gBulkCard"><div class="ch"><span class="ct">🤖 Lege velden aanvullen</span></div><div id="gBulk"></div></div>
 <div class="card" id="lqCard"><div class="ch"><span class="ct">🍶 Liquids tussen je aroma's</span></div><p class="note">Staan er kant-en-klare liquids in je aroma-database? Zoek ze op via de omschrijving ("liquid" of "reeds gemengd") en verplaats ze naar het tabblad Liquids.</p><button class="b2" style="width:100%" onclick="lqScan()">🔍 Zoek liquids in aroma-database</button><div id="lqOut" style="margin-top:8px"></div></div>
 <div class="card"><div class="ch"><span class="ct">🧪 Aroma's en voorraad</span><span id="invCount" class="sub"></span></div><div class="chips" id="invF"></div><div class="sub" id="invVal" style="margin-bottom:8px"></div><div id="inv"></div>
@@ -199,7 +204,8 @@
 <div class="card"><div class="ch"><span class="ct">📈 Mixgeschiedenis</span><span id="logStat" class="sub"></span></div><div id="log"></div></div>
 <div id="sec-backup" style="display:flex;flex-direction:column;gap:14px"><div class="sec-h">📂 Backup en telefoon</div><div class="card"><div class="ch"><span class="ct">📲 Op je telefoon gebruiken</span></div><div class="note" style="line-height:1.6"><b>Android (Chrome):</b> open de app via je eigen https-link, tik op ⋮ → <i>App installeren</i> of <i>Toevoegen aan startscherm</i>.<br><b>iPhone (Safari):</b> open de link, tik op het deel-icoon → <i>Zet op beginscherm</i>.<br>Daarna start hij als eigen app, werkt offline en bewaart alles op je telefoon. Maak regelmatig een backup: wis je de browsergegevens, dan verdwijnt ook je data.</div><button class="b2" id="inst2" onclick="doInstall()" style="display:none">📲 Nu installeren</button></div><div class="card">
  <div class="ch"><span class="ct">📂 Backup</span></div><p class="note">Exporteer recepten, voorraad en steep-batches als .json. Op je telefoon opent dit het deelmenu, zodat je het naar Drive, iCloud of Bestanden kunt sturen.</p>
- <button class="b1" style="margin-bottom:14px" onclick="exportBackup()">💾 Exporteer backup</button>
+ <div class="fg" style="margin-bottom:10px"><label>Back-upherinnering</label><select id="bkInt" onchange="bkSet(this.value)"><option value="1">Elke dag</option><option value="3">Elke 3 dagen</option><option value="7">Elke week</option><option value="14">Om de 2 weken</option><option value="30">Elke maand</option><option value="0">Uit</option></select><div class="sub" id="bkInfo" style="margin-top:4px"></div></div>
+<button class="b1" style="margin-bottom:14px" onclick="exportBackup()">💾 Exporteer backup</button>
  <div id="stSt" class="note" style="margin-bottom:10px">…</div><button class="b2" style="margin-bottom:14px" onclick="persistAsk(true)">🔒 Beveilig opslag</button>
  
  <div class="g2" style="margin-bottom:14px"><button class="b2" onclick="csvOut('inv')">📄 Voorraad (CSV)</button><button class="b2" onclick="csvOut('log')">📄 Mixlog (CSV)</button><button class="b2" onclick="csvOut('rec')">📄 Recepten (CSV)</button><button class="b2" onclick="csvOut('steep')">📄 Steep (CSV)</button></div>
