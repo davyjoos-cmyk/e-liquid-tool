@@ -1806,6 +1806,18 @@ function gGo(){const w=($('gTxt')?$('gTxt').value:'').trim();({review:()=>gRevie
 function gSave(){}
 function gStat(){}
 function gRender(){const c=$('gCard');if(!c)return;if(!$('gModes').innerHTML)gModes()}
+
+/* ===== v5.8.1: liquids uit aroma-database verplaatsen ===== */
+const LQRE=/reeds\s+gemengd|e-?liquids?\b|\bliquids?\b|short\s?fill|premix|nic\s?salt\s?liquid/i;
+function lqFind(){return inventory.map((it,i)=>({it,i})).filter(x=>x.it&&LQRE.test(String(x.it.desc||'')+' '+String(x.it.note||'')))}
+function lqScan(){const L=lqFind(),o=$('lqOut');if(!L.length){o.innerHTML='<p class="note">Geen items gevonden waarvan de omschrijving "liquid" of "reeds gemengd" bevat.</p>';return}
+ o.innerHTML=`<p class="note"><b>${L.length}</b> item${L.length>1?'s':''} gevonden met "liquid" of "reeds gemengd" in de omschrijving. Voorbeelden: ${L.slice(0,6).map(x=>esc(x.it.name)).join(', ')}${L.length>6?', …':''}</p><button class="b1" style="width:100%" onclick="lqMove()">🍶 Verplaats ${L.length} naar Liquids</button><p class="note" style="margin-top:6px">Sterkte (mg) en VG/PG worden uit de omschrijving gehaald als ze er staan, anders zet je ze later in Liquids. Je kunt dit ongedaan maken met Undo.</p>`}
+function lqMove(){const L=lqFind();if(!L.length)return;undoPush('Liquids verplaatst');
+ const idx=new Set(L.map(x=>x.i));let k=0;
+ L.forEach(({it})=>{const d=String(it.desc||'')+' '+String(it.note||''),mg=/(\d+(?:[.,]\d+)?)\s*mg/i.exec(d),r=/(\d{2})\s*\/\s*(\d{2})/.exec(d),vgm=/(\d{2,3})\s*%?\s*VG/i.exec(d);
+  let vg=50;if(r&&+r[1]+ +r[2]===100)vg=+r[2]>=+r[1]&&/pg\s*\/\s*vg/i.test(d)?+r[2]:+r[1];else if(vgm&&+vgm[1]<=100)vg=+vgm[1];
+  liquids.unshift({id:Date.now()+(k++),name:it.name,ml:+it.ml||0,nic:mg?parseFloat(mg[1].replace(',','.')):0,vg,nt:/salt/i.test(d)?'salts':'freebase',flavors:[],note:String(it.desc||it.note||'').slice(0,300),date:today(),cpm:(+it.price&&+it.size)?it.price/it.size:0})});
+ inventory=inventory.filter((_,i)=>!idx.has(i));store('vape_inv_master',inventory);svLiq();renderInventory();renderLiquids();renderBlend();$('lqOut').innerHTML='<p class="note">✅ '+L.length+' verplaatst naar het tabblad Liquids.</p>';toast('🍶 '+L.length+' liquids verplaatst')}
 /* ===== v5.4: tabbladen, short-/longfills, import-metadata ===== */
 var TAB_ALIAS={steep:['liq','steep'],fles:['liq','fles'],label:['saved','label'],correct:['calc','correct'],backup:['dash','backup']},liqSecCur='liq',recMeta=null,metaOpen=-1,sfKind='short';
 function liqSec(sec,noRender){
