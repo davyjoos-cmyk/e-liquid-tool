@@ -17,7 +17,7 @@
 </head>
 <body>
 <div class="app">
-<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs">Master Edition v5.9.3</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="th" onclick="toggleTheme()">🌙</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
+<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs">Master Edition v5.9.4</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="th" onclick="toggleTheme()">🌙</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
 
 <div id="tab-calc" class="pane on">
 <div class="card">
@@ -179,6 +179,12 @@
 <div id="lvCp" class="fg" style="margin-bottom:8px;display:none"><label>Inhoud van de fles (ml)</label><input type="number" id="lvCap" step="1" inputmode="decimal"></div>
 <div id="lvHt" class="fg" style="margin-bottom:8px;display:none"><label>Hoogte bij een volle fles (mm)</label><input type="number" id="lvHf" step="0.5" inputmode="decimal"><div class="sub" style="margin-top:4px">Meet de vloeistofhoogte van de bodem. Dit gaat uit van een rechte fles (geen schouder of dikke bodem).</div></div>
 <button class="b1" style="width:100%" onclick="lvSave()">📏 Meting opslaan</button><div id="lvBody" style="margin-top:12px"></div></div>
+<div class="card" id="spCard"><div class="ch"><span class="ct">🍶 Fles verdelen</span></div><p class="note">Verdeel een grote fles over kleinere flesjes. Elk flesje komt apart in je voorraad, met dezelfde sterkte, VG/PG en aroma's, zodat je het verbruik per flesje kunt volgen.</p>
+<div class="fg" style="margin-bottom:8px"><label>Grote fles</label><select id="spL" onchange="spPrev()"></select></div><div id="spRows"></div>
+<button class="b2 sm" style="margin:4px 0 8px" onclick="spAdd()">+ andere maat erbij</button>
+<div class="fg" style="margin-bottom:8px"><label>Naam-toevoeging</label><input id="spSuf" value="flesje" oninput="spPrev()"></div>
+<label style="display:flex;gap:8px;align-items:center;margin-bottom:8px;font-size:.8rem;color:var(--tx)"><input type="checkbox" id="spDrop" checked style="width:auto"> Haal de grote fles weg als er (bijna) niets meer in zit</label>
+<div class="sub" id="spPrev" style="margin-bottom:8px"></div><button class="b1" style="width:100%" onclick="spGo()">🍶 Verdeel</button></div>
 <div class="card"><div class="ch"><span class="ct">Mijn liquids</span><span id="liqCount" class="sub"></span></div><input id="lq" placeholder="🔍 Zoek op naam of aroma..." style="margin-bottom:12px" oninput="renderLiquids()"><div id="liqs"></div></div></div>
 <div id="sec-steep" style="display:none;flex-direction:column;gap:14px"><div class="card"><div class="ch"><span class="ct">Nieuwe batch</span></div>
   <div class="g2" style="margin-bottom:10px"><input id="steepName" placeholder="Liquid naam"><input type="number" id="steepDays" placeholder="Dagen" value="7"></div>

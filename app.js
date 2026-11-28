@@ -21,7 +21,7 @@ const presets=[
 const TABS=[['calc','🧪','Mixen'],['today','📅','Vandaag'],['saved','📖','Recepten'],['suggest','💡','Ideeën'],['inv','📦','Voorraad'],['liq','🍶','Liquids'],['dash','📊','Stats']];
 $('nav').innerHTML=TABS.map(([id,i,l],n)=>`<button data-tab="${id}" class="${n?'':'on'}"><i>${i}</i>${l}</button>`).join('');
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)switchTab(b.dataset.tab)};
-const R={fles:()=>renderBottle(),liq:()=>{try{lvRender()}catch{}renderLiquids();renderSteep();renderBottle()},calc:()=>calcCorrection(),today:()=>{try{fuRender()}catch{}renderToday();renderDash();checkBadges()},dash:()=>{try{bkInfo()}catch{}renderDash();renderBadges();checkBadges();renderToday();renderLog()},suggest:()=>{try{gRender()}catch{}nRender();renderTaste();renderSuggestions();renderMatcher();renderCook();renderMyTaste();renderBuy();ingFill();renderInvMap()},inv:()=>{try{gBulkInfo();shopRender();laInit()}catch{}},saved:()=>{renderSaved();renderCmp();updateLabel()},label:()=>{updateLabel();autoAI()},correct:()=>calcCorrection(),steep:()=>renderSteep()};
+const R={fles:()=>renderBottle(),liq:()=>{try{lvRender();spRender()}catch{}renderLiquids();renderSteep();renderBottle()},calc:()=>calcCorrection(),today:()=>{try{fuRender()}catch{}renderToday();renderDash();checkBadges()},dash:()=>{try{bkInfo()}catch{}renderDash();renderBadges();checkBadges();renderToday();renderLog()},suggest:()=>{try{gRender()}catch{}nRender();renderTaste();renderSuggestions();renderMatcher();renderCook();renderMyTaste();renderBuy();ingFill();renderInvMap()},inv:()=>{try{gBulkInfo();shopRender();laInit()}catch{}},saved:()=>{renderSaved();renderCmp();updateLabel()},label:()=>{updateLabel();autoAI()},correct:()=>calcCorrection(),steep:()=>renderSteep()};
 function toggleTheme(){const d=document.documentElement,l=d.dataset.theme==='dark';d.dataset.theme=l?'light':'dark';$('th').textContent=l?'☀️':'🌙'}
 ['recipeName','targetMl','targetNic','targetVg','nicBaseMg','nicBaseVg'].forEach(id=>$(id).addEventListener('input',calculate));
 ['cMl','cNic','tNic','cRatio'].forEach(id=>$(id).addEventListener('input',calcCorrection));
@@ -2002,7 +2002,7 @@ function lvSave(){const l=liq($('lvL').value);if(!l)return toast('⚠️ Kies ee
  if(r.err)return toast('⚠️ '+r.err);const ml=+r.ml.toFixed(1);undoPush('Niveau gemeten');
  (l.lv=l.lv||[]).push({t:Date.now(),ml});l.lv=l.lv.slice(-60);l.ml=ml;svLiq();$('lvV').value='';renderLiquids();renderBlend();lvRender();toast(`📏 ${l.name}: ${ml} ml genoteerd`)}
 function lvStats(l){const a=(l.lv||[]).slice().sort((x,y)=>x.t-y.t);let used=0,ms=0,last=null;
- for(let i=1;i<a.length;i++){const d=a[i-1].ml-a[i].ml,dt=a[i].t-a[i-1].t;if(dt<3*36e5)continue;if(d<-.5)continue;const u=Math.max(0,d);used+=u;ms+=dt;last={u,dt}}
+ for(let i=1;i<a.length;i++){const d=a[i-1].ml-a[i].ml,dt=a[i].t-a[i-1].t;if(dt<3*36e5||a[i].rst)continue;if(d<-.5)continue;const u=Math.max(0,d);used+=u;ms+=dt;last={u,dt}}
  const days=ms/864e5,rate=days>=1?used/days:null,left=a.length?a[a.length-1].ml:0,empty=rate>0?left/rate:null;return{a,used,days,rate,left,empty,last}}
 function lvSpark(a){if(a.length<2)return'';const p=a.slice(-20),t0=p[0].t,t1=p[p.length-1].t||1,mx=Math.max(...p.map(x=>x.ml),1),W=120,H=28;
  return`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="flex:none"><polyline fill="none" stroke="var(--ac)" stroke-width="2" points="${p.map(x=>((t1===t0?0:(x.t-t0)/(t1-t0))*(W-4)+2).toFixed(1)+','+(H-3-(x.ml/mx)*(H-6)).toFixed(1)).join(' ')}"/></svg>`}
@@ -2014,6 +2014,25 @@ function lvRender(){const el=$('lvBody');if(!el)return;const s=$('lvL');if(s){co
  el.innerHTML=(n?`<div class="it" style="display:block;margin-bottom:8px;border-color:var(--ok)"><b>Samen: ${tot.toFixed(2)} ml per dag</b><div class="sub">Uit ${n} liquid${n>1?'s':''} met genoeg metingen. Dat is ongeveer ${(tot*30).toFixed(0)} ml per maand.</div><button class="b1 sm" style="margin-top:6px" onclick="lvUse(${tot.toFixed(2)})">Gebruik als mijn verbruik</button></div>`:'')+rows}
 function lvUse(v){$('pDay').value=v;savePrice();toast('✅ Verbruik ingesteld op '+v+' ml per dag')}
 function lvClear(id){const l=liq(id);if(!l)return;undoPush('Metingen gewist');l.lv=[];svLiq();lvRender()}
+
+/* ===== v5.9.4: grote fles verdelen over kleinere flesjes ===== */
+var SP=[{n:5,ml:10}];
+function spRender(){const s=$('spL');if(!s)return;const cur=s.value;s.innerHTML=liquids.length?liquids.map(l=>`<option value="${l.id}">${esc(l.name)} (${l.ml} ml)</option>`).join(''):'<option value="">Nog geen liquids</option>';if(cur&&liq(cur))s.value=cur;
+ $('spRows').innerHTML=SP.map((r,i)=>`<div class="fr"><input type="number" min="1" step="1" value="${r.n}" oninput="spSet(${i},'n',this.value)" style="width:70px"><span class="sub">flesjes van</span><input type="number" min="0.5" step="0.5" value="${r.ml}" oninput="spSet(${i},'ml',this.value)" style="width:80px"><span class="sub">ml</span>${SP.length>1?`<button class="x" onclick="spDel(${i})">✕</button>`:''}</div>`).join('');spPrev()}
+const spSet=(i,k,v)=>{SP[i][k]=parseFloat(v)||0;spPrev()};
+const spAdd=()=>{SP.push({n:1,ml:10});spRender()};
+const spDel=i=>{SP.splice(i,1);spRender()};
+function spPlan(){const l=liq(($('spL')||{}).value);if(!l)return null;const rows=SP.filter(r=>r.n>0&&r.ml>0).map(r=>({n:Math.floor(r.n),ml:r.ml})).filter(r=>r.n>0),tot=rows.reduce((a,r)=>a+r.n*r.ml,0);return{l,rows,tot,rest:+((+l.ml||0)-tot).toFixed(2),cnt:rows.reduce((a,r)=>a+r.n,0)}}
+function spPrev(){const e=$('spPrev');if(!e)return;const p=spPlan();if(!p){e.textContent='';return}
+ if(!p.rows.length){e.textContent='Vul aantal en grootte in.';e.style.color='';return}
+ e.innerHTML=`${p.rows.map(r=>r.n+'×'+r.ml+' ml').join(' + ')} = <b>${+p.tot.toFixed(2)} ml</b> in ${p.cnt} flesje${p.cnt>1?'s':''}. ${p.rest<-.05?`⛔ Dat is ${(-p.rest).toFixed(1)} ml meer dan er in de grote fles zit (${p.l.ml} ml).`:`Rest in de grote fles: <b>${Math.max(0,p.rest)} ml</b>.`}`;e.style.color=p.rest<-.05?'#fb7185':''}
+function spGo(){const p=spPlan();if(!p)return toast('⚠️ Kies eerst een liquid');if(!p.rows.length)return toast('⚠️ Vul aantal en grootte in');if(p.rest<-.05)return toast('⛔ Er zit niet genoeg in de grote fles');
+ const l=p.l,suf=($('spSuf').value||'flesje').trim()||'flesje',drop=$('spDrop').checked,idx=liquids.indexOf(l);undoPush('Fles verdeeld');
+ const mk=[];let k=0;p.rows.forEach(r=>{for(let j=0;j<r.n;j++){k++;const o=structuredClone(l);delete o.lv;delete o.meas;o.id=Date.now()+k;o.name=`${l.name} (${suf} ${k}/${p.cnt})`;o.ml=r.ml;o.parentId=l.id;o.note=[l.note,'verdeeld uit '+l.name+' op '+today()].filter(Boolean).join(' · ');mk.push(o)}});
+ const rest=Math.max(0,p.rest);let removed=false;
+ if(drop&&rest<.5){liquids.splice(idx,1);blend=blend.filter(b=>String(b.id)!==String(l.id));removed=true}else{l.ml=rest;if((l.lv||[]).length)l.lv.push({t:Date.now(),ml:rest,rst:true})}
+ liquids.splice(removed?idx:idx+1,0,...mk);svLiq();renderLiquids();renderBlend();calculate();lvRender();spRender();
+ toast(`🍶 ${p.cnt} flesje${p.cnt>1?'s':''} aangemaakt${removed?' (grote fles weggehaald)':', rest '+rest+' ml'}`)}
 /* ===== v5.4: tabbladen, short-/longfills, import-metadata ===== */
 var TAB_ALIAS={steep:['liq','steep'],fles:['liq','fles'],label:['saved','label'],correct:['calc','correct'],backup:['dash','backup']},liqSecCur='liq',recMeta=null,metaOpen=-1,sfKind='short';
 function liqSec(sec,noRender){
