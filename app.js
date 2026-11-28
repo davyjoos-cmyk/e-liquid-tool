@@ -21,7 +21,7 @@ const presets=[
 const TABS=[['calc','🧪','Mixen'],['today','📅','Vandaag'],['saved','📖','Recepten'],['suggest','💡','Ideeën'],['inv','📦','Voorraad'],['liq','🍶','Liquids'],['dash','📊','Stats']];
 $('nav').innerHTML=TABS.map(([id,i,l],n)=>`<button data-tab="${id}" class="${n?'':'on'}"><i>${i}</i>${l}</button>`).join('');
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)switchTab(b.dataset.tab)};
-const R={fles:()=>renderBottle(),liq:()=>{renderLiquids();renderSteep();renderBottle()},calc:()=>calcCorrection(),today:()=>{try{fuRender()}catch{}renderToday();renderDash();checkBadges()},dash:()=>{try{bkInfo()}catch{}renderDash();renderBadges();checkBadges();renderToday();renderLog()},suggest:()=>{try{gRender()}catch{}nRender();renderTaste();renderSuggestions();renderMatcher();renderCook();renderMyTaste();renderBuy();ingFill();renderInvMap()},inv:()=>{try{gBulkInfo();shopRender();laInit()}catch{}},saved:()=>{renderSaved();renderCmp();updateLabel()},label:()=>{updateLabel();autoAI()},correct:()=>calcCorrection(),steep:()=>renderSteep()};
+const R={fles:()=>renderBottle(),liq:()=>{try{lvRender()}catch{}renderLiquids();renderSteep();renderBottle()},calc:()=>calcCorrection(),today:()=>{try{fuRender()}catch{}renderToday();renderDash();checkBadges()},dash:()=>{try{bkInfo()}catch{}renderDash();renderBadges();checkBadges();renderToday();renderLog()},suggest:()=>{try{gRender()}catch{}nRender();renderTaste();renderSuggestions();renderMatcher();renderCook();renderMyTaste();renderBuy();ingFill();renderInvMap()},inv:()=>{try{gBulkInfo();shopRender();laInit()}catch{}},saved:()=>{renderSaved();renderCmp();updateLabel()},label:()=>{updateLabel();autoAI()},correct:()=>calcCorrection(),steep:()=>renderSteep()};
 function toggleTheme(){const d=document.documentElement,l=d.dataset.theme==='dark';d.dataset.theme=l?'light':'dark';$('th').textContent=l?'☀️':'🌙'}
 ['recipeName','targetMl','targetNic','targetVg','nicBaseMg','nicBaseVg'].forEach(id=>$(id).addEventListener('input',calculate));
 ['cMl','cNic','tNic','cRatio'].forEach(id=>$(id).addEventListener('input',calcCorrection));
@@ -1983,6 +1983,37 @@ function labIssues(){const c=calc(),r=curRecipe(),out=[],nic=+r.targetNic||0,fl=
  return out}
 function labCheck(){const el=$('lblCheck');if(!el)return;const I=labIssues();el.innerHTML=I.length?`<div class="it" style="display:block;text-align:left"><b style="font-size:.86rem">🔎 Dubbelcheck: ${I.length} punt${I.length>1?'en':''}</b>${I.map(([t,m])=>`<div class="sub">${t==='e'?'⛔':'⚠️'} ${esc(m)}</div>`).join('')}</div>`:'<div class="sub" style="color:var(--ok)">✅ Dubbelcheck: alles klopt (volume, VG/PG, nicotine, aroma\'s en steep).</div>'}
 function labGuard(){const I=labIssues();try{labCheck()}catch{}const e=I.filter(x=>x[0]==='e');if(!e.length)return true;if(window._lgT&&Date.now()-window._lgT<10000)return true;window._lgT=Date.now();toast('⛔ '+e.length+' punt'+(e.length>1?'en':'')+' eerst bekijken. Tik nogmaals om toch door te gaan.');return false}
+
+/* ===== v5.9.3: verbruik volgen via niveaumeting ===== */
+const lvRho=l=>{const v=Math.min(1,Math.max(0,(+l.vg||0)/100));return v*D.VG+(1-v)*D.PG};
+function lvSel(){const s=$('lvL');if(!s)return;const l=liq(s.value),m=$('lvM').value,me=(l&&l.meas)||{};
+ $('lvGt').style.display=m==='g'?'':'none';$('lvCp').style.display=m==='pct'||m==='mm'?'':'none';$('lvHt').style.display=m==='mm'?'':'none';
+ if(m==='g'&&$('lvTare')&&me.tare!=null)$('lvTare').value=me.tare;if((m==='pct'||m==='mm')&&me.cap!=null)$('lvCap').value=me.cap;if(m==='mm'&&me.hFull!=null)$('lvHf').value=me.hFull;
+ $('lvUnit').textContent={ml:'ml in de fles',g:'gram (fles + liquid)',pct:'% gevuld',mm:'mm vloeistofhoogte'}[m];
+ $('lvRho').textContent=m==='g'&&l?`Dichtheid ca. ${lvRho(l).toFixed(3)} g/ml (op basis van ${l.vg}VG/${100-l.vg}PG)`:''}
+function lvCalc(l,m,v){const me=l.meas||{};let ml=null,err='';
+ if(!(v>=0)){err='Vul een meting in.'}
+ else if(m==='ml')ml=v;
+ else if(m==='g'){const t=parseFloat($('lvTare').value);if(isNaN(t)||t<0)err='Vul het gewicht van het lege flesje in.';else if(v<t)err='Het gewicht is lager dan het lege flesje.';else{ml=(v-t)/lvRho(l);me.tare=t}}
+ else if(m==='pct'){const c=parseFloat($('lvCap').value);if(!(c>0))err='Vul de inhoud van de fles in (ml).';else if(v>100)err='Meer dan 100% kan niet.';else{ml=c*v/100;me.cap=c}}
+ else if(m==='mm'){const c=parseFloat($('lvCap').value),h=parseFloat($('lvHf').value);if(!(c>0)||!(h>0))err='Vul de flesinhoud (ml) en de hoogte bij een volle fles (mm) in.';else{ml=Math.min(c,c*v/h);me.cap=c;me.hFull=h}}
+ if(ml!=null)l.meas=me;return{ml,err}}
+function lvSave(){const l=liq($('lvL').value);if(!l)return toast('⚠️ Kies eerst een liquid');const m=$('lvM').value,v=parseFloat(String($('lvV').value).replace(',','.')),r=lvCalc(l,m,v);
+ if(r.err)return toast('⚠️ '+r.err);const ml=+r.ml.toFixed(1);undoPush('Niveau gemeten');
+ (l.lv=l.lv||[]).push({t:Date.now(),ml});l.lv=l.lv.slice(-60);l.ml=ml;svLiq();$('lvV').value='';renderLiquids();renderBlend();lvRender();toast(`📏 ${l.name}: ${ml} ml genoteerd`)}
+function lvStats(l){const a=(l.lv||[]).slice().sort((x,y)=>x.t-y.t);let used=0,ms=0,last=null;
+ for(let i=1;i<a.length;i++){const d=a[i-1].ml-a[i].ml,dt=a[i].t-a[i-1].t;if(dt<3*36e5)continue;if(d<-.5)continue;const u=Math.max(0,d);used+=u;ms+=dt;last={u,dt}}
+ const days=ms/864e5,rate=days>=1?used/days:null,left=a.length?a[a.length-1].ml:0,empty=rate>0?left/rate:null;return{a,used,days,rate,left,empty,last}}
+function lvSpark(a){if(a.length<2)return'';const p=a.slice(-20),t0=p[0].t,t1=p[p.length-1].t||1,mx=Math.max(...p.map(x=>x.ml),1),W=120,H=28;
+ return`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="flex:none"><polyline fill="none" stroke="var(--ac)" stroke-width="2" points="${p.map(x=>((t1===t0?0:(x.t-t0)/(t1-t0))*(W-4)+2).toFixed(1)+','+(H-3-(x.ml/mx)*(H-6)).toFixed(1)).join(' ')}"/></svg>`}
+function lvRender(){const el=$('lvBody');if(!el)return;const s=$('lvL');if(s){const cur=s.value;s.innerHTML=liquids.length?liquids.map(l=>`<option value="${l.id}">${esc(l.name)} (${l.ml} ml)</option>`).join(''):'<option value="">Nog geen liquids</option>';if(cur&&liq(cur))s.value=cur;lvSel()}
+ const L=liquids.filter(l=>(l.lv||[]).length);if(!L.length){el.innerHTML='<p class="note">Nog geen metingen. Meet een flesje, bijvoorbeeld nu en over een paar dagen opnieuw, dan berekent de app je verbruik.</p>';return}
+ let tot=0,n=0;const rows=L.map(l=>{const S=lvStats(l);if(S.rate!=null){tot+=S.rate;n++}
+  const dt=new Date(S.a[S.a.length-1].t).toLocaleDateString('nl-BE',{day:'numeric',month:'short'});
+  return`<div class="it" style="display:block;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="min-width:0"><b style="font-size:.86rem">${esc(l.name)}</b><div class="sub">${S.a.length} meting${S.a.length>1?'en':''} · laatst ${S.left} ml (${dt})</div></div>${lvSpark(S.a)}</div>${S.rate!=null?`<div class="sub" style="margin-top:4px">📉 <b>${S.rate.toFixed(2)} ml/dag</b>${S.empty!=null?' · leeg over ongeveer '+(S.empty<1?'minder dan een dag':Math.round(S.empty)+' dagen'):''}${S.last?' · laatste periode '+(S.last.u/(S.last.dt/864e5)).toFixed(2)+' ml/dag':''}</div>`:'<div class="sub" style="margin-top:4px;opacity:.8">Nog te weinig tijd tussen metingen (minstens een dag) om een verbruik te berekenen.</div>'}<div style="margin-top:6px"><button class="b2 sm" onclick="lvClear('${l.id}')">Metingen wissen</button></div></div>`}).join('');
+ el.innerHTML=(n?`<div class="it" style="display:block;margin-bottom:8px;border-color:var(--ok)"><b>Samen: ${tot.toFixed(2)} ml per dag</b><div class="sub">Uit ${n} liquid${n>1?'s':''} met genoeg metingen. Dat is ongeveer ${(tot*30).toFixed(0)} ml per maand.</div><button class="b1 sm" style="margin-top:6px" onclick="lvUse(${tot.toFixed(2)})">Gebruik als mijn verbruik</button></div>`:'')+rows}
+function lvUse(v){$('pDay').value=v;savePrice();toast('✅ Verbruik ingesteld op '+v+' ml per dag')}
+function lvClear(id){const l=liq(id);if(!l)return;undoPush('Metingen gewist');l.lv=[];svLiq();lvRender()}
 /* ===== v5.4: tabbladen, short-/longfills, import-metadata ===== */
 var TAB_ALIAS={steep:['liq','steep'],fles:['liq','fles'],label:['saved','label'],correct:['calc','correct'],backup:['dash','backup']},liqSecCur='liq',recMeta=null,metaOpen=-1,sfKind='short';
 function liqSec(sec,noRender){
