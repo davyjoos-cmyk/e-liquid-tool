@@ -388,24 +388,24 @@ function post(cv,mode){
  x.putImageData(d,0,0);return cv}
 function drawLabel(W,H,mode){
  const th=$('bgTheme').value,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
- if(gemImg){const k=Math.max(W/gemImg.width,H/gemImg.height),dw=gemImg.width*k,dh=gemImg.height*k;x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(gemImg,(W-dw)/2,(H-dh)/2,dw,dh);return post(cv,mode)}
+ if(gemImg){const k=Math.max(W/gemImg.width,H/gemImg.height),dw=gemImg.width*k,dh=gemImg.height*k;x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(gemImg,(W-dw)/2,(H-dh)/2,dw,dh);qrOverlay(x,W,H);return post(cv,mode)}
  const s=Math.min(W,H)/600*(H<W?1.3:1),m=Math.round(Math.min(W,H)*.045),c=calc(),art=th==='art',pr=blend.length?aromaProfile():flavors.filter(f=>f.name).map(f=>({name:f.name,pct:f.pct}));
  const nic=num('targetNic'),pct=(nic/10).toLocaleString('nl-BE',{maximumFractionDigits:2}),name=($('recipeName').value||'Custom DIY').toUpperCase(),o=$('lblOwner').value.trim(),bt=$('lblBatch').value.trim(),warn=$('lblWarn').checked&&nic>0&&H>=300;
  if(art)x.drawImage(bgSource(W,H),0,0);else{x.fillStyle='#fff';x.fillRect(0,0,W,H)}
  x.strokeStyle='#000';x.textBaseline='alphabetic';
- const F=px=>{x.font=`bold ${Math.max(8,Math.round(px*s))}px "Courier New",monospace`};
- const T=(t,px,y,al='center',col='#000')=>{F(px);x.fillStyle=col;x.textAlign=al;x.fillText(t,al==='left'?m*1.7:al==='right'?W-m*1.7:W/2,y)};
+ let rs=0;const F=px=>{x.font=`bold ${Math.max(8,Math.round(px*s))}px "Courier New",monospace`};
+ const T=(t,px,y,al='center',col='#000')=>{F(px);x.fillStyle=col;x.textAlign=al;x.fillText(t,al==='left'?m*1.7:al==='right'?W-m*1.7-rs:W/2,y)};
  const fit=(t,px,mw)=>{let p=px;F(p);while(p>10&&x.measureText(t).width>mw){p--;F(p)}return p};
  const panel=(y,h,fill)=>{x.fillStyle=fill||(art?'rgba(255,255,255,.9)':'#fff');x.beginPath();x.roundRect(m,y,W-2*m,Math.max(4,h),art?14*s:0);x.fill();x.lineWidth=3*s;x.stroke()};
  if(!art){x.lineWidth=(th==='grid'?4:6)*s;x.strokeRect(m/2,m/2,W-m,H-m);if(th==='vintage'){x.lineWidth=2*s;x.strokeRect(m,m,W-2*m,H-2*m)}}
  let y=Math.round(m*1.1);const hh=118*s,hc=th==='inverted'?'#fff':'#000';
  panel(y,hh,th==='inverted'?'#000':null);T(TT[th],19,y+34*s,'center',hc);T(name,fit(name,34,W-4*m),y+86*s,'center',hc);
  const wh=warn?64*s:0,fh=(o||bt?88:58)*s,wy=H-Math.round(m*1.1)-wh,fy=(warn?wy-8*s:H-Math.round(m*1.1))-fh,my=y+hh+8*s;
- panel(my,fy-8*s-my);let yy=my+42*s;
- T(nic>0?`${nic} MG/ML  (${pct}%)`:'NICOTINEVRIJ 0 MG/ML',30,yy);yy+=32*s;
+ panel(my,fy-8*s-my);let yy=my+42*s;const qs=Math.min(W*.3,(fy-8*s-my)*.5),qr=H>=300?qrPick(qs):null;if(qr)rs=Math.max(0,qr.q+24*s-.7*m);
+ T(nic>0?`NICOTINE ${nic} MG/ML`:'NICOTINEVRIJ 0 MG/ML',19,yy);yy+=26*s;
  T(`${c.vg}VG / ${c.pg}PG  |  ${c.ml} ML  |  ${nicType==='salts'?'NIC SALT':'FREEBASE'}`,16,yy);yy+=14*s;
- x.lineWidth=2*s;x.beginPath();x.moveTo(m*1.7,yy);x.lineTo(W-m*1.7,yy);x.stroke();yy+=26*s;
- pr.forEach(f=>{if(yy>fy-18*s)return;T('• '+f.name,15,yy,'left');T(f.pct+'%',15,yy,'right');yy+=24*s});
+ x.lineWidth=2*s;x.beginPath();x.moveTo(m*1.7,yy);x.lineTo(W-m*1.7-(qr&&fy-22*s-qr.q<yy+6*s?rs:0),yy);x.stroke();yy+=26*s;
+ pr.forEach(f=>{if(yy>fy-18*s)return;T('• '+f.name,15,yy,'left');T(f.pct+'%',15,yy,'right');yy+=24*s});rs=0;if(qr)qrDraw(x,qr,W-m-18*s-qr.q,fy-8*s-14*s-qr.q);
  panel(fy,fh);T(`DATUM ${today()}  |  STEEP ${$('lblSteep').value||0}D`,15,fy+34*s);
  if(o||bt)T([o&&'VOOR: '+o.toUpperCase(),bt&&bt.toUpperCase()].filter(Boolean).join('  |  '),13,fy+66*s);
  if(warn){
@@ -420,7 +420,7 @@ function renderLabel(){
  $('lblCust').style.display=$('lblSize').value==='custom'?'':'none';
  cv.width=sp.W;cv.height=sp.H;cv.getContext('2d').drawImage(src,0,0);cv.style.width=Math.min(sp.W*.7,560)+'px';
  const rt=gemImg?Math.abs(gemImg.width/gemImg.height/(sp.mw/sp.mh)-1):0;
- $('lblInfo').textContent=`${sp.mw} × ${sp.mh} mm · ${sp.W} × ${sp.H} px (300 dpi)`+(gemImg?(rt>.05?' · geïmporteerd etiket wordt bijgesneden: vraag Gemini om exact deze verhouding':' · geïmporteerd etiket'):'');
+ $('lblInfo').textContent=`${sp.mw} × ${sp.mh} mm · ${sp.W} × ${sp.H} px (300 dpi)`+(gemImg?(rt>.05?' · geïmporteerd etiket wordt bijgesneden: vraag Gemini om exact deze verhouding':' · geïmporteerd etiket'):'')+(window._qrNote||'');
  $('gPrompt').value=gemPrompt()}
 function updateLabel(){if(!$('tab-saved').classList.contains('on'))return;cancelAnimationFrame(lraf);lraf=requestAnimationFrame(renderLabel)}
 function gemPrompt(){
@@ -431,11 +431,11 @@ function gemPrompt(){
  const dim=[`- Fysiek formaat: ${mw} x ${mh} mm (${or}), beeldverhouding ${mw}:${mh}.`,`- Resolutie: ${W} x ${H} pixels (300 dpi). Lever exact deze verhouding, zonder witte rand, zonder mockup, zonder flesje en zonder schaduw.`];
  const kl=['- Uitsluitend grijstinten (zwart, wit en grijs), geen enkele kleur.','- Hoog contrast, geschikt voor een zwart-wit of thermische etikettenprinter. Gebruik duidelijke vlakken en lijnen en vermijd zeer fijne verlopen.'];
  const beeld=`- Maak een originele ${st} in grijstinten die past bij de smaak (${tn}; aroma's: ${names}).`;
- const tekst=[`- Naam (groot): ${name}`,nic>0?`- Nicotine (zeer prominent): ${nic} mg/ml (${pct}% nicotine), type ${nicType==='salts'?'nic salt':'freebase'}`:'- Nicotinevrij: 0 mg/ml',`- Verhouding: ${c.vg}VG / ${c.pg}PG`,`- Inhoud: ${c.ml} ml`,`- Aroma's: ${pr.map(f=>`${f.name} ${f.pct}%`).join(', ')||'geen'}`,`- Steep: ${$('lblSteep').value||0} dagen`,`- Datum: ${today()}`];
+ const tekst=[`- Naam (groot): ${name}`,nic>0?`- Nicotine (klein, bescheiden lettertype): ${nic} mg/ml, type ${nicType==='salts'?'nic salt':'freebase'}. Vermeld alleen mg/ml, GEEN percentage`:'- Nicotinevrij: 0 mg/ml',`- Verhouding: ${c.vg}VG / ${c.pg}PG`,`- Inhoud: ${c.ml} ml`,`- Aroma's: ${pr.map(f=>`${f.name} ${f.pct}%`).join(', ')||'geen'}`,`- Steep: ${$('lblSteep').value||0} dagen`,`- Datum: ${today()}`];
  if(o)tekst.push('- Voor: '+o);if(bt)tekst.push('- Batch: '+bt);
- if(warn)tekst.push('- Waarschuwing in een zwart vlak onderaan, met een wit gevarendriehoekje met uitroepteken: "Bevat nicotine. Zeer verslavend. Niet voor personen onder 18. Buiten bereik van kinderen."');
+ if($('lblQr')&&$('lblQr').checked)tekst.push('- Laat rechtsonder een leeg wit vierkant van ongeveer 20 x 20 mm vrij (geen beeld of tekst), daar komt later een QR-code.');if(warn)tekst.push('- Waarschuwing in een zwart vlak onderaan, met een wit gevarendriehoekje met uitroepteken: "Bevat nicotine. Zeer verslavend. Niet voor personen onder 18. Buiten bereik van kinderen."');
  if(!full)return['Maak een achtergrondafbeelding voor een etiket van een zelfgemaakt e-liquid flesje. Lever een enkele PNG.','','AFMETINGEN',...dim,'','KLEUR',...kl,'','BEELD',beeld,'- Houd het midden van het beeld rustig en laag in contrast (ruim 60% van het oppervlak), zodat daar later tekst overheen kan.','- GEEN tekst, GEEN letters, GEEN cijfers, geen logo\'s, geen personen en geen merknamen in het beeld.'].join('\n');
- return['Ontwerp een etiket voor een zelfgemaakt e-liquid flesje en lever het als een enkele PNG.','','AFMETINGEN',...dim,'- Houd 2 mm (ca. '+Math.round(2/25.4*300)+' px) veilige marge vrij van tekst.','','KLEUR',...kl,'','TEKST (letterlijk overnemen, niets toevoegen of verzinnen, elk cijfer controleren)',...tekst,'','BEELD',beeld,'- Gebruik het beeld als achtergrond of in een afgebakend vlak zodat alle tekst goed leesbaar blijft (donkere tekst op lichte vlakken of omgekeerd).','- Geen merklogo\'s, geen echte merknamen, geen personen en geen extra tekst in het beeld.','','LAYOUT','- Bovenaan de naam, daaronder de nicotinesterkte groot met het percentage, in het midden de aroma\'s, onderaan inhoud, VG/PG, datum en steep'+(warn?', en helemaal onderaan de waarschuwing.':'.'),'- Minimale tekstgrootte ca. 6 pt (ca. 25 px bij 300 dpi).','','Controleer ten slotte of alle tekst en cijfers exact overeenkomen met de gegevens hierboven.'].join('\n')}
+ return['Ontwerp een etiket voor een zelfgemaakt e-liquid flesje en lever het als een enkele PNG.','','AFMETINGEN',...dim,'- Houd 2 mm (ca. '+Math.round(2/25.4*300)+' px) veilige marge vrij van tekst.','','KLEUR',...kl,'','TEKST (letterlijk overnemen, niets toevoegen of verzinnen, elk cijfer controleren)',...tekst,'','BEELD',beeld,'- Gebruik het beeld als achtergrond of in een afgebakend vlak zodat alle tekst goed leesbaar blijft (donkere tekst op lichte vlakken of omgekeerd).','- Geen merklogo\'s, geen echte merknamen, geen personen en geen extra tekst in het beeld.','','LAYOUT','- Bovenaan de naam, daaronder klein de nicotinesterkte in mg/ml (geen percentage), in het midden de aroma\'s, onderaan inhoud, VG/PG, datum en steep'+(warn?', en helemaal onderaan de waarschuwing.':'.'),'- Minimale tekstgrootte ca. 6 pt (ca. 25 px bij 300 dpi).','','Controleer ten slotte of alle tekst en cijfers exact overeenkomen met de gegevens hierboven.'].join('\n')}
 function copyPrompt(){copy($('gPrompt').value,'📋 Instructie gekopieerd')}
 function loadGem(e){const f=e.target.files[0];if(!f)return;const i=new Image(),r=new FileReader();i.onload=()=>{gemImg=i;updateLabel();toast('📥 Etiket geïmporteerd')};r.onload=()=>{i.src=r.result};r.readAsDataURL(f)}
 const clearGem=()=>{gemImg=null;updateLabel();toast('Import verwijderd')};
@@ -1880,6 +1880,52 @@ async function gLabel(){await gRun('Opdracht voor je etiketfoto klaarzetten',asy
  let n=0;if(ex){Object.keys(pick).forEach(k=>{if(pick[k]!=null&&(ex[k]==null||ex[k]===''||ex[k]===0)){ex[k]=pick[k];n++}});if(n)ex.ai=true}else{const it={id:Date.now(),name:nm,ml:pick.size||0,price:0,ai:true};Object.keys(pick).forEach(k=>{if(pick[k]!=null)it[k]=pick[k]});inventory.push(it);n=-1}
  store('vape_inv_master',inventory);renderInventory();
  return`<div class="it" style="display:block"><div class="sub">${n===-1?`✅ <b>${esc(nm)}</b> toegevoegd aan je voorraad (volume en prijs: controleer ze).`:n>0?`✅ ${n} lege velden ingevuld bij <b>${esc(nm)}</b>.`:`ℹ️ <b>${esc(nm)}</b> staat al in je voorraad en had geen lege velden om aan te vullen.`}</div></div>`})}
+
+/* ===== v5.9.1: QR-code op het etiket (eigen encoder, byte-modus, niveau M of L) ===== */
+const QR=(()=>{
+ const ECC=[[7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28],[10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26]],NB=[[1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8],[1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16]],FB=[1,0];
+ const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r},dcw=(v,e)=>Math.floor(raw(v)/8)-ECC[e][v-1]*NB[e][v-1];
+ const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z};
+ const gen=d=>{const r=new Array(d).fill(0);r[d-1]=1;let root=1;for(let i=0;i<d;i++){for(let j=0;j<d;j++){r[j]=mul(r[j],root);if(j+1<d)r[j]^=r[j+1]}root=mul(root,2)}return r};
+ const rem=(data,dv)=>{const r=dv.map(()=>0);data.forEach(b=>{const f=b^r.shift();r.push(0);dv.forEach((c,i)=>r[i]^=mul(c,f))});return r};
+ function make(text){
+  const by=[...new TextEncoder().encode(text)];let ver=0,e=1;
+  for(const ee of [1,0]){for(let v=1;v<=20;v++){if(4+(v<10?8:16)+by.length*8<=dcw(v,ee)*8){ver=v;e=ee;break}}if(ver)break}
+  if(!ver)return null;
+  const bits=[],put=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1)};
+  put(4,4);put(by.length,ver<10?8:16);by.forEach(b=>put(b,8));const cap=dcw(ver,e)*8;put(0,Math.min(4,cap-bits.length));while(bits.length%8)bits.push(0);
+  const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b*2+bits[i+j];data.push(b)}
+  for(let p=0xEC;data.length<dcw(ver,e);p^=0xEC^0x11)data.push(p);
+  const nb=NB[e][ver-1],el=ECC[e][ver-1],rc=Math.floor(raw(ver)/8),ns=nb-rc%nb,sl=Math.floor(rc/nb),dv=gen(el),blocks=[];
+  for(let i=0,k=0;i<nb;i++){const d=data.slice(k,k+sl-el+(i<ns?0:1));k+=d.length;const ec=rem(d,dv);if(i<ns)d.push(0);blocks.push(d.concat(ec))}
+  const cw=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==sl-el||j>=ns)cw.push(b[i])});
+  const n=ver*4+17,M=[],F=[];for(let y=0;y<n;y++){M.push(new Array(n).fill(false));F.push(new Array(n).fill(false))}
+  const set=(x,y,d)=>{if(x>=0&&y>=0&&x<n&&y<n){M[y][x]=d;F[y][x]=true}};
+  for(let i=0;i<n;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+  const fin=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy));set(cx+dx,cy+dy,d!==2&&d!==4)}};fin(3,3);fin(n-4,3);fin(3,n-4);
+  const na=ver===1?0:Math.floor(ver/7)+2,st=ver===32?26:Math.ceil((ver*4+4)/(na*2-2))*2,ap=ver===1?[]:[6];for(let p=n-7;ap.length<na;p-=st)ap.splice(1,0,p);
+  for(let i=0;i<ap.length;i++)for(let j=0;j<ap.length;j++){if((i===0&&j===0)||(i===0&&j===ap.length-1)||(i===ap.length-1&&j===0))continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(ap[i]+dx,ap[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}
+  const fmt=mask=>{const d=(FB[e]<<3)|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412,g=i=>((b>>>i)&1)!==0;
+   for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+   for(let i=0;i<8;i++)set(n-1-i,8,g(i));for(let i=8;i<15;i++)set(8,n-15+i,g(i));set(8,n-8,true)};
+  fmt(0);
+  if(ver>=7){let r=ver;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=(ver<<12)|r;for(let i=0;i<18;i++){const g=((b>>>i)&1)!==0,a=n-11+i%3,c=Math.floor(i/3);set(a,c,g);set(c,a,g)}}
+  let i=0;for(let right=n-1;right>=1;right-=2){if(right===6)right=5;for(let v=0;v<n;v++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?n-1-v:v;if(!F[y][x]&&i<cw.length*8){M[y][x]=((cw[i>>>3]>>>(7-(i&7)))&1)!==0;i++}}}
+  const mk=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const pen=()=>{let p=0;for(let t=0;t<2;t++){for(let a=0;a<n;a++){let run=1;for(let b=1;b<n;b++){const c=t?M[b][a]:M[a][b],pr=t?M[b-1][a]:M[a][b-1];if(c===pr){run++;if(run===5)p+=3;else if(run>5)p++}else run=1}}}
+   for(let y=0;y<n-1;y++)for(let x=0;x<n-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}
+   let dark=0;M.forEach(r=>r.forEach(c=>{if(c)dark++}));p+=Math.floor(Math.abs(dark*20-n*n*10)/(n*n))*10;return p};
+  let best=0,bp=1e9;for(let m=0;m<8;m++){const ap2=()=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!F[y][x]&&mk[m](x,y))M[y][x]=!M[y][x]};ap2();fmt(m);const p=pen();if(p<bp){bp=p;best=m}ap2()}
+  const ap3=()=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!F[y][x]&&mk[best](x,y))M[y][x]=!M[y][x]};ap3();fmt(best);
+  return{n,M,ver,ecl:e?'M':'L'}}
+ return{make}})();
+function qrText(kind){const c=calc(),nic=num('targetNic'),nm=$('recipeName').value||'Custom DIY',bt=$('lblBatch')?$('lblBatch').value.trim():'',st=$('lblSteep')?$('lblSteep').value||0:0,pr=blend.length?aromaProfile():flavors.filter(f=>f.name).map(f=>({name:f.name,pct:f.pct}));
+ if(kind==='short')return[nm,(nic>0?nic+' mg/ml':'nicotinevrij')+' | '+c.vg+'VG/'+c.pg+'PG | '+c.ml+' ml',today()+(bt?' | '+bt:'')].join('\n');
+ return[nm,'Strength: '+nic+' mg',c.vg+'% VG '+c.pg+'% PG',...pr.map(f=>f.name+': '+f.pct+'%'),'Steep: '+st+' dagen','Datum: '+today()+(bt?'\nBatch: '+bt:''),'(E-Liquid Lab: plak dit bij Recepten > Importeren)'].join('\n')}
+function qrPick(q){window._qrNote='';if(!$('lblQr')||!$('lblQr').checked)return null;const kinds=$('lblQrC').value==='short'?['short']:['full','short'];
+ for(const k of kinds){const r=QR.make(qrText(k));if(!r)continue;const mp=Math.floor(q/(r.n+8));if(mp>=3){window._qrNote=' · QR: '+(k==='short'&&$('lblQrC').value!=='short'?'kort (volledig past niet op dit formaat)':k==='short'?'kort':'volledig recept');return{r,mp,kind:k,q:mp*(r.n+8)}}}window._qrNote=' · QR past niet op dit formaat';return null}
+function qrDraw(x,qr,px,py){x.fillStyle='#fff';x.fillRect(px,py,qr.q,qr.q);x.fillStyle='#000';const o=qr.mp*4;for(let y=0;y<qr.r.n;y++)for(let c=0;c<qr.r.n;c++)if(qr.r.M[y][c])x.fillRect(px+o+c*qr.mp,py+o+y*qr.mp,qr.mp,qr.mp)}
+function qrOverlay(x,W,H){const q=Math.round(Math.min(W,H)*.24),qr=qrPick(q);if(!qr)return;const m=Math.round(Math.min(W,H)*.03);qrDraw(x,qr,W-m-qr.q,H-m-qr.q)}
 /* ===== v5.4: tabbladen, short-/longfills, import-metadata ===== */
 var TAB_ALIAS={steep:['liq','steep'],fles:['liq','fles'],label:['saved','label'],correct:['calc','correct'],backup:['dash','backup']},liqSecCur='liq',recMeta=null,metaOpen=-1,sfKind='short';
 function liqSec(sec,noRender){

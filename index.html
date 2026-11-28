@@ -17,7 +17,7 @@
 </head>
 <body>
 <div class="app">
-<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs">Master Edition v5.9</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="th" onclick="toggleTheme()">🌙</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
+<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs">Master Edition v5.9.1</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="th" onclick="toggleTheme()">🌙</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
 
 <div id="tab-calc" class="pane on">
 <div class="card">
@@ -93,6 +93,9 @@
    <div class="fg"><label>Batch / notitie</label><input id="lblBatch" placeholder="bijv. B12"></div>
   </div>
   <label style="display:flex;gap:8px;align-items:center;margin:2px 0 12px;font-size:.8rem;color:var(--tx)"><input type="checkbox" id="lblWarn" checked style="width:auto"> Nicotine-waarschuwing op het etiket</label>
+  <label style="display:flex;gap:8px;align-items:center;margin:2px 0 8px;font-size:.8rem;color:var(--tx)"><input type="checkbox" id="lblQr" style="width:auto" onchange="updateLabel()"> QR-code met het recept op het etiket</label>
+  <div class="fg" style="margin-bottom:12px"><label>Inhoud van de QR-code</label><select id="lblQrC" onchange="updateLabel()"><option value="full">Volledig recept (in te lezen via Importeren)</option><option value="short">Kort: naam, sterkte, datum, batch</option></select></div>
+
   <div class="g2" style="margin-bottom:10px"><button class="b2" onclick="newArt()">🎲 Nieuw patroon</button><label class="b2" style="text-align:center;cursor:pointer">🖼️ Eigen achtergrond<input type="file" accept="image/*" hidden onchange="loadBg(event)"></label></div>
   <div class="g2"><button class="b2" onclick="printLabel()">🖨️ Print op ware grootte</button><button class="b1" onclick="downloadPNG()">📥 PNG (300 dpi)</button></div>
  </div><div class="card"><div class="ch"><span class="ct">✨ AI-achtergrond · Gemini</span></div>
