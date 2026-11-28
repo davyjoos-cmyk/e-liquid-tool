@@ -31,9 +31,10 @@
  ],
  "shortcuts": [
   {
-   "name": "Nieuwe mix",
-   "short_name": "Mix",
-   "url": "./index.html?a=mix",
+   "name": "Opgevuld loggen",
+   "short_name": "Opgevuld",
+   "description": "Log snel een vulling van je pod",
+   "url": "./index.html?act=fill",
    "icons": [
     {
      "src": "icon-192.png",
@@ -43,26 +44,10 @@
    ]
   },
   {
-   "name": "Voorraad",
+   "name": "Podvoorraad",
    "short_name": "Voorraad",
-   "url": "./index.html?a=inv",
-   "icons": [
-    {
-     "src": "icon-192.png",
-     "sizes": "192x192",
-     "type": "image/png"
-    }
-   ]
-  },
-  {
-   "name": "Vandaag",
-   "short_name": "Vandaag",
-   "url": "./?a=today"
-  },
-  {
-   "name": "Recepten",
-   "short_name": "Recepten",
-   "url": "./index.html?a=saved",
+   "description": "Bekijk je podvoorraad en bestellijst",
+   "url": "./index.html?act=pods",
    "icons": [
     {
      "src": "icon-192.png",
