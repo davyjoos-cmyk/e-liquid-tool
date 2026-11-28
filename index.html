@@ -17,7 +17,7 @@
 </head>
 <body>
 <div class="app">
-<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs">Master Edition v5.7</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="th" onclick="toggleTheme()">🌙</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
+<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs">Master Edition v5.8</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="th" onclick="toggleTheme()">🌙</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
 
 <div id="tab-calc" class="pane on">
 <div class="card">
@@ -110,6 +110,9 @@
  </div></div>
 </div>
 <div id="tab-suggest" class="pane">
+<div class="sec-h">🤖 Gemini-assistent</div>
+<div class="card" id="gCard"><div class="ch"><span class="ct">🤖 Gemini</span></div><p class="note">Geen sleutel nodig: de app maakt een opdracht, jij plakt die in Gemini en plakt het antwoord terug. De app leest het antwoord in en toont het hier. Alleen wat je zelf kopieert gaat naar Gemini: je recept en de namen van je aroma's. Contextknoppen vind je ook bij een recept (🤖), bij een aroma (🗂️ en selecteren) en bij de radar.</p>
+<div class="chips" id="gModes"></div><div id="gIn" style="margin-top:8px"></div><div id="gOut" style="margin-top:8px"></div></div>
 <div class="sec-h">🔍 Analyse</div>
 <div class="card"><div class="ch"><span class="ct">🎯 Smaakprofiel</span></div><p class="note">Kies een of meer profielen om de suggesties hieronder te filteren, bijvoorbeeld tabak, fruit of gebak. Bij meerdere keuzes moet een recept ze allemaal bevatten.</p><div class="chips" id="taste" style="margin-bottom:0"></div><div class="g2" style="margin-top:12px"><button class="b1" onclick="genGo(0)">✨ Genereer startrecept</button><button class="b2" onclick="genGo(1)">🔄 Variatie</button></div><div id="gen"></div></div>
 <div class="card"><div class="ch"><span class="ct">🔬 Reverse engineering</span></div><p class="note">Beschrijf een smaak, bijvoorbeeld "aardbei banaan ijs" of "tabak met karamel". De app bouwt een startrecept uit je voorraad.</p><div class="g2"><input id="revIn" placeholder="aardbei banaan ijs" onkeydown="if(event.key==='Enter')revGo()"><button class="b1" onclick="revGo()">🔬 Bouw recept</button></div><div id="rev"></div></div>
@@ -196,7 +199,6 @@
  <div class="ch"><span class="ct">📂 Backup</span></div><p class="note">Exporteer recepten, voorraad en steep-batches als .json. Op je telefoon opent dit het deelmenu, zodat je het naar Drive, iCloud of Bestanden kunt sturen.</p>
  <button class="b1" style="margin-bottom:14px" onclick="exportBackup()">💾 Exporteer backup</button>
  <div id="stSt" class="note" style="margin-bottom:10px">…</div><button class="b2" style="margin-bottom:14px" onclick="persistAsk(true)">🔒 Beveilig opslag</button>
- <button class="b2" style="margin-bottom:14px" onclick="updCheck(true)">🔄 Zoek naar app-update</button>
  
  <div class="g2" style="margin-bottom:14px"><button class="b2" onclick="csvOut('inv')">📄 Voorraad (CSV)</button><button class="b2" onclick="csvOut('log')">📄 Mixlog (CSV)</button><button class="b2" onclick="csvOut('rec')">📄 Recepten (CSV)</button><button class="b2" onclick="csvOut('steep')">📄 Steep (CSV)</button></div>
  <label>Importeren</label><input type="file" accept=".json" onchange="importBackup(event)">
