@@ -1714,7 +1714,7 @@ function gErr(st,j){const m=(j&&j.error&&j.error.message)||'';if(st===400&&/api 
 function gText(prompt,o={}){return new Promise((res,rej)=>{
  if(window._gRej)try{window._gRej(new Error('Vervangen door nieuwe opdracht'))}catch{}window._gRej=rej;
  const old=$('gDlg');if(old)old.remove();
- const full=G_SYS+'\n\n'+prompt+(o.json?'\n\nAntwoord ALLEEN met geldige JSON, zonder uitleg of opmaak eromheen.':'\n\nAntwoord alleen met de gevraagde tekst, zonder uitleg of opmaak.')+(o.photo?'\n\n(Ik voeg de foto zelf toe aan dit bericht.)':'');
+ const full=G_SYS+'\n\n'+prompt+(o.json?'\n\nGeef je antwoord ALLEEN als geldige JSON, in één codeblok (omgeven door ``` zodat ik het met één tik kan kopiëren), zonder uitleg ervoor of erna.':'\n\nGeef je antwoord ALLEEN als platte tekst in één codeblok (omgeven door ``` zodat ik het met één tik kan kopiëren), zonder uitleg ervoor of erna.')+(o.photo?'\n\n(Ik voeg de foto zelf toe aan dit bericht.)':'');
  const d=document.createElement('div');d.id='gDlg';d.style.cssText='position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center';
  d.innerHTML='<div class="card" style="width:100%;max-width:520px;max-height:92vh;overflow:auto;margin:0;border-radius:18px 18px 0 0"><div class="ch"><span class="ct">🤖 Via Gemini</span></div><div class="sub" style="margin-bottom:6px"><b>1.</b> Kopieer de opdracht'+(o.photo?' en voeg in Gemini je foto toe':'')+', plak in Gemini (app of gemini.google.com).</div><textarea id="gP" rows="4" readonly style="margin-bottom:6px"></textarea><button class="b2" id="gCp" style="width:100%;margin-bottom:12px">📋 Kopieer opdracht</button><div class="sub" style="margin-bottom:6px"><b>2.</b> Plak hier het antwoord van Gemini.</div><textarea id="gA" rows="5" placeholder="Antwoord van Gemini…" style="margin-bottom:6px"></textarea><div id="gDe" class="sub" style="color:#fb7185;margin-bottom:6px"></div><div style="display:flex;gap:8px"><button class="b1" id="gOkB" style="flex:1">✅ Verwerk antwoord</button><button class="b2" id="gNo">Annuleren</button></div></div>';
  document.body.appendChild(d);const P=$('gP'),A=$('gA');P.value=full;
@@ -1722,8 +1722,8 @@ function gText(prompt,o={}){return new Promise((res,rej)=>{
  $('gCp').onclick=async()=>{try{await navigator.clipboard.writeText(full);toast('📋 Opdracht gekopieerd')}catch{P.focus();P.select();try{document.execCommand('copy');toast('📋 Opdracht gekopieerd')}catch{toast('Selecteer de tekst en kopieer hem zelf')}}};
  $('gNo').onclick=()=>{close();rej(new Error('Geannuleerd'))};
  $('gOkB').onclick=()=>{const t=A.value.trim();if(!t){$('gDe').textContent='Plak eerst het antwoord van Gemini.';return}
-  if(!o.json){close();return res(t)}
-  let s=t.replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');const a=s.search(/[{\[]/),z=Math.max(s.lastIndexOf('}'),s.lastIndexOf(']'));if(a>=0&&z>a)s=s.slice(a,z+1);
+  const fb=/```[a-z]*\s*\n?([\s\S]*?)```/i.exec(t);if(!o.json){close();return res(fb?fb[1].trim():t)}
+  let s=fb?fb[1]:t;const a=s.search(/[{\[]/),z=Math.max(s.lastIndexOf('}'),s.lastIndexOf(']'));if(a>=0&&z>a)s=s.slice(a,z+1);
   try{const j=JSON.parse(s);close();res(j)}catch{$('gDe').textContent='Dit antwoord kon ik niet lezen. Vraag Gemini om alleen de JSON te geven en plak opnieuw.'}}
 })}
 function gOutSet(h){const o=$('gOut');if(o)o.innerHTML=h}
