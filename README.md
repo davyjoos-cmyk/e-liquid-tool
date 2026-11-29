@@ -55,3 +55,23 @@ De apk wordt bij elke wijziging automatisch gebouwd door GitHub Actions (Capacit
 - Extra's in de apk: meldingen en alarmen, dagsamenvatting, widgets (snelknoppen, steep, voorraad), snelkoppelingen en tegel, back-up naar een gekozen map, delen van bestanden, webshop-pagina's ophalen, prijscontrole, scanner, tekst uit foto's lezen, afdrukken via het Android-afdrukmenu en agenda-afspraken.
 
 Opmerking: de ondertekeningssleutel staat in dit openbare project. Dat is prima voor een hobby-app, maar wil je dat niemand anders een update onder jouw naam kan maken, zet dan zelf een geheim `ELAB_KS_B64` (base64 van je eigen keystore) en `ELAB_KS_PASS` in GitHub → Settings → Secrets; de workflow gebruikt die dan automatisch.
+
+## ⌚ Horloge (Wear OS)
+
+Met de horloge-app log je een pod-vulling met één tik, ook als je telefoon niet in de buurt is. Werkt op Wear OS 3 of nieuwer (bv. TicWatch Pro 3 GPS en Pro 5) en alleen samen met de **apk** op je telefoon, niet met de PWA.
+
+**Wat het doet**
+- Tegel **💧 Vulling** met een knop per toestel (de 4 die je het meest gebruikt): naam, ml per vulling, tijd sinds de laatste vulling en hoe lang je normaal wacht.
+- Open je de app op het horloge, dan zie je al je toestellen en **↩️ Laatste ongedaan maken** (tot 10 minuten na de tik).
+- Na een tik meet het horloge kort je **hartslag** en stuurt het één keer je **locatie** mee. De app op je telefoon maakt daar een plaats-tag van (je eigen plaatsen binnen 200 m, "onderweg" als je rijdt, anders "elders") en bewaart de coördinaten niet. Plaatsen stel je in op de kaart **⌚ Horloge** onder Pods en toestellen.
+- Zonder verbinding bewaart het horloge de vulling en stuurt het die later door. Op de telefoon verschijnt ze als je de app opent.
+
+**Installeren (eenmalig, via ADB over wifi)**
+1. Download `e-liquid-lab-wear.apk` op je computer: https://github.com/davyjoos-cmyk/e-liquid-tool/releases/latest/download/e-liquid-lab-wear.apk
+2. Installeer op je computer de [Android platform-tools](https://developer.android.com/tools/releases/platform-tools) (daar zit `adb` in).
+3. Op het horloge: **Instellingen → Systeem → Info → Versies** en tik 7× op **Build-nummer**. Ga daarna naar **Instellingen → Ontwikkelaarsopties** en zet **ADB-foutopsporing** en **Foutopsporing via wifi** aan. Horloge en computer moeten op hetzelfde wifi-netwerk zitten.
+4. Tik in **Foutopsporing via wifi** op **Nieuw apparaat koppelen**. Je ziet een koppelcode en een IP-adres met poort. Typ op je computer `adb pair IP:POORT` en dan de code.
+5. Typ `adb connect IP:POORT`, met de poort uit het hoofdscherm van **Foutopsporing via wifi**. Typ daarna `adb install e-liquid-lab-wear.apk`.
+6. Open **E-Liquid Lab** op het horloge en sta hartslag en locatie toe. Open daarna de apk op je telefoon één keer, zodat je toestellen naar het horloge gaan. Voeg tot slot de tegel toe: veeg op je wijzerplaat naar links, houd een tegel ingedrukt en kies **+ → 💧 Vulling**.
+
+Updaten gaat met hetzelfde `adb install` (eventueel met `-r`). Herhaal dit voor elk horloge. Zet ADB-foutopsporing daarna gerust weer uit.
