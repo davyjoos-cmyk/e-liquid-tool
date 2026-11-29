@@ -17,7 +17,7 @@
 </head>
 <body>
 <div class="app">
-<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs">Master Edition v5.22.0</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="qf" onclick="qfOpen()" aria-label="Opgevuld loggen" title="Opgevuld loggen" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">💧</button><button id="th" onclick="toggleTheme()">🌙</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
+<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs">Master Edition v5.23.0</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="qf" onclick="qfOpen()" aria-label="Opgevuld loggen" title="Opgevuld loggen" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">💧</button><button id="th" onclick="toggleTheme()">🌙</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
 
 <div id="tab-calc" class="pane on">
 <div class="card">
@@ -192,6 +192,7 @@ Sweet Strawberry (Capella) | 5"></textarea><button class="b1" style="margin-top:
 <div class="card"><div class="ch"><span class="ct">💶 Basisprijzen</span></div><div class="g3"><div class="fg"><label>Nic-shot (€/10ml)</label><input type="number" id="pNic" step="0.1" min="0" oninput="savePrice()"></div><div class="fg"><label>VG (€/liter)</label><input type="number" id="pVg" step="0.5" min="0" oninput="savePrice()"></div><div class="fg"><label>PG (€/liter)</label><input type="number" id="pPg" step="0.5" min="0" oninput="savePrice()"></div></div></div>
 </div>
 <div id="tab-liq" class="pane">
+<div class="card" id="pkCard"><div class="ch"><span class="ct">👜 Zakflesje</span></div><div id="pkOut"></div></div>
 <div class="chips" id="liqSecBar"></div>
 <div id="sec-liq" style="display:flex;flex-direction:column;gap:14px"><div class="card"><div class="ch"><span class="ct">🍶 Liquid in database</span><button class="b2 sm" onclick="liqFromRecipe()">📥 Van huidig recept</button></div>
   <div class="fg"><label>Naam</label><input id="lName2" placeholder="bijv. Strawberry Custard batch 12"></div>
