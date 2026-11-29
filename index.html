@@ -17,7 +17,7 @@
 </head>
 <body>
 <div class="app">
-<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs">Master Edition v5.13.0</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="qf" onclick="qfOpen()" aria-label="Opgevuld loggen" title="Opgevuld loggen" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">💧</button><button id="th" onclick="toggleTheme()">🌙</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
+<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs">Master Edition v5.14.0</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="qf" onclick="qfOpen()" aria-label="Opgevuld loggen" title="Opgevuld loggen" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">💧</button><button id="th" onclick="toggleTheme()">🌙</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
 
 <div id="tab-calc" class="pane on">
 <div class="card">
@@ -224,18 +224,18 @@
 </div>
 <div id="tab-gear" class="pane">
 <div class="card"><div class="ch"><span class="ct">🧰 Materiaal</span></div><div class="stats" id="gzStats"></div><div id="gzAl"></div></div>
-<div class="card"><div class="ch"><span class="ct">🔧 Toestellen</span></div><p class="note">Per toestel zie je welke coil, pod, tank en batterijen erin zitten, hoe lang al, en wat er nog op past. Tik een toestel open.</p><div id="gzDevs"></div></div>
+<div class="card"><div class="ch"><span class="ct">🔧 Mods en pod-systemen</span></div><p class="note">Per toestel: merk, model, max. atomizer-diameter, batterijtype en -aantal, max. wattage, efficiëntie en coil-families. De kaart toont live of de gevraagde stroom binnen de CDR van je batterijen blijft. Tik een toestel open.</p><div id="gzDevs"></div></div>
+<div class="card"><div class="ch"><span class="ct">🧪 Actieve setups</span></div><p class="note">Stel een virtuele build samen uit je inventaris. Incompatibele combinaties (coil-familie, decktype, batterijformaat of -aantal) zijn geblokkeerd; overhang, wattage buiten het coilbereik en een te hoge stroom krijgen een waarschuwing.</p><div id="gzSu"></div>
+<div class="sub" style="margin:12px 0 6px"><b>➕ Nieuwe setup</b></div><div id="gzSb"></div><button class="b1" onclick="gzSbSave()">+ Setup opslaan</button></div>
 <div class="card"><div class="ch"><span class="ct">📦 Pods, coils en onderdelen</span></div><div id="gzParts"></div></div>
-<div class="card"><div class="ch"><span class="ct">🔋 Batterijen</span></div><p class="note">Elke cel apart, met formaat, capaciteit, laadcycli en in welk toestel hij zit. Tik ⚡ telkens je een cel hebt opgeladen.</p><div id="gzBats"></div></div>
-<div class="card"><div class="ch"><span class="ct">🧩 Wat past op wat</span></div><p class="note">Tik een vakje om een onderdeel aan een toestel te koppelen. Een leeg rijtje met puntjes betekent: nog niet ingesteld (de app beperkt dan niets). Zodra je iets aanvinkt, verschijnen alleen nog de passende coils, tanks en podtypes in de keuzelijsten.</p><div id="gzMx" style="overflow-x:auto"></div></div>
+<div class="card"><div class="ch"><span class="ct">🔋 Batterijen</span></div><p class="note">Elke cel heeft een uniek ID, geteste CDR, interne weerstand, laadcycli en wrap-status. Tik ⚡ telkens je een cel (of set) hebt opgeladen. Cellen met een beschadigde wrap of een defect kan je niet in een toestel of setup steken.</p><div id="gzBats"></div></div>
+<div class="card" id="gzOrdCard"><div class="ch"><span class="ct">🛒 Bestellijst</span></div><p class="note">Items onder hun minimumvoorraad, gegroepeerd per voorkeursleverancier, met kostprijs per stuk en (waar je genoeg gegevens hebt) per ml.</p><div id="gzOrd"></div></div>
+<div class="card"><div class="ch"><span class="ct">🧩 Wat past op wat</span></div><p class="note">Tik een vakje om een pod, coil of atomizer aan een toestel te koppelen. Puntjes = nog niet ingesteld (dan beperkt de app niets). Zodra je iets aanvinkt, verschijnen alleen nog de passende onderdelen in de keuzelijsten en blokkeert een setup andere combinaties.</p><div id="gzMx" style="overflow-x:auto"></div></div>
 <div class="card"><div class="ch"><span class="ct">➕ Toevoegen</span></div>
- <div class="g2"><div class="fg"><label>Wat</label><select id="gzK" onchange="gzFormUI()"><option value="dev">Toestel</option><option value="pod">Podtype</option><option value="coil">Coil</option><option value="tank">Tank</option><option value="bat">Batterij</option><option value="acc">Accessoire</option></select></div><div class="fg"><label>Naam</label><input id="gzN"></div></div>
- <div class="g2"><div class="fg"><label>Merk (optioneel)</label><input id="gzB"></div><div class="fg"><label id="gzQL">Batterijslots</label><input id="gzQ" type="number" min="1" step="1" value="1"></div></div>
- <div class="g2"><div class="fg" id="gzS1W"><label id="gzS1L"></label><input id="gzS1" type="number" min="0" step="any"></div><div class="fg" id="gzS2W"><label id="gzS2L"></label><input id="gzS2" type="number" min="0" step="any"></div></div>
- <div class="g2"><div class="fg" id="gzTW"><label id="gzTL"></label><select id="gzT"></select></div><div class="fg" id="gzT2W"><label id="gzT2L"></label><select id="gzT2"></select></div></div>
- <div class="g2"><div class="fg"><label>Prijs per stuk (€)</label><input id="gzP" type="number" min="0" step="0.01"></div><div class="fg" id="gzMinW"><label>Melden bij ≤ (aantal)</label><input id="gzMin" type="number" min="0" step="1" placeholder="2"></div></div>
- <div class="fg"><label>📅 Gekocht op</label><input type="date" id="gzD"></div>
+ <div class="fg"><label>Wat</label><select id="gzK" onchange="gzFormUI()"><option value="dev">Mod / pod-systeem</option><option value="tank">Atomizer (tank, RTA, RDA, pod)</option><option value="fam">Coil-familie</option><option value="coil">Fabriekscoil</option><option value="rba">RBA-build</option><option value="pod">Podtype</option><option value="bat">Batterij</option><option value="acc">Accessoire</option></select></div>
+ <div id="gzFormBody"></div>
  <div class="fg" id="gzDvW"><label>Past op (optioneel, later aanpasbaar in de matrix)</label><div id="gzDv"></div></div>
+ <datalist id="gzSupDL"></datalist>
  <button class="b1" onclick="gzAdd()">+ Toevoegen</button></div>
 </div>
 <div id="tab-dash" class="pane">
