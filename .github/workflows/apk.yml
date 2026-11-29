@@ -6,7 +6,7 @@ name: Android APK
 # of Actions -> laatste run -> Artifacts -> "e-liquid-lab-apk".
 on:
   push:
-    branches: [main, horloge]
+    branches: [main]
     paths-ignore: ['README.md', '.github/FUNDING.yml']
   workflow_dispatch:
 
