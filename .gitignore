@@ -1,0 +1,5 @@
+wear/.gradle/
+wear/build/
+wear/app/build/
+wear/app/elab.keystore
+wear/local.properties
