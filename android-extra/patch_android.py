@@ -30,6 +30,14 @@ s = ins_before(s, '</application>',
     '        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui"/>',
     '.ElabWidget')
 
+# 2b. horloge: ontvangt vullingen van de Wear OS-app
+s = ins_before(s, '</application>',
+    '<service android:name=".WatchListenerService" android:exported="true">'
+    '<intent-filter><action android:name="com.google.android.gms.wearable.DATA_CHANGED"/>'
+    '<data android:scheme="wear" android:host="*" android:pathPrefix="/fill"/>'
+    '<data android:scheme="wear" android:host="*" android:pathPrefix="/undo"/></intent-filter></service>',
+    '.WatchListenerService')
+
 s = ins_before(s, '</application>',
     '<receiver android:name=".SteepWidget" android:exported="false">'
     '<intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>'
@@ -41,7 +49,8 @@ s = ins_before(s, '</application>',
 
 # 3. permissies
 perms = ['POST_NOTIFICATIONS', 'SCHEDULE_EXACT_ALARM', 'RECEIVE_BOOT_COMPLETED', 'CAMERA',
-         'REQUEST_INSTALL_PACKAGES', 'READ_CALENDAR', 'WRITE_CALENDAR']
+         'REQUEST_INSTALL_PACKAGES', 'READ_CALENDAR', 'WRITE_CALENDAR',
+         'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION']
 add = ''.join('    <uses-permission android:name="android.permission.%s" />\n' % p
               for p in perms if 'android.permission.%s"' % p not in s)
 if add:
@@ -58,7 +67,8 @@ open(V, 'w', encoding='utf-8').write(v)
 # 5. Java en resources kopiëren
 J = 'android/app/src/main/java/be/eliquidlab/app/'
 for f in ['MainActivity', 'FolderBackupPlugin', 'WidgetBridgePlugin', 'ElabWidget', 'FillTileService',
-          'AppUpdatePlugin', 'OcrPlugin', 'LabelPrintPlugin', 'ElabCalendarPlugin', 'TextWidget', 'SteepWidget', 'StockWidget']:
+          'AppUpdatePlugin', 'OcrPlugin', 'LabelPrintPlugin', 'ElabCalendarPlugin', 'TextWidget', 'SteepWidget', 'StockWidget',
+          'WatchBridgePlugin', 'WatchListenerService']:
     shutil.copy('android-extra/%s.java' % f, J + f + '.java')
 R = 'android/app/src/main/res/'
 for root, _, files in os.walk('android-extra/res'):
@@ -74,6 +84,9 @@ g = open(G, encoding='utf-8').read()
 if 'text-recognition' not in g:
     g, n = re.subn(r'(?m)^dependencies \{', 'dependencies {\n    implementation "com.google.mlkit:text-recognition:16.0.0"', g, count=1)
     assert n == 1, 'dependencies-blok niet gevonden'
+if 'play-services-wearable' not in g:
+    g, n = re.subn(r'(?m)^dependencies \{', 'dependencies {\n    implementation "com.google.android.gms:play-services-wearable:18.2.0"', g, count=1)
+    assert n == 1, 'dependencies-blok niet gevonden (wearable)'
 ver = os.environ.get('APP_VER', '')
 code = os.environ.get('APP_CODE', '')
 if ver:

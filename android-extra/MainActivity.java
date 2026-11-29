@@ -17,6 +17,7 @@ public class MainActivity extends BridgeActivity {
     registerPlugin(OcrPlugin.class);
     registerPlugin(LabelPrintPlugin.class);
     registerPlugin(ElabCalendarPlugin.class);
+    registerPlugin(WatchBridgePlugin.class);
     super.onCreate(savedInstanceState);
     handle(getIntent(), true);
   }
