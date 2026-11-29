@@ -119,3 +119,4 @@ input,select,textarea{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px
  #tab-today.on>.bn,#tab-today.on>#fuCard,#tab-dash.on>#sec-backup{grid-column:1/-1}
  .pane:not(#tab-today):not(#tab-dash){max-width:680px;width:100%;margin-left:auto;margin-right:auto}
 }
+.dqi{margin-top:6px;width:auto;padding:5px 8px;font-size:.74rem}
