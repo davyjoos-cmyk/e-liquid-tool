@@ -3339,11 +3339,56 @@ async function updManual(){if(updBusy)return;updBusy=true;const b=$('upd');if(b)
  catch(e){toast('⚠️ Geen verbinding om te controleren')}
  finally{updBusy=false;const b2=$('upd');if(b2)b2.textContent='🔄'}}
 function updMsg(t,s){const d=$('elDlg'),bd=$('elBody');if(!d||!bd){toast(t);return}bd.innerHTML='<b>'+esc(t)+'</b><p class="note" style="margin-top:8px">'+esc(s)+'</p><p class="note"><a href="'+UPD_PAGE+'/actions" target="_blank" rel="noopener">GitHub openen</a></p><button class="b2" style="margin-top:8px" onclick="$(\'elDlg\').style.display=\'none\'">Sluiten</button>';d.style.display='flex'}
+/* ===== v5.28.2: flesmeter (visuele tool voor flesinhoud via diameter en niveau) */
+var FM={drag:0,vh:300,yb:0,sc:1,Hf:60,pre:''};
+function fmEnsure(){if($('fmDlg'))return;const d=document.createElement('div');d.id='fmDlg';d.className='mdl';
+ d.innerHTML='<div class="mdlc" style="max-width:460px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🍶 Flesinhoud meten</b><button class="b2 sm" onclick="fmClose()">✕ Sluiten</button></div><div id="fmBody"></div></div>';
+ document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)fmClose()})}
+function fmOpen(){fmEnsure();$('fmDlg').style.display='flex';document.body.style.overflow='hidden';fmRender()}
+function fmClose(){const d=$('fmDlg');if(d)d.style.display='none';document.body.style.overflow=''}
+function fmGeo(){const C=num('fC'),H=num('fH'),W=num('fW',2),B=num('fB',4),Mx=num('fMax'),ri=Math.max(0,C/(2*Math.PI)-W),ar=Math.PI*ri*ri/1000;return{C,H,W,B,Mx,ri,ar,D:C/Math.PI,ok:C>0&&ar>0}}
+function fmPick(v){FM.pre=v;if(!v)return;if(v.startsWith('cg')){$('fCG').value=v;fCG()}else{$('fPre').value=v.slice(1);fLoad()}fmRender()}
+function fmRender(){const g=fmGeo(),opts='<option value="">Kies een flesje…</option>'+CGP.map(p=>`<option value="${p[0]}"${FM.pre===p[0]?' selected':''}>${esc(p[1])}</option>`).join('')+bottles.map(b=>`<option value="b${b.id}"${FM.pre==='b'+b.id?' selected':''}>${esc(b.name)}</option>`).join('');
+ $('fmBody').innerHTML=`<p class="note" style="margin:8px 0">Kies je flesje of vul de diameter in. Sleep daarna het vloeistofniveau in de tekening, of gebruik de schuif.</p>
+ <div class="fg"><label>Flesje</label><select id="fmPre" onchange="fmPick(this.value)">${opts}</select></div>
+ <div class="g2" style="margin-top:8px"><div class="fg"><label>Diameter buitenkant (mm)</label><input type="number" id="fmD" min="0" step="0.1" value="${g.D>0?g.D.toFixed(1):''}" oninput="fmIn()"></div><div class="fg"><label>Max. volume (ml)</label><input type="number" id="fmMx" min="0" value="${g.Mx>0?g.Mx:''}" oninput="fmIn()"></div></div>
+ <div id="fmOut" class="stats" style="margin:10px 0 4px"></div>
+ <svg id="fmSvg" viewBox="0 0 280 300" style="width:100%;max-width:340px;display:block;margin:6px auto;touch-action:none;cursor:ns-resize;user-select:none" onpointerdown="FM.drag=1;try{this.setPointerCapture(event.pointerId)}catch{}fmPt(event)" onpointermove="if(FM.drag)fmPt(event)" onpointerup="FM.drag=0" onpointercancel="FM.drag=0"></svg>
+ <div class="fg"><label>Hoogte vloeistof (mm, van buitenkant bodem tot niveau)</label><div style="display:flex;gap:8px;align-items:center"><button class="b2 sm" onclick="fmNudge(-.5)" aria-label="Lager">−</button><input type="range" id="fmSl" min="0" max="60" step="0.5" value="0" style="flex:1;min-width:0" oninput="fmSl(this.value)"><button class="b2 sm" onclick="fmNudge(.5)" aria-label="Hoger">+</button><b id="fmHv" style="min-width:62px;text-align:right"></b></div></div>
+ <div class="sub" style="margin:8px 0">Nauwkeuriger meten:</div>
+ <div class="g2"><button class="b2" onclick="rlOpen()">📏 Liniaal op scherm</button><button class="b2" onclick="fmPhoto()">📷 Meten via foto</button></div>
+ <div class="g2" style="margin-top:8px"><button class="b1" onclick="measLog()">📝 Meting loggen</button><button class="b2" onclick="fmSaveB()">💾 Flesje opslaan</button></div>
+ <p class="note" style="margin-top:8px">Glasdikte (${g.W} mm) en bodem (${g.B} mm) zijn schattingen. Verfijn ze of kalibreer met een bekend volume in <a href="#" onclick="fmClose();switchTab('fles');return false">Liquids → Fles meten</a>.</p>`;
+ fmDraw()}
+function fmIn(){const d=parseFloat($('fmD').value),m=parseFloat($('fmMx').value);fSyncing=false;$('fD').value=d>0?d:'';fFromD();$('fMax').value=m>0?m:'';fCalc();fmDraw()}
+function fmSl(v){$('fH').value=v;fCalc();fmDraw(1)}
+function fmNudge(d){const g=fmGeo();fmSl(Math.max(0,Math.min(FM.Hf,g.H+d)));if($('fmSl'))$('fmSl').value=num('fH')}
+function fmPt(e){const sv=$('fmSvg');if(!sv||!FM.sc)return;const r=sv.getBoundingClientRect(),y=(e.clientY-r.top)/r.height*FM.vh;let h=(FM.yb-y)/FM.sc;h=Math.round(Math.max(0,Math.min(FM.Hf,h))*2)/2;$('fH').value=h;fCalc();fmDraw()}
+function fmDraw(keepSl){const g=fmGeo(),sv=$('fmSvg');if(!sv)return;const out=$('fmOut');
+ if(!g.ok){sv.setAttribute('viewBox','0 0 280 120');FM.sc=0;sv.innerHTML='<text x="140" y="60" text-anchor="middle" font-size="13" fill="currentColor" opacity=".7">Kies een flesje of vul de diameter in</text>';out.innerHTML='';return}
+ const Hf=g.Mx>0?g.Mx/g.ar+g.B:Math.max(g.H*1.3,60),H=Math.max(0,Math.min(Hf,g.H)),sc=Math.min(200/Hf,150/g.D),Dp=g.D*sc,x0=Math.max(20,(280-Dp)/2-14),top=34,yb=top+Hf*sc,vh=yb+26,nw=Math.min(Dp*.45,34),nx=x0+(Dp-nw)/2,wp=Math.max(2,g.W*sc),bp=Math.max(2,g.B*sc),yl=yb-H*sc;
+ FM.vh=vh;FM.yb=yb;FM.sc=sc;FM.Hf=Hf;sv.setAttribute('viewBox','0 0 280 '+vh.toFixed(1));
+ const st=g.Mx>0?(g.Mx<=35?5:10):10,tk=[];for(let v=st;(g.Mx>0?v<=g.Mx+.01:v/g.ar+g.B<=Hf)&&tk.length<16;v+=st){const y=yb-(v/g.ar+g.B)*sc;tk.push(`<line x1="${x0+Dp}" x2="${x0+Dp+7}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="currentColor" opacity=".55"/><text x="${x0+Dp+10}" y="${(y+3.5).toFixed(1)}" font-size="10" fill="currentColor" opacity=".7">${v}</text>`)}
+ const dens=fVgPct()?(fVgPct()/100*D.VG+(1-fVgPct()/100)*D.PG):1.2,est=fEst||0;
+ sv.innerHTML=`<defs><clipPath id="fmc"><rect x="${x0}" y="${top}" width="${Dp}" height="${Hf*sc}" rx="10"/></clipPath></defs>
+ <rect x="${nx}" y="${top-22}" width="${nw}" height="26" rx="3" fill="none" stroke="currentColor" opacity=".5" stroke-width="2"/><rect x="${nx-3}" y="${top-28}" width="${nw+6}" height="8" rx="3" style="fill:var(--ac)"/>
+ <g clip-path="url(#fmc)"><rect x="${x0}" y="${yl}" width="${Dp}" height="${Math.max(0,yb-yl)}" style="fill:var(--pk)" opacity=".8"/><rect x="${x0}" y="${top}" width="${wp}" height="${Hf*sc}" fill="currentColor" opacity=".12"/><rect x="${x0+Dp-wp}" y="${top}" width="${wp}" height="${Hf*sc}" fill="currentColor" opacity=".12"/><rect x="${x0}" y="${yb-bp}" width="${Dp}" height="${bp}" fill="currentColor" opacity=".18"/></g>
+ <rect x="${x0}" y="${top}" width="${Dp}" height="${Hf*sc}" rx="10" fill="none" stroke="currentColor" opacity=".7" stroke-width="2"/>${tk.join('')}
+ <line x1="${x0-10}" x2="${x0+Dp+7}" y1="${yl}" y2="${yl}" style="stroke:var(--ac)" stroke-width="2.5"/><circle cx="${x0+Dp/2}" cy="${yl}" r="9" style="fill:var(--ac)" opacity=".9"/><path d="M${x0+Dp/2-3} ${yl-2}l3-3 3 3M${x0+Dp/2-3} ${yl+2}l3 3 3-3" stroke="#04202a" stroke-width="1.6" fill="none"/>
+ <text x="${x0+Dp/2}" y="${Math.min(yb-6,yl+24)}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${est?f1(est)+' ml':''}</text>
+ <line x1="${x0}" x2="${x0+Dp}" y1="${vh-12}" y2="${vh-12}" stroke="currentColor" opacity=".5"/><text x="${x0+Dp/2}" y="${vh-2}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">Ø ${g.D.toFixed(1)} mm</text>`;
+ out.innerHTML=[[est?f1(est)+' ml':'–','geschat'],[est?f1(est*dens)+' g':'–','netto'],[g.Mx>0&&est?Math.min(100,est/g.Mx*100).toFixed(0)+'%':'–',g.Mx>0?'van '+g.Mx+' ml':'vulling'],[g.Mx>0&&est?f1(Math.max(0,g.Mx-est))+' ml':'–','ruimte over']].map(([v,l])=>`<div class="st"><b>${v}</b><span>${l}</span></div>`).join('');
+ const sl=$('fmSl');if(sl){sl.max=Hf.toFixed(1);if(!keepSl)sl.value=H}if($('fmHv'))$('fmHv').textContent=H.toFixed(1).replace('.',',')+' mm'}
+function fmPhoto(){fmClose();switchTab('fles');setTimeout(()=>{const b=$('phBox');if(b&&b.style.display==='none')phToggle();const c=$('msCard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},200)}
+function fmSaveB(){if(!$('fName').value.trim()&&!$('fPre').value){const g=fmGeo();$('fName').value='Flesje Ø '+g.D.toFixed(1).replace('.',',')+' mm'+(g.Mx>0?' ('+g.Mx+' ml)':'')}fSave();toast('💾 Opgeslagen als '+($('fName').value||'flesje'));fmClose()}
+function fmRefresh(){const d=$('fmDlg');if(!d||d.style.display!=='flex')return;document.body.style.overflow='hidden';const g=fmGeo();if($('fmD'))$('fmD').value=g.D>0?g.D.toFixed(1):'';if($('fmMx'))$('fmMx').value=g.Mx>0?g.Mx:'';fmDraw()}
+{const o=rlUse;rlUse=function(){const r=o.apply(this,arguments);try{fmRefresh()}catch{}return r}}
+{const o=rlClose;rlClose=function(){const r=o.apply(this,arguments);try{fmRefresh()}catch{}return r}}
 /* ===== v5.4: tabbladen, short-/longfills, import-metadata ===== */
 var TAB_ALIAS={steep:['liq','steep'],fles:['liq','fles'],label:['saved','label'],correct:['calc','correct'],backup:['bkp','']},liqSecCur='liq',recMeta=null,metaOpen=-1,sfKind='short';
 function liqSec(sec,noRender){
  liqSecCur=sec;['liq','steep','fles'].forEach(k=>{const e=$('sec-'+k);if(e)e.style.display=k===sec?'flex':'none'});
- const b=$('liqSecBar');if(b)b.innerHTML=[['liq','🍶 Liquids'],['steep','⏳ Steep'],['fles','📏 Flesjes']].map(([k,l])=>`<span class="chip${k===sec?' on':''}" onclick="liqSec('${k}')">${l}</span>`).join('');
+ const b=$('liqSecBar');if(b)b.innerHTML=[['liq','🍶 Liquids'],['steep','⏳ Steep'],['fles','📏 Fles meten']].map(([k,l])=>`<span class="chip${k===sec?' on':''}" onclick="liqSec('${k}')">${l}</span>`).join('');
  if(!noRender){if(sec==='liq')renderLiquids();else if(sec==='steep')renderSteep();else renderBottle()}}
 function switchTab(id){
  const orig=id,al=TAB_ALIAS[id];let sec='';if(al){id=al[0];sec=al[1]}

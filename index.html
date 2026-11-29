@@ -17,14 +17,14 @@
 </head>
 <body>
 <div class="app">
-<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs" id="hdrVer">Master Edition v5.28.1</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="qf" onclick="qfOpen()" aria-label="Opgevuld loggen" title="Opgevuld loggen" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">💧</button><button id="upd" onclick="updManual()" aria-label="Controleer op updates" title="Controleer op updates" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">🔄</button><button id="th" onclick="toggleTheme()">🌙</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
+<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs" id="hdrVer">Master Edition v5.28.2</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="qf" onclick="qfOpen()" aria-label="Opgevuld loggen" title="Opgevuld loggen" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">💧</button><button id="upd" onclick="updManual()" aria-label="Controleer op updates" title="Controleer op updates" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">🔄</button><button id="th" onclick="toggleTheme()">🌙</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
 
 <div id="tab-calc" class="pane on">
 <div class="card">
   <div class="ch"><span class="ct">Recept</span></div>
   <div class="fg"><label>Naam</label><input id="recipeName" value="Vanilla Strawberry Custard" autocomplete="off"></div><div class="chips" id="recent"></div>
   <label>Snelle batchgrootte</label>
-  <div class="chips" id="mlChips"></div><div class="g2" style="margin:6px 0 4px"><div class="fg"><label>Vul flesje</label><select id="cbSel" onchange="cbApply()"></select></div><div class="fg"><label>Vulling</label><select id="cbFill" onchange="cbApply()"><option value="100">100%</option><option value="95">95%</option><option value="90">90%</option><option value="80">80%</option></select></div></div><div class="sub" id="cbNote" style="margin-bottom:8px"></div>
+  <div class="chips" id="mlChips"></div><div class="g2" style="margin:6px 0 4px"><div class="fg"><label>Vul flesje</label><select id="cbSel" onchange="cbApply()"></select></div><div class="fg"><label>Vulling</label><select id="cbFill" onchange="cbApply()"><option value="100">100%</option><option value="95">95%</option><option value="90">90%</option><option value="80">80%</option></select></div></div><div class="sub" id="cbNote" style="margin-bottom:8px"></div><button class="b2 sm" style="margin-bottom:8px" onclick="fmOpen()">📏 Inhoud van een flesje meten</button>
   <div class="g3">
    <div class="fg"><label>Inhoud (ml)</label><input type="number" id="targetMl" value="60" min="1"></div>
    <div class="fg"><label>Nicotine (mg)</label><input type="number" id="targetNic" value="3" min="0" step="0.5"></div>
@@ -72,6 +72,7 @@
 </div>
 <div id="tab-today" class="pane">
 <div class="bn" id="bnBody"></div>
+<div class="card" id="fmCard"><div class="ch"><span class="ct">🍶 Flesinhoud meten</span></div><p class="note" style="margin:0 0 8px">Hoeveel liquid zit er nog in je flesje? Meet via diameter en niveau met een tekening die je kunt verslepen.</p><button class="b1" onclick="fmOpen()">📏 Flesmeter openen</button></div>
 <div class="card"><div class="ch"><span class="ct">📅 Vandaag</span><span class="sub" id="todayD"></span></div><div id="today"></div></div>
 <div class="card" id="smCard"><div class="ch"><span class="ct">🧠 Slimme planning</span></div><div id="smBody"></div></div>
 <div class="card" id="podCard"><div class="ch"><span class="ct">🔧 Pods en toestellen</span></div><p class="note">Elk toestel krijgt zijn eigen teller, ook als je er twee van hetzelfde model hebt. Je ziet hoe oud de pod is, hoe lang ze gemiddeld meegaan en wat het kost.</p><div id="podBody"></div></div>
@@ -199,8 +200,8 @@ Sweet Strawberry (Capella) | 5"></textarea><button class="b1" style="margin-top:
 <div class="card"><div class="ch"><span class="ct">💶 Basisprijzen</span></div><div class="g3"><div class="fg"><label>Nic-shot (€/10ml)</label><input type="number" id="pNic" step="0.1" min="0" oninput="savePrice()"></div><div class="fg"><label>VG (€/liter)</label><input type="number" id="pVg" step="0.5" min="0" oninput="savePrice()"></div><div class="fg"><label>PG (€/liter)</label><input type="number" id="pPg" step="0.5" min="0" oninput="savePrice()"></div></div></div>
 </div>
 <div id="tab-liq" class="pane">
-<div class="card" id="pkCard"><div class="ch"><span class="ct">👜 Zakflesje</span></div><div id="pkOut"></div></div>
 <div class="chips" id="liqSecBar"></div>
+<div class="card" id="pkCard"><div class="ch"><span class="ct">👜 Zakflesje</span></div><div id="pkOut"></div></div>
 <div id="sec-liq" style="display:flex;flex-direction:column;gap:14px"><div class="card"><div class="ch"><span class="ct">🍶 Liquid in database</span><button class="b2 sm" onclick="liqFromRecipe()">📥 Van huidig recept</button></div>
   <div class="fg"><label>Naam</label><input id="lName2" placeholder="bijv. Strawberry Custard batch 12"></div>
   <div class="g3"><div class="fg"><label>Volume (ml)</label><input type="number" id="lMl" min="0"></div><div class="fg"><label>Nicotine (mg/ml)</label><input type="number" id="lNic" min="0" step="0.5" value="0"></div><div class="fg"><label>VG %</label><input type="number" id="lVg" min="0" max="100" value="70"></div></div>
@@ -233,7 +234,7 @@ Sweet Strawberry (Capella) | 5"></textarea><button class="b1" style="margin-top:
   <div class="g2" style="margin-bottom:10px"><input id="steepName" placeholder="Liquid naam"><input type="number" id="steepDays" placeholder="Dagen" value="7"></div>
   <div class="fg" style="margin-bottom:10px"><label>📅 Gestart op (leeg = vandaag)</label><input type="date" id="steepDate"></div>
   <button class="b1" onclick="addSteep()">+ Batch starten</button></div><div class="card"><div class="ch"><span class="ct">Batches &amp; proefnotities</span></div><div id="steep"></div></div><div class="card"><div class="ch"><span class="ct">🔔 Herinneringen</span></div><p class="note" id="steepNtf"></p><div class="g2"><button class="b2" id="ntfBtn" onclick="ntfAsk()">🔔 Meldingen aan</button><button class="b2" onclick="icsAll()">📅 Lopende batches in agenda</button></div></div></div>
-<div id="sec-fles" style="display:none;flex-direction:column;gap:14px"><div class="card"><div class="ch"><span class="ct">📏 Flesje opmeten</span></div>
+<div id="sec-fles" style="display:none;flex-direction:column;gap:14px"><div class="card"><div class="ch"><span class="ct">📏 Flesje opmeten</span></div><button class="b1" style="margin-bottom:12px" onclick="fmOpen()">🍶 Flesmeter: visueel meten</button>
   <div class="fg"><label>Standaardmaat (Chubby Gorilla)</label><select id="fCG" onchange="fCG()"><option value="">Kies een standaardmaat…</option><option value="cg30">Chubby Gorilla 30 ml Stubby (Ø 30,2 mm)</option><option value="cg60">Chubby Gorilla 60 ml V3 Unicorn (Ø 30,2 mm)</option><option value="cg120">Chubby Gorilla 120 ml V3 Unicorn (Ø 42 mm)</option></select></div><p class="note" style="margin:-4px 0 10px">Diameter en maximumvolume komen van de fabrikant. De wanddikte (1 mm) en bodemdikte (4 mm) zijn schattingen: meet ze na of kalibreer met een bekend volume, en sla je eigen flesje op.</p><div class="g2"><div class="fg"><label>Opgeslagen flesje</label><select id="fPre" onchange="fLoad()"></select></div><div class="fg"><label>Naam (om op te slaan)</label><input id="fName" placeholder="bijv. Unicorn 60 ml"></div></div>
   <div class="g2" style="margin-bottom:12px"><button class="b2" onclick="fSave()">💾 Flesje opslaan</button><button class="b2" onclick="fDel()">🗑️ Verwijderen</button></div>
   <div class="g2">
