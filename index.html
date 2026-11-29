@@ -17,7 +17,7 @@
 </head>
 <body>
 <div class="app">
-<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs" id="hdrVer">Master Edition v6.0.0</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="qf" onclick="qfOpen()" aria-label="Opgevuld loggen" title="Opgevuld loggen" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">💧</button><button id="upd" onclick="updManual()" aria-label="Controleer op updates" title="Controleer op updates" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">🔄</button><button id="th" onclick="toggleTheme()">🌙</button><button id="stBtn" onclick="stToggle()" aria-label="Instellingen" title="Instellingen: back-up, synchronisatie, telefoon" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">⚙️</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
+<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs" id="hdrVer">Master Edition v6.1.0</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="qf" onclick="qfOpen()" aria-label="Opgevuld loggen" title="Opgevuld loggen" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">💧</button><button id="upd" onclick="updManual()" aria-label="Controleer op updates" title="Controleer op updates" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">🔄</button><button id="th" onclick="toggleTheme()">🌙</button><button id="stBtn" onclick="stToggle()" aria-label="Instellingen" title="Instellingen: back-up, synchronisatie, telefoon" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">⚙️</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
 
 <div id="tab-calc" class="pane on" data-grps="[[&quot;calc&quot;, &quot;🧪 Calculator&quot;], [&quot;correct&quot;, &quot;🛠️ Bijsturen&quot;], [&quot;fles&quot;, &quot;📏 Fles meten&quot;], [&quot;import&quot;, &quot;📥 Importeren&quot;]]">
 <div id="sec-g-calc-calc" class="grp" data-p="calc" data-g="calc">
@@ -170,6 +170,10 @@ Sweet Strawberry (Capella) | 5"></textarea><button class="b1" style="margin-top:
 
   <div class="g2" style="margin-bottom:10px"><button class="b2" onclick="newArt()">🎲 Nieuw patroon</button><label class="b2" style="text-align:center;cursor:pointer">🖼️ Eigen achtergrond<input type="file" accept="image/*" hidden onchange="loadBg(event)"></label></div>
   <div class="g2"><button class="b2" onclick="printLabel()">🖨️ Print op ware grootte</button><button class="b1" onclick="downloadPNG()">📥 PNG (300 dpi)</button></div>
+  <div id="btpBox" style="margin-top:10px"><div class="sub"><b>🖨️ Bluetooth-labelprinter (bv. SK58)</b></div>
+   <div class="g2" style="margin-top:6px"><select id="btpSel" onchange="btpSave()"></select><button class="b2" onclick="btpScan()">🔄 Printers zoeken</button></div>
+   <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:6px"><label style="font-size:.84rem"><input type="checkbox" id="btpRot" onchange="btpSave()"> Kantelen 90° (voor liggende etiketten)</label><label style="font-size:.84rem">Zwartheid <input type="range" id="btpTh" min="90" max="210" value="150" style="width:110px;vertical-align:middle" onchange="btpSave()"></label></div>
+   <button class="b1" style="margin-top:8px" onclick="btpPrint()">🖨️ Print op Bluetooth-printer</button><div id="btpInfo" class="sub" style="margin-top:6px"></div></div>
  </div>
 <div class="card"><div class="ch"><span class="ct">✨ AI-achtergrond · Gemini</span></div>
  <div class="fg"><label>API-sleutel (Google AI Studio, blijft lokaal in je browser)</label><input type="password" id="gKey" placeholder="AIza..." oninput="saveCfg()"></div>
@@ -380,6 +384,12 @@ Sweet Strawberry (Capella) | 5"></textarea><button class="b1" style="margin-top:
  
  <div class="g2" style="margin-bottom:14px"><button class="b2" onclick="csvOut('inv')">📄 Voorraad (CSV)</button><button class="b2" onclick="csvOut('log')">📄 Mixlog (CSV)</button><button class="b2" onclick="csvOut('rec')">📄 Recepten (CSV)</button><button class="b2" onclick="csvOut('steep')">📄 Steep (CSV)</button></div>
  <label>Importeren</label><input type="file" accept=".json" onchange="importBackup(event)">
+</div>
+<div class="card" id="dbExtCard">
+ <div class="ch"><span class="ct">🗄️ Database extern bewerken</span></div>
+ <p class="note">Open al je gegevens (recepten, voorraad, liquids, materiaal, instellingen) als leesbaar .json-bestand in een editor naar keuze, bewerk ze en zet het bestand daarna terug. Voor het terugzetten wordt automatisch een herstelpunt gemaakt.</p>
+ <div class="g2"><button class="b1" onclick="dbOpenExt()">📂 Database openen</button><label class="b2" style="display:flex;align-items:center;justify-content:center;cursor:pointer;text-align:center">📥 Bewerkte database terugzetten<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event);this.value=''"></label></div>
+ <div id="dbExtInfo" class="sub" style="margin-top:8px"></div>
 </div>
 </div></div>
 
