@@ -4,7 +4,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const num=(id,d=0)=>{const v=parseFloat($(id).value);return isNaN(v)?d:v};
 const today=()=>new Date().toLocaleDateString('nl-BE');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
-let chgT=0;const CHGK=['vape_setups','vape_gear','vape_inv_master','vape_steep_master','vape_saved_recipes','vape_log','vape_liquids','vape_bases','vape_bottles','vape_devs','vape_prices'];
+let chgT=0;const CHGK=['vape_disp','vape_dispu','vape_setups','vape_gear','vape_inv_master','vape_steep_master','vape_saved_recipes','vape_log','vape_liquids','vape_bases','vape_bottles','vape_devs','vape_prices'];
 let fullT=0;const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(CHGK.includes(k)&&Date.now()-chgT>60000){chgT=Date.now();localStorage.setItem('vape_chg',String((+localStorage.getItem('vape_chg')||0)+1))}}catch{if(Date.now()-fullT>8000){fullT=Date.now();try{toast('⚠️ Opslag vol: wijziging NIET bewaard. Maak een backup en ruim op.')}catch{}}}};
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
 const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch{toast('⚠️ Kopiëren niet mogelijk in deze omgeving')}};
@@ -21,7 +21,7 @@ const presets=[
 const TABS=[['calc','🧪','Mixen'],['today','📅','Vandaag'],['saved','📖','Recepten'],['suggest','💡','Ideeën'],['inv','📦','Voorraad'],['liq','🍶','Liquids'],['gear','🧰','Gear'],['dash','📊','Stats']];
 $('nav').innerHTML=TABS.map(([id,i,l],n)=>`<button data-tab="${id}" class="${n?'':'on'}"><i>${i}</i>${l}</button>`).join('');
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)switchTab(b.dataset.tab)};
-const R={gear:()=>{gzFormUI();gzRender()},fles:()=>renderBottle(),liq:()=>{try{lvRender();spRender()}catch{}renderLiquids();renderSteep();renderBottle()},calc:()=>calcCorrection(),today:()=>{try{fuRender();podRender()}catch{}renderToday();renderDash();checkBadges()},dash:()=>{try{bkInfo()}catch{}renderDash();renderBadges();checkBadges();renderToday();renderLog()},suggest:()=>{try{gRender()}catch{}nRender();renderTaste();renderSuggestions();renderMatcher();renderCook();renderMyTaste();renderBuy();ingFill();renderInvMap()},inv:()=>{try{gBulkInfo();shopRender();laInit()}catch{}},saved:()=>{renderSaved();renderCmp();updateLabel()},label:()=>{updateLabel();autoAI()},correct:()=>calcCorrection(),steep:()=>renderSteep()};
+const R={gear:()=>{gzFormUI();gzRender();dpRender()},fles:()=>renderBottle(),liq:()=>{try{lvRender();spRender()}catch{}renderLiquids();renderSteep();renderBottle()},calc:()=>calcCorrection(),today:()=>{try{fuRender();podRender()}catch{}renderToday();renderDash();checkBadges()},dash:()=>{try{bkInfo()}catch{}renderDash();renderBadges();checkBadges();renderToday();renderLog()},suggest:()=>{try{gRender()}catch{}nRender();renderTaste();renderSuggestions();renderMatcher();renderCook();renderMyTaste();renderBuy();ingFill();renderInvMap()},inv:()=>{try{gBulkInfo();shopRender();laInit()}catch{}},saved:()=>{renderSaved();renderCmp();updateLabel()},label:()=>{updateLabel();autoAI()},correct:()=>calcCorrection(),steep:()=>renderSteep()};
 function toggleTheme(){const d=document.documentElement,l=d.dataset.theme==='dark';d.dataset.theme=l?'light':'dark';$('th').textContent=l?'☀️':'🌙'}
 ['recipeName','targetMl','targetNic','targetVg','nicBaseMg','nicBaseVg'].forEach(id=>$(id).addEventListener('input',calculate));
 ['cMl','cNic','tNic','cRatio'].forEach(id=>$(id).addEventListener('input',calcCorrection));
@@ -1287,7 +1287,7 @@ async function stRefresh(ok,manual){const e=$('stSt');if(!e)return;let txt='';tr
 setTimeout(()=>persistAsk(false),3000);
 /* ===== v5.2 ===== */
 /* 31. ongedaan maken */
-const undoSnap=()=>JSON.stringify({inventory,steep,saved,log,liquids,bases,bottles,devs,podinv,gear,setups});
+const undoSnap=()=>JSON.stringify({inventory,steep,saved,log,liquids,bases,bottles,devs,podinv,gear,setups,disp,dispu});
 let undoTm=0;
 function undoPush(label,co){
  const now=Date.now(),l=undoSt[undoSt.length-1];
@@ -1295,7 +1295,7 @@ function undoPush(label,co){
  const b=$('undoBar');if(!b)return;b.innerHTML='<span style="flex:1">'+esc(label)+'</span><button class="b1 sm" onclick="undoDo()">↩️ Ongedaan maken</button>';b.style.display='flex';clearTimeout(undoTm);undoTm=setTimeout(()=>{b.style.display='none'},8000)}
 function undoDo(){
  const u=undoSt.pop();if(!u)return toast('Niets om ongedaan te maken');
- const d=JSON.parse(u.s);inventory=d.inventory;steep=d.steep;saved=d.saved;log=d.log;liquids=d.liquids;bases=d.bases;bottles=d.bottles;devs=d.devs||[];podinv=d.podinv||[];store('vape_podinv',podinv);gear=d.gear||[];store('vape_gear',gear);setups=d.setups||[];store('vape_setups',setups);
+ const d=JSON.parse(u.s);inventory=d.inventory;steep=d.steep;saved=d.saved;log=d.log;liquids=d.liquids;bases=d.bases;bottles=d.bottles;devs=d.devs||[];podinv=d.podinv||[];store('vape_podinv',podinv);gear=d.gear||[];store('vape_gear',gear);setups=d.setups||[];store('vape_setups',setups);disp=d.disp||[];store('vape_disp',disp);dispu=d.dispu||[];store('vape_dispu',dispu);
  blend=blend.filter(x=>liq(x.id));
  store('vape_inv_master',inventory);store('vape_steep_master',steep);store('vape_saved_recipes',saved);store('vape_log',log);store('vape_liquids',liquids);store('vape_bases',bases);store('vape_bottles',bottles);store('vape_devs',devs);
  renderInventory();renderSteep();renderSaved();renderLog();renderLiquids();renderBlend();renderBases();renderBottle();renderFlavors();renderDev();calculate();
@@ -2276,7 +2276,7 @@ const gzOpen=new Set();function gzT(k,o){o?gzOpen.add(k):gzOpen.delete(k)}
 function gzGet(id){return gear.find(x=>String(x.id)===String(id))}
 function gzFits(it,d){return !(it&&it.dv&&it.dv.length)||it.dv.map(String).includes(String(d.id))}
 function gzNum(v){const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?0:n}
-function gzSave(){store('vape_gear',gear);store('vape_devs',devs);store('vape_podinv',podinv);store('vape_setups',setups)}
+function gzSave(){store('vape_gear',gear);store('vape_devs',devs);store('vape_podinv',podinv);store('vape_setups',setups);store('vape_disp',disp);store('vape_dispu',dispu)}
 function gzAge(t){if(!t)return 0;const a=new Date(t),n=new Date();a.setHours(0,0,0,0);n.setHours(0,0,0,0);return Math.max(0,Math.round((n-a)/864e5))}
 function gzIn(a,v){return Array.isArray(a)&&a.map(String).includes(String(v))}
 function gzFams(){return gear.filter(x=>x.k==='fam')}
@@ -2347,7 +2347,7 @@ function gzDevWarn(d){const w=[],c=gzCur(d),it=c&&c.c?gzGet(c.c):null,B=gzBats(d
  if(pt&&!gzFits(pt,d))w.push(`⚠️ Podtype ${esc(pt.name)} staat niet als compatibel met ${n}`);
  return w}
 function gzAlerts(){const a=[];gear.filter(x=>(x.k==='coil'||x.k==='tank'||x.k==='acc')&&+x.min>0&&(+x.qty||0)<=+x.min).forEach(x=>a.push(`${GK[x.k][0]} Voorraad laag: ${esc(x.name)} (nog ${+x.qty||0})`));
- devs.filter(d=>d.status!=='sold'&&d.status!=='def').forEach(d=>gzDevWarn(d).forEach(t=>a.push(t)));
+ disp.filter(x=>+x.min>0&&(+x.qty||0)<=+x.min).forEach(x=>a.push(`💨 Voorraad laag: ${esc(dpLabel(x))} (nog ${+x.qty||0})`));devs.filter(d=>d.status!=='sold'&&d.status!=='def').forEach(d=>gzDevWarn(d).forEach(t=>a.push(t)));
  setups.filter(s=>s.st==='act').forEach(s=>gzVal(s).filter(v=>v.lv==='err'||v.lv==='bad').forEach(v=>a.push(`⛔ Setup "${esc(s.name||'')}": ${v.g==='safe'?'stroom boven de CDR':v.t}`)));return a}
 function gzCur(d){return (d.coils||[]).filter(c=>!c.end).slice(-1)[0]}
 function gzBats(d){return gear.filter(x=>x.k==='bat'&&String(x.in)===String(d.id))}
@@ -2372,7 +2372,7 @@ function gzFld(ref,it,f,idp){const[key,label,ty,src,ph]=f,v=it?it[key]:undefined
  const inp=ty==='sel'||ty==='sn'?`<select${idA}${oc}>${opts.map(([a,b])=>`<option value="${esc(a)}"${String(a)===String(v??'')?' selected':''}>${esc(b)}</option>`).join('')}</select>`:`<input${idA} type="${ty==='d'?'date':ty==='n'?'number':'text'}"${ty==='n'?' min="0" step="any"':''}${ty==='d'?` max="${dqMax()}"`:''}${ph?` placeholder="${esc(ph)}"`:''}${key==='sup'?' list="gzSupDL"':''} value="${ty==='d'?(v?dqD(v):''):esc(v??'')}"${oc}>`;
  return`<div class="fg"><label>${label}</label>${inp}</div>`}
 const gzEdit=(ref,kind,it)=>'<div class="g2">'+GFLD[kind].map(f=>gzFld(ref,it,f)).join('')+'</div>';
-function gzObj(ref){const[k,id]=ref.split(':');return k==='d'?devOf(id):k==='p'?piGet(id):gzGet(id)}
+function gzObj(ref){const[k,id]=ref.split(':');return k==='d'?devOf(id):k==='p'?piGet(id):k==='x'?dpGet(id):gzGet(id)}
 function gzSet(ref,key,v,ty){const o=gzObj(ref);if(!o)return;
  if(ty==='n'){if(v===''||isNaN(parseFloat(v)))delete o[key];else o[key]=Math.max(0,gzNum(v))}
  else if(ty==='sn'){o[key]=Math.max(0,parseInt(v)||0)}
@@ -2380,7 +2380,7 @@ function gzSet(ref,key,v,ty){const o=gzObj(ref);if(!o)return;
  else{v=String(v).trim();if(!v){if(key==='name')return toast('⚠️ Een naam is verplicht');delete o[key]}else o[key]=v}
  if(ref[0]==='g'&&o.k==='bat'&&o.set){const s=gzGet(o.set);if(s&&['bt','brand','name'].includes(key))gzCellsOf(s).forEach(c=>{if(o[key]==null)delete c[key];else c[key]=o[key]});if(s&&key==='cyc')gzCellsOf(s).forEach(c=>{c.cyc=o.cyc||0})}
  if(ref[0]==='d'&&key==='bt'&&v==='Intern')o.bn=0;
- gzSave();gzRender();try{renderDev()}catch{}try{podRender()}catch{}}
+ gzSave();gzRender();try{dpRender()}catch{}try{renderDev()}catch{}try{podRender()}catch{}}
 function gzMs(ref,key,val){const o=gzObj(ref);if(!o)return;const a=(o[key]||[]).map(String),i=a.indexOf(String(val));if(i>=0)a.splice(i,1);else a.push(String(val));if(a.length)o[key]=a;else delete o[key];gzSave();gzRender()}
 function gzQty(ref,n){const o=gzObj(ref);if(!o)return;o.qty=Math.max(0,(+o.qty||0)+n);gzSave();gzRender();try{podRender()}catch{}}
 function gzTog(ref,id,did){const o=ref==='p'?piGet(id):gzGet(id);if(!o)return;const a=(o.dv||[]).map(String),s=String(did),i=a.indexOf(s);if(i>=0)a.splice(i,1);else a.push(s);o.dv=a;gzSave();gzRender();try{podRender()}catch{}}
@@ -2453,14 +2453,14 @@ function gzSuHTML(s){const V=gzVal(s),bad=V.filter(v=>v.lv==='err'||v.lv==='bad'
 /* --- bestellijst --- */
 function gzTgt(x){const m=+x.min||0;return +x.tgt>0?+x.tgt:Math.max(m*3,m+2)}
 let gzOrdC=[];
-function gzOrder(){const L=[];podinv.filter(piLow).forEach(x=>L.push({x,k:'pod',q:Math.max(1,piTgt(x)-(+x.qty||0))}));gear.filter(x=>(x.k==='coil'||x.k==='tank'||x.k==='acc')&&+x.min>0&&(+x.qty||0)<=+x.min).forEach(x=>L.push({x,k:x.k,q:Math.max(1,gzTgt(x)-(+x.qty||0))}));
- L.forEach(o=>{o.p=+o.x.price||0;o.sum=o.p*o.q;let ml=0;if(o.k==='coil')ml=gzCoilMl(o.x);else if(o.k==='pod'){const st=piStats(o.x);ml=st?st.ml:0}o.perMl=o.p>0&&ml>0?o.p/ml:0;o.sup=String(o.x.sup||'').trim()});
+function gzOrder(){const L=[];podinv.filter(piLow).forEach(x=>L.push({x,k:'pod',q:Math.max(1,piTgt(x)-(+x.qty||0))}));gear.filter(x=>(x.k==='coil'||x.k==='tank'||x.k==='acc')&&+x.min>0&&(+x.qty||0)<=+x.min).forEach(x=>L.push({x,k:x.k,q:Math.max(1,gzTgt(x)-(+x.qty||0))}));disp.filter(x=>+x.min>0&&(+x.qty||0)<=+x.min).forEach(x=>L.push({x,k:'disp',q:Math.max(1,gzTgt(x)-(+x.qty||0))}));
+ L.forEach(o=>{o.p=+o.x.price||0;o.sum=o.p*o.q;let ml=0;if(o.k==='coil')ml=gzCoilMl(o.x);else if(o.k==='pod'){const st=piStats(o.x);ml=st?st.ml:0}else if(o.k==='disp')ml=+o.x.ml||0;o.perMl=o.p>0&&ml>0?o.p/ml:0;o.sup=String(o.x.sup||'').trim()});
  const G={};L.forEach(o=>(G[o.sup]=G[o.sup]||[]).push(o));return Object.entries(G).sort((a,b)=>(a[0]===''?1:0)-(b[0]===''?1:0)||a[0].localeCompare(b[0]))}
-function gzOrdTxt(i){const g=gzOrdC[i];if(!g)return'';return(g[0]||'Zonder voorkeursleverancier')+'\n'+g[1].map(o=>`${o.q}× ${o.x.name}${o.p>0?' (€'+o.p.toFixed(2).replace('.',',')+' per stuk)':''}`).join('\n')+(g[1].some(o=>o.p>0)?'\nTotaal ca. €'+g[1].reduce((s,o)=>s+o.sum,0).toFixed(2).replace('.',','):'')}
+function gzOrdTxt(i){const g=gzOrdC[i];if(!g)return'';return(g[0]||'Zonder voorkeursleverancier')+'\n'+g[1].map(o=>`${o.q}× ${o.k==='disp'?dpLabel(o.x):o.x.name}${o.p>0?' (€'+o.p.toFixed(2).replace('.',',')+' per stuk)':''}`).join('\n')+(g[1].some(o=>o.p>0)?'\nTotaal ca. €'+g[1].reduce((s,o)=>s+o.sum,0).toFixed(2).replace('.',','):'')}
 function gzOrdCopy(i){const t=gzOrdTxt(i);try{navigator.clipboard.writeText(t).then(()=>toast('📋 Bestellijst gekopieerd'),()=>toast('⚠️ Kopiëren mislukt'))}catch{toast('⚠️ Kopiëren mislukt')}}
 function gzOrdHTML(){gzOrdC=gzOrder();if(!gzOrdC.length)return'<p class="note">Niets onder de minimumvoorraad. Stel per item "Melden bij ≤" in; zakt de voorraad eronder, dan komt het hier vanzelf, gegroepeerd per leverancier.</p>';
  const tot=gzOrdC.reduce((s,g)=>s+g[1].reduce((a,o)=>a+o.sum,0),0);
- return gzOrdC.map((g,i)=>{const sub=g[1].reduce((s,o)=>s+o.sum,0);return`<div class="it" style="display:block;margin-bottom:8px"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">🛒 ${esc(g[0]||'Zonder voorkeursleverancier')}</b>${sub>0?`<span class="sub">€${sub.toFixed(2).replace('.',',')}</span>`:''}<button class="b2 sm" onclick="gzOrdCopy(${i})">📋 Kopieer</button></div>${g[1].map(o=>`<div class="sub" style="margin-top:6px;color:var(--tx)">${o.q}× <b>${esc(o.x.name)}</b> <span class="sub">(${GK[o.k]?GK[o.k][1]:'Pod'}, nu ${+o.x.qty||0})</span>${o.p>0?` · €${o.p.toFixed(2).replace('.',',')} per stuk = €${o.sum.toFixed(2).replace('.',',')}`:' · prijs onbekend'}${o.perMl>0?` · ≈ €${o.perMl.toFixed(3).replace('.',',')} per ml die je ermee vapet`:''}</div>`).join('')}</div>`}).join('')+(tot>0?`<div class="sub" style="margin-top:4px"><b>Totaal ca. €${tot.toFixed(2).replace('.',',')}</b> (aantallen tot de streefvoorraad)</div>`:'')}
+ return gzOrdC.map((g,i)=>{const sub=g[1].reduce((s,o)=>s+o.sum,0);return`<div class="it" style="display:block;margin-bottom:8px"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">🛒 ${esc(g[0]||'Zonder voorkeursleverancier')}</b>${sub>0?`<span class="sub">€${sub.toFixed(2).replace('.',',')}</span>`:''}<button class="b2 sm" onclick="gzOrdCopy(${i})">📋 Kopieer</button></div>${g[1].map(o=>`<div class="sub" style="margin-top:6px;color:var(--tx)">${o.q}× <b>${esc(o.k==='disp'?dpLabel(o.x):o.x.name)}</b> <span class="sub">(${GK[o.k]?GK[o.k][1]:'Pod'}, nu ${+o.x.qty||0})</span>${o.p>0?` · €${o.p.toFixed(2).replace('.',',')} per stuk = €${o.sum.toFixed(2).replace('.',',')}`:' · prijs onbekend'}${o.perMl>0?` · ≈ €${o.perMl.toFixed(3).replace('.',',')} per ml die je ermee vapet`:''}</div>`).join('')}</div>`}).join('')+(tot>0?`<div class="sub" style="margin-top:4px"><b>Totaal ca. €${tot.toFixed(2).replace('.',',')}</b> (aantallen tot de streefvoorraad)</div>`:'')}
 /* --- kaarten --- */
 function gzDevHTML(d){const c=gzCur(d),it=c&&c.c?gzGet(c.c):null,u=c?gzUse(d,c):null,L=it&&it.k==='coil'?gzCoilLife(it):0,tk=d.tank?gzGet(d.tank):null,B=gzDevCells(d),pt=d.podType?piGet(d.podType):null,ps=(d.pods||[]).length?podState(d):null,W=gzDevWarn(d),st=d.status||'act',key='d'+d.id;
  const coils=gear.filter(x=>((x.k==='coil'&&(+x.qty||0)>0)||x.k==='rba')&&!gzCoilErr(x,tk,0,d).length),tanks=gear.filter(x=>x.k==='tank'&&gzFits(x,d)),sets=gear.filter(x=>x.k==='set'&&gzCellsOf(x).every(b=>!b.in)),singles=gear.filter(x=>x.k==='bat'&&!x.in&&!x.set&&x.st!=='def'&&x.wr!=='dmg');
@@ -2528,6 +2528,113 @@ function gzAdd(){const k=$('gzK').value,o=gzRead(k),nm=o.name;if(!nm)return toas
  else if(k==='rba')gear.push({id,k,...o});
  else gear.push({id,k,qty:1,min:(k==='coil'?2:0),...o,...(dv.length?{dv}:{})});
  gzSave();gzRender();gzFormUI();try{podRender()}catch{}try{renderDev()}catch{}toast('✅ '+nm+' toegevoegd')}
+
+/* ===== v5.15.0: wegwerpvapes ===== */
+let disp=load('vape_disp',[]),dispu=load('vape_dispu',[]);if(!Array.isArray(disp))disp=[];if(!Array.isArray(dispu))dispu=[];
+disp=disp.filter(x=>x&&typeof x==='object');dispu=dispu.filter(x=>x&&typeof x==='object');
+GK.disp=['💨','Wegwerpvape'];
+GFLD.disp=[['brand','Merk','s'],['name','Naam / smaak','s'],['puffs','Puffs (opgegeven)','n'],['nic','Nicotine (mg/ml)','n'],['ml','Inhoud (ml)','n'],['mah','Batterij (mAh)','n'],['rech','Oplaadbaar','sel',[['','Nee'],['1','Ja']]],['price','Prijs per stuk (€)','n'],['qty','Voorraad (stuks)','n'],['min','Melden bij ≤','n'],['sup','Voorkeursleverancier','s'],['buy','📅 Gekocht op','d'],['note','Notitie','s']];
+function dpGet(id){return disp.find(x=>String(x.id)===String(id))}
+function dpLabel(x){return[x.brand,x.name].filter(Boolean).join(' ')||'Wegwerpvape'}
+function dpSv(){store('vape_disp',disp);store('vape_dispu',dispu)}
+function dpStats(x){const E=dispu.filter(u=>String(u.type)===String(x.id)&&u.t1&&u.t1>u.t0);if(!E.length)return null;const days=E.reduce((s,u)=>s+(u.t1-u.t0)/864e5,0)/E.length,R=E.filter(u=>u.r>0),rt=R.length?R.reduce((s,u)=>s+u.r,0)/R.length:0;return{n:E.length,days,rt,perDay:+x.price>0?x.price/Math.max(.25,days):0}}
+function dpQty(id,n){const x=dpGet(id);if(!x)return;x.qty=Math.max(0,(+x.qty||0)+n);dpSv();dpRender()}
+function dpAdd(){const o={};GFLD.disp.forEach(([key,,ty])=>{const e=$('dpf-'+key);if(!e||e.value==='')return;const v=e.value;if(ty==='n')o[key]=Math.max(0,gzNum(v));else if(ty==='d')o[key]=dqTs(v);else o[key]=String(v).trim()});
+ if(!o.brand&&!o.name)return toast('⚠️ Geef een merk of naam');undoPush('Wegwerpvape toegevoegd');disp.push({id:Date.now(),qty:1,...o});dpSv();$('dpForm').innerHTML='';dpRender();toast('✅ '+dpLabel(o)+' toegevoegd')}
+function dpOpenU(id){const x=dpGet(id);if(!x)return;undoPush('Wegwerpvape aangebroken');const t=dqPick('dpd-'+id);if((+x.qty||0)>0)x.qty-=1;dispu.unshift({id:Date.now(),type:x.id,n:dpLabel(x),t0:t,p:+x.price||0,...(x.ml?{ml:x.ml}:{})});dpSv();dpRender();toast('📂 '+dpLabel(x)+' aangebroken'+((+x.qty||0)<=0?' · ⚠️ voorraad op':''))}
+function dpEnd(id){const u=dispu.find(y=>String(y.id)===String(id));if(!u)return;const t1=dqPick('dpe-'+id),r=parseInt(($('dpr-'+id)||{}).value)||0;if(t1<u.t0)return toast('⚠️ Einddatum ligt voor de startdatum');undoPush('Wegwerpvape leeg');u.t1=t1;if(r>0)u.r=r;dpSv();dpRender();toast('✅ Leeg na '+Math.max(0,Math.round((t1-u.t0)/864e5))+' dagen')}
+function dpUSet(id,key,v){const u=dispu.find(y=>String(y.id)===String(id));if(!u)return;const t=dqTs(v);if(!v)return dpRender();if(key==='t0'&&u.t1&&t>u.t1)return toast('⚠️ Startdatum ligt na de einddatum');if(key==='t1'&&t<u.t0)return toast('⚠️ Einddatum ligt voor de startdatum');u[key]=t;dpSv();dpRender()}
+function dpURate(id,v){const u=dispu.find(y=>String(y.id)===String(id));if(!u)return;if(parseInt(v)>0)u.r=parseInt(v);else delete u.r;dpSv();dpRender()}
+function dpReopen(id){const u=dispu.find(y=>String(y.id)===String(id));if(!u)return;delete u.t1;delete u.r;dpSv();dpRender()}
+function dpUDel(id){undoPush('Wegwerpvape-gebruik verwijderd');dispu=dispu.filter(y=>String(y.id)!==String(id));dpSv();dpRender()}
+function dpDel(id){const x=dpGet(id);if(!x)return;undoPush('Wegwerpvape verwijderd');disp=disp.filter(y=>String(y.id)!==String(id));dpSv();dpRender()}
+function dpTypeHTML(x){const st=dpStats(x),key='x'+x.id,low=+x.min>0&&(+x.qty||0)<=+x.min,spec=[x.puffs?x.puffs+' puffs':'',x.nic?x.nic+' mg/ml':'',x.ml?x.ml+' ml':'',x.mah?x.mah+' mAh':'',x.rech?'oplaadbaar':'',+x.price>0?eur(x.price):'',x.sup?'📍 '+x.sup:'',x.buy?'gekocht '+dqLoc(x.buy):''].filter(Boolean).map(esc).join(' · ');
+ const used=dispu.filter(u=>String(u.type)===String(x.id)).length;
+ return`<div class="it" style="display:block;margin-bottom:8px"><div style="display:flex;gap:8px;align-items:center"><div style="flex:1;min-width:0"><b style="font-size:.86rem">💨 ${esc(dpLabel(x))}</b>${low?' <span class="bg bw">⚠️ laag</span>':''}<div class="sub">${spec||'&nbsp;'}</div><div class="sub">${st?`Gemiddeld ${st.days.toFixed(1).replace('.',',')} dagen per vape (${st.n}×)${st.perDay>0?' · ca. '+eur(st.perDay)+' per dag':''}${st.rt?' · ★ '+st.rt.toFixed(1).replace('.',','):''}`:used?used+'× aangebroken, nog niet afgerond':'Nog niet gebruikt'}${+x.price>0&&+x.ml>0?' · '+eur(x.price/x.ml)+' per ml':''}</div></div><div style="display:flex;align-items:center;gap:6px"><button class="b2 sm" onclick="dpQty('${x.id}',-1)">−</button><b style="min-width:24px;text-align:center">${+x.qty||0}</b><button class="b2 sm" onclick="dpQty('${x.id}',1)">+</button></div></div>
+ <div style="display:flex;gap:6px;margin-top:8px"><input type="date" id="dpd-${x.id}" max="${dqMax()}" style="flex:1;min-width:0" title="Aangebroken op (leeg = vandaag)"><button class="b1 sm" onclick="dpOpenU('${x.id}')">📂 Aanbreken</button></div>
+ <details style="margin-top:6px"${gzOpen.has(key)?' open':''} ontoggle="gzT('${key}',this.open)"><summary class="sub" style="cursor:pointer">✏️ Aanpassen</summary><div style="margin-top:8px">${gzEdit('x:'+x.id,'disp',x)}<button class="b2 sm" style="margin-top:8px;color:var(--no)" onclick="dpDel('${x.id}')">🗑️ Verwijderen</button></div></details></div>`}
+function dpOpenHTML(u){const days=Math.max(0,gzAge(u.t0)),x=dpGet(u.type);
+ return`<div class="it" style="display:block;margin-bottom:8px"><div style="display:flex;gap:8px;align-items:center"><div style="flex:1;min-width:0"><b style="font-size:.86rem">📂 ${esc(u.n||(x?dpLabel(x):'Wegwerpvape'))}</b><div class="sub">Aangebroken ${dqLoc(u.t0)} · ${days} dag${days===1?'':'en'} in gebruik</div></div><button class="x" onclick="dpUDel('${u.id}')" aria-label="Verwijderen">✕</button></div>
+ <div class="g2" style="margin-top:8px"><div class="fg"><label>Aangebroken op</label><input type="date" value="${dqD(u.t0)}" max="${dqMax()}" onchange="dpUSet('${u.id}','t0',this.value)"></div><div class="fg"><label>Leeg op</label><input type="date" id="dpe-${u.id}" max="${dqMax()}"></div></div>
+ <div style="display:flex;gap:6px;margin-top:6px"><select id="dpr-${u.id}" style="flex:1;min-width:0"><option value="">Beoordeling (optioneel)</option>${[1,2,3,4,5].map(n=>`<option value="${n}">${'★'.repeat(n)}</option>`).join('')}</select><button class="b1 sm" onclick="dpEnd('${u.id}')">✅ Leeg</button></div></div>`}
+function dpHistHTML(u){const d=Math.max(0,Math.round((u.t1-u.t0)/864e5));
+ return`<div class="it" style="display:block;margin-bottom:6px"><div style="display:flex;gap:8px;align-items:center"><div style="flex:1;min-width:0"><b style="font-size:.82rem">${esc(u.n||'Wegwerpvape')}</b><div class="sub">${dqLoc(u.t0)} → ${dqLoc(u.t1)} · ${d} dag${d===1?'':'en'}${u.p>0?' · '+eur(u.p)+(d>0?' ('+eur(u.p/Math.max(1,d))+' per dag)':''):''}</div></div><select style="width:auto" onchange="dpURate('${u.id}',this.value)" aria-label="Beoordeling"><option value="">–</option>${[1,2,3,4,5].map(n=>`<option value="${n}"${u.r===n?' selected':''}>${'★'.repeat(n)}</option>`).join('')}</select><button class="b2 sm" onclick="dpReopen('${u.id}')" title="Terug naar in gebruik">↩️</button><button class="x" onclick="dpUDel('${u.id}')" aria-label="Verwijderen">✕</button></div></div>`}
+function dpRender(){if(!$('dpTypes'))return;
+ const O=dispu.filter(u=>!u.t1),H=dispu.filter(u=>u.t1).sort((a,b)=>b.t1-a.t1),stock=disp.reduce((s,x)=>s+(+x.qty||0),0),spent=dispu.reduce((s,u)=>s+(+u.p||0),0);
+ $('dpStats').innerHTML=[[disp.length,'types'],[stock,'op voorraad'],[O.length,'in gebruik'],[dispu.length,'ooit aangebroken'],[eur(spent),'uitgegeven']].map(([v,l])=>`<div class="st"><b>${v}</b><span>${l}</span></div>`).join('');
+ $('dpTypes').innerHTML=disp.map(dpTypeHTML).join('')||'<p class="note">Nog geen wegwerpvapes. Voeg hieronder je eerste toe.</p>';
+ $('dpOpen').innerHTML=O.length?'<div class="sub" style="margin:10px 0 6px"><b>📂 In gebruik</b></div>'+O.map(dpOpenHTML).join(''):'';
+ $('dpHist').innerHTML=H.length?`<details style="margin-top:10px"${gzOpen.has('dph')?' open':''} ontoggle="gzT('dph',this.open)"><summary class="sub" style="cursor:pointer"><b>🕘 Leeg gemaakt (${H.length})</b></summary><div style="margin-top:8px">${H.slice(0,30).map(dpHistHTML).join('')}</div></details>`:'';
+ const f=$('dpForm');if(f&&!f.innerHTML)f.innerHTML='<div class="g2">'+GFLD.disp.map(x=>gzFld('',null,x,'dpf-')).join('')+'</div>';
+ const od=$('gzOrd');if(od)od.innerHTML=gzOrdHTML();const al=$('gzAl');if(al){const a=gzAlerts();al.innerHTML=a.length?a.map(t=>`<div class="sub" style="color:var(--am);margin-top:6px">${t}</div>`).join(''):''}}
+
+/* ===== v5.16.0: meten met je telefoon (liniaal + foto) ===== */
+function rlPx(){const v=+load('vape_pxmm',0);return v>1&&v<20?v:(matchMedia('(pointer:coarse)').matches?6.3:3.78)}
+let rl={a:[0,0],b:[0,0],drag:null,dpr:1};
+function rlSet(v){v=Math.min(12,Math.max(1.5,parseFloat(v)||rlPx()));store('vape_pxmm',v);rlCalDraw();if($('rlOv').style.display==='block')rlDraw()}
+function rlNudge(d){rlSet(+(rlPx()+d).toFixed(3))}
+function rlCalDraw(){if(!$('rlBar'))return;const px=rlPx(),ref=num('rlRef',25.75);$('rlBar').style.width=(ref*px).toFixed(1)+'px';$('rlSl').value=px;$('rlVal').textContent='1 mm = '+px.toFixed(2).replace('.',',')+' px · '+String(ref).replace('.',',')+' mm = '+Math.round(ref*px)+' px'}
+function rlFit(){const cv=$('rlCv'),d=Math.min(3,window.devicePixelRatio||1);rl.dpr=d;cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d);cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px'}
+function rlClamp(){const px=rlPx();rl.a=rl.a.map(v=>Math.min(innerHeight-70,Math.max(8,v)));rl.b=rl.b.map(v=>Math.min(innerWidth-8,Math.max(8,v)))}
+function rlOpen(){const px=rlPx();$('rlOv').style.display='block';document.body.style.overflow='hidden';rlFit();
+ if(!rl.a[1]){rl.a=[innerHeight*.22,innerHeight*.22+60*px];rl.b=[innerWidth*.3,innerWidth*.3+30*px]}rlClamp();rlDraw()}
+function rlClose(){$('rlOv').style.display='none';document.body.style.overflow=''}
+function rlVals(){const px=rlPx();return{h:Math.abs(rl.a[1]-rl.a[0])/px,w:Math.abs(rl.b[1]-rl.b[0])/px}}
+function rlDraw(){const cv=$('rlCv'),c=cv.getContext('2d'),d=rl.dpr||1,W=innerWidth,H=innerHeight,px=rlPx(),cs=getComputedStyle($('rlOv')),ink=cs.color,ac=cs.getPropertyValue('--ac').trim()||'#22d3ee',am=cs.getPropertyValue('--am').trim()||'#fbbf24';
+ c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);c.strokeStyle=ink;c.fillStyle=ink;c.lineWidth=1;c.font='10px system-ui,sans-serif';c.textAlign='left';c.textBaseline='middle';
+ c.beginPath();for(let mm=0;mm*px<H;mm++){const y=mm*px,l=mm%10===0?20:mm%5===0?13:7;c.moveTo(0,y+.5);c.lineTo(l,y+.5);if(mm%10===0&&mm>0)c.fillText(String(mm),l+4,y)}
+ for(let mm=0;mm*px<W;mm++){const x=mm*px,l=mm%10===0?20:mm%5===0?13:7;c.moveTo(x+.5,0);c.lineTo(x+.5,l);if(mm%10===0&&mm>0){c.textAlign='center';c.fillText(String(mm),x,l+9);c.textAlign='left'}}c.stroke();
+ const a0=Math.min(...rl.a),a1=Math.max(...rl.a),b0=Math.min(...rl.b),b1=Math.max(...rl.b);
+ c.globalAlpha=.1;c.fillStyle=ac;c.fillRect(0,a0,W,a1-a0);c.fillStyle=am;c.fillRect(b0,0,b1-b0,H);c.globalAlpha=1;
+ c.lineWidth=2;c.setLineDash([8,5]);c.strokeStyle=ac;rl.a.forEach(y=>{c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()});c.strokeStyle=am;rl.b.forEach(x=>{c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()});c.setLineDash([]);
+ const hdl=(x,y,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,13,0,7);c.fill();c.fillStyle='#000';c.fillRect(x-6,y-1,12,2);c.fillRect(x-1,y-6,2,12)};
+ rl.a.forEach(y=>hdl(W-30,y,ac));rl.b.forEach(x=>hdl(x,H*.5,am));
+ const v=rlVals();c.font='bold 13px system-ui,sans-serif';c.textAlign='right';c.fillStyle=ac;c.fillText('Hoogte '+v.h.toFixed(1).replace('.',',')+' mm',W-52,(a0+a1)/2);c.textAlign='center';c.fillStyle=am;c.fillText('Breedte '+v.w.toFixed(1).replace('.',',')+' mm',(b0+b1)/2,H*.5-26);
+ $('rlH').textContent=v.h.toFixed(1).replace('.',',');$('rlW').textContent=v.w.toFixed(1).replace('.',',')}
+function rlPos(e){const r=$('rlCv').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+function rlDown(e){const[x,y]=rlPos(e);let best=null,bd=30;rl.a.forEach((v,i)=>{const dd=Math.abs(y-v);if(dd<bd){bd=dd;best=['a',i,y-v]}});rl.b.forEach((v,i)=>{const dd=Math.abs(x-v);if(dd<bd){bd=dd;best=['b',i,x-v]}});rl.drag=best;if(best){try{$('rlCv').setPointerCapture(e.pointerId)}catch{}e.preventDefault()}}
+function rlMove(e){if(!rl.drag)return;const[x,y]=rlPos(e),[k,i,o]=rl.drag;rl[k][i]=(k==='a'?y:x)-o;rlClamp();rlDraw();e.preventDefault()}
+function rlUp(){rl.drag=null}
+function rlUse(w){const v=rlVals();if(w==='d'){if(!(v.w>0))return toast('⚠️ Zet de gele lijnen om het flesje');$('fD').value=v.w.toFixed(1);fFromD()}else{if(!(v.h>0))return toast('⚠️ Zet de blauwe lijnen op bodem en niveau');$('fH').value=v.h.toFixed(1);fCalc()}toast('✅ '+(w==='d'?'Diameter '+v.w.toFixed(1).replace('.',',')+' mm':'Hoogte '+v.h.toFixed(1).replace('.',',')+' mm')+' overgenomen')}
+
+let ph={cv:null,w:0,h:0,p:[],drag:-1,off:[0,0],stream:null,cw:0,dpr:1};
+const PH_ST=['① Referentie: tik op de ene rand','② Referentie: tik op de andere rand','③ Flesje: linkerrand (buitenkant)','④ Flesje: rechterrand (buitenkant)','⑤ Onderkant van het flesje (buitenkant bodem)','⑥ Vloeistofniveau'],PH_COL=['#fbbf24','#fbbf24','#34d399','#34d399','#60a5fa','#f472b6'];
+function phToggle(){const b=$('phBox');b.style.display=b.style.display==='none'?'block':'none';if(b.style.display==='none')phStop()}
+function phPreset(v){if(v){$('phRefMm').value=v;phCalc()}}
+function phSet(src){const sw=src.videoWidth||src.naturalWidth||src.width,sh=src.videoHeight||src.naturalHeight||src.height;if(!sw||!sh)return toast('⚠️ Foto kon niet gelezen worden');
+ const k=Math.min(1,1600/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+ ph.cv=c;ph.w=c.width;ph.h=c.height;ph.p=[];ph.drag=-1;$('phWork').style.display='block';phFit();phDraw();phCalc()}
+function phFile(inp){const f=inp.files&&inp.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{phSet(im);URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);toast('⚠️ Foto kon niet geladen worden')};im.src=u;inp.value=''}
+async function phLive(){try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;phStop();ph.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920}},audio:false});const v=$('phVid');v.srcObject=ph.stream;$('phLiveBox').style.display='block';await v.play()}catch{phStop();toast('⚠️ Camera niet beschikbaar of geweigerd. Gebruik 📷 Foto nemen')}}
+function phSnap(){const v=$('phVid');if(!v.videoWidth)return toast('⚠️ Camera is nog niet klaar');phSet(v);phStop()}
+function phStop(){if(ph.stream){ph.stream.getTracks().forEach(t=>t.stop());ph.stream=null}const v=$('phVid');if(v)v.srcObject=null;const b=$('phLiveBox');if(b)b.style.display='none'}
+function phFit(){if(!ph.cv)return;const cv=$('phCv'),w=Math.max(200,Math.floor($('phWork').clientWidth)||300),d=Math.min(2,window.devicePixelRatio||1);ph.cw=w;ph.dpr=d;cv.width=Math.round(w*d);cv.height=Math.round(w*ph.h/ph.w*d);cv.style.width=w+'px';cv.style.height=(w*ph.h/ph.w).toFixed(0)+'px'}
+function phDraw(){if(!ph.cv)return;const cv=$('phCv'),c=cv.getContext('2d'),k=ph.cw/ph.w,d=ph.dpr,p=ph.p;c.setTransform(d,0,0,d,0,0);c.drawImage(ph.cv,0,0,ph.cw,ph.h*k);
+ const L=(a,b,col)=>{if(!a||!b)return;c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.moveTo(a[0]*k,a[1]*k);c.lineTo(b[0]*k,b[1]*k);c.stroke()};L(p[0],p[1],PH_COL[0]);L(p[2],p[3],PH_COL[2]);
+ if(p[4]&&p[5]&&p[3]&&p[2]){const vx=p[3][0]-p[2][0],vy=p[3][1]-p[2][1],n=Math.hypot(vx,vy)||1,ux=-vy/n,uy=vx/n,t=(p[5][0]-p[4][0])*ux+(p[5][1]-p[4][1])*uy,q=[p[4][0]+ux*t,p[4][1]+uy*t];L(p[4],q,PH_COL[4]);L(q,p[5],'rgba(244,114,182,.5)')}
+ p.forEach((q,i)=>{const x=q[0]*k,y=q[1]*k;c.strokeStyle='#fff';c.fillStyle=PH_COL[i];c.lineWidth=2;c.beginPath();c.arc(x,y,7,0,7);c.fill();c.stroke();c.strokeStyle='#000';c.lineWidth=1;c.beginPath();c.moveTo(x-4,y);c.lineTo(x+4,y);c.moveTo(x,y-4);c.lineTo(x,y+4);c.stroke()});
+ if(ph.drag>=0&&p[ph.drag]){const q=p[ph.drag],S=96,z=4,lx=q[0]*k<ph.cw/2?ph.cw-S-6:6,ly=6,sw=S/z/k;c.save();c.beginPath();c.arc(lx+S/2,ly+S/2,S/2,0,7);c.clip();c.fillStyle='#000';c.fillRect(lx,ly,S,S);c.drawImage(ph.cv,q[0]-sw/2,q[1]-sw/2,sw,sw,lx,ly,S,S);c.restore();c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(lx+S/2,ly+S/2,S/2,0,7);c.stroke();c.strokeStyle=PH_COL[ph.drag];c.beginPath();c.moveTo(lx+S/2-10,ly+S/2);c.lineTo(lx+S/2+10,ly+S/2);c.moveTo(lx+S/2,ly+S/2-10);c.lineTo(lx+S/2,ly+S/2+10);c.stroke()}}
+function phVals(){const p=ph.p,rm=num('phRefMm');if(p.length<2||!(rm>0))return null;const d=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]),rp=d(p[0],p[1]);if(rp<3)return null;const s=rm/rp,o={s,rp};if(p.length>=4)o.d=d(p[2],p[3])*s;
+ if(p.length>=6){const vx=p[3][0]-p[2][0],vy=p[3][1]-p[2][1],n=Math.hypot(vx,vy)||1,ux=-vy/n,uy=vx/n;o.h=Math.abs((p[5][0]-p[4][0])*ux+(p[5][1]-p[4][1])*uy)*s}return o}
+function phCalc(){if(!$('phRes'))return;const n=ph.p.length,v=phVals(),f=x=>x.toFixed(1).replace('.',',');
+ $('phGuide').innerHTML=!ph.cv?'Maak of kies eerst een foto.':n<6?'<b>'+PH_ST[n]+'</b>':'Alle punten staan. Sleep ze om bij te stellen, of tik op ✅ Overnemen.';
+ if(!ph.cv){$('phRes').innerHTML='';return}
+ let h='';if(v){h+=`<div class="rr"><span>Schaal</span><span class="rv">1 px = ${(v.s).toFixed(3).replace('.',',')} mm</span></div>`;if(v.d)h+=`<div class="rr"><span>Diameter buitenkant</span><span class="rv">${f(v.d)} mm</span></div>`;if(v.h)h+=`<div class="rr"><span>Hoogte vloeistof</span><span class="rv">${f(v.h)} mm</span></div>`;
+  if(v.d&&v.h){const ri=Math.max(0,v.d/2-num('fW',2)),he=Math.max(0,v.h-num('fB',4));h+=`<div class="rr"><span>Geschat volume (met glas- en bodemdikte)</span><span class="rv">≈ ${f(Math.PI*ri*ri*he/1000)} ml</span></div>`}
+  if(v.rp<ph.w*.08)h+='<div class="warn">⚠️ De referentie is klein in beeld. Ga dichterbij of gebruik een groter object (bankkaart, A4) voor een nauwkeuriger schaal.</div>'}
+ else if(n>=2)h='<p class="note">Vul de echte lengte van je referentie in.</p>';
+ $('phRes').innerHTML=h}
+function phPos(e){const r=$('phCv').getBoundingClientRect(),k=ph.w/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k]}
+function phDown(e){if(!ph.cv)return;const[x,y]=phPos(e),k=ph.cw/ph.w;let best=-1,bd=(ph.p.length<6?14:28)/k;ph.p.forEach((q,i)=>{const dd=Math.hypot(q[0]-x,q[1]-y);if(dd<bd){bd=dd;best=i}});
+ if(best>=0)ph.off=[ph.p[best][0]-x,ph.p[best][1]-y];else if(ph.p.length<6){ph.p.push([x,y]);best=ph.p.length-1;ph.off=[0,0]}else return;
+ ph.drag=best;try{$('phCv').setPointerCapture(e.pointerId)}catch{}e.preventDefault();phDraw();phCalc()}
+function phMove(e){if(ph.drag<0)return;const[x,y]=phPos(e);ph.p[ph.drag]=[Math.min(ph.w,Math.max(0,x+ph.off[0])),Math.min(ph.h,Math.max(0,y+ph.off[1]))];phDraw();phCalc();e.preventDefault()}
+function phUp(){if(ph.drag<0)return;ph.drag=-1;phDraw();phCalc()}
+function phUndo(){ph.p.pop();phDraw();phCalc()}
+function phReset(){ph.p=[];phDraw();phCalc()}
+function phUse(){const v=phVals();if(!v||!v.d||!v.h)return toast('⚠️ Zet eerst alle 6 punten');$('fD').value=v.d.toFixed(1);fFromD();$('fH').value=v.h.toFixed(1);fCalc();toast('✅ Diameter '+v.d.toFixed(1).replace('.',',')+' mm en hoogte '+v.h.toFixed(1).replace('.',',')+' mm overgenomen');try{$('fRes').scrollIntoView({behavior:'smooth',block:'center'})}catch{}}
+addEventListener('resize',()=>{try{if($('rlOv').style.display==='block'){rlFit();rlClamp();rlDraw()}if(ph.cv&&$('phBox').style.display!=='none'){phFit();phDraw()}}catch{}});
+try{rlCalDraw()}catch{}
 /* ===== v5.4: tabbladen, short-/longfills, import-metadata ===== */
 var TAB_ALIAS={steep:['liq','steep'],fles:['liq','fles'],label:['saved','label'],correct:['calc','correct'],backup:['dash','backup']},liqSecCur='liq',recMeta=null,metaOpen=-1,sfKind='short';
 function liqSec(sec,noRender){
@@ -2727,8 +2834,8 @@ inventory.forEach(it=>{if(it.kind===undefined){const t=addGuess(it.name);if(t){i
 const SETK=['vape_cfg','vape_cgoal','vape_cig','vape_res','vape_radT','vape_tagsel','vape_taste','vape_dpm','vape_bkint','vape_shipfree','vape_podlead','vape_dgoal','vape_fillauto','vape_ntf','vape_ntquiet'];
 function backupSettings(){const o={};SETK.forEach(k=>{let v=null;try{const r=localStorage.getItem(k);if(r!==null)v=JSON.parse(r)}catch{}if(v!==null&&v!==undefined)o[k]=v});if(o.vape_cfg)o.vape_cfg={...o.vape_cfg,key:'',ok:false};return o}
 function restoreSettings(s){let n=0;SETK.forEach(k=>{if(!(k in s)||s[k]===null)return;let v=s[k];if(k==='vape_cfg'&&v&&typeof v==='object'){const cur=load('vape_cfg',{});v={...v,key:cur.key||'',ok:!!cur.ok}}store(k,v);n++});return n>0}
-function exportBackup(){markBackup();outFile(`vape_lab_backup_${new Date().toISOString().slice(0,10)}.json`,new Blob([JSON.stringify({inventory,steepBatches:steep,savedRecipes:saved,mixLog:log,prices:price,bases,liquids,bottles,devices:devs,podinv,gear,setups,settings:backupSettings(),badges:badgeSt,counters:cnt,meas,version:'5.5',exportDate:new Date().toISOString()},null,2)],{type:'application/json'}))}
-function importBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);['inventory','steepBatches','savedRecipes','mixLog','bases','liquids','bottles','devices','podinv','gear','setups','meas'].forEach(k=>{if(Array.isArray(d[k]))d[k]=d[k].filter(x=>x&&typeof x==='object')});if(Array.isArray(d.liquids))d.liquids=d.liquids.map(l=>({name:'Liquid',ml:0,nic:0,vg:50,nt:'freebase',...l,flavors:Array.isArray(l.flavors)?l.flavors:[]}));undoPush('Backup geïmporteerd');if(Array.isArray(d.inventory))inventory=d.inventory;if(Array.isArray(d.steepBatches))steep=d.steepBatches;if(Array.isArray(d.savedRecipes))saved=d.savedRecipes;if(d.badges&&typeof d.badges==='object'){Object.assign(badgeSt,d.badges);store('vape_badges',badgeSt)}if(d.counters&&typeof d.counters==='object'){Object.assign(cnt,d.counters);store('vape_cnt',cnt)}if(Array.isArray(d.meas)){meas.length=0;meas.push(...d.meas);store('vape_meas',meas)}if(Array.isArray(d.devices)){devs=d.devices;store('vape_devs',devs);renderDev()}if(Array.isArray(d.podinv)){podinv=d.podinv;store('vape_podinv',podinv)}if(Array.isArray(d.gear)){gear=d.gear;gzMig();store('vape_gear',gear)}if(Array.isArray(d.setups)){setups=d.setups;store('vape_setups',setups)}if(Array.isArray(d.bottles)){bottles=d.bottles;store('vape_bottles',bottles);renderBottle()}if(Array.isArray(d.liquids)){liquids=d.liquids;store('vape_liquids',liquids);renderLiquids();renderBlend()}if(Array.isArray(d.bases)){bases=d.bases;store('vape_bases',bases);renderBases()}if(d.prices){Object.assign(price,d.prices);store('vape_prices',price);initCfg()}if(Array.isArray(d.mixLog)){log=d.mixLog;store('vape_log',log);renderLog()}let rs=false;if(d.settings&&typeof d.settings==='object')rs=restoreSettings(d.settings);store('vape_saved_recipes',saved);renderInventory();renderSteep();renderSaved();renderFlavors();toast('✅ Backup geïmporteerd'+(rs?' · instellingen worden herladen':''));if(rs)setTimeout(()=>location.reload(),1200)}catch{toast('❌ Ongeldig JSON-bestand')}};r.readAsText(f)}
+function exportBackup(){markBackup();outFile(`vape_lab_backup_${new Date().toISOString().slice(0,10)}.json`,new Blob([JSON.stringify({inventory,steepBatches:steep,savedRecipes:saved,mixLog:log,prices:price,bases,liquids,bottles,devices:devs,podinv,gear,setups,disp,dispu,settings:backupSettings(),badges:badgeSt,counters:cnt,meas,version:'5.5',exportDate:new Date().toISOString()},null,2)],{type:'application/json'}))}
+function importBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);['inventory','steepBatches','savedRecipes','mixLog','bases','liquids','bottles','devices','podinv','gear','setups','disp','dispu','meas'].forEach(k=>{if(Array.isArray(d[k]))d[k]=d[k].filter(x=>x&&typeof x==='object')});if(Array.isArray(d.liquids))d.liquids=d.liquids.map(l=>({name:'Liquid',ml:0,nic:0,vg:50,nt:'freebase',...l,flavors:Array.isArray(l.flavors)?l.flavors:[]}));undoPush('Backup geïmporteerd');if(Array.isArray(d.inventory))inventory=d.inventory;if(Array.isArray(d.steepBatches))steep=d.steepBatches;if(Array.isArray(d.savedRecipes))saved=d.savedRecipes;if(d.badges&&typeof d.badges==='object'){Object.assign(badgeSt,d.badges);store('vape_badges',badgeSt)}if(d.counters&&typeof d.counters==='object'){Object.assign(cnt,d.counters);store('vape_cnt',cnt)}if(Array.isArray(d.meas)){meas.length=0;meas.push(...d.meas);store('vape_meas',meas)}if(Array.isArray(d.devices)){devs=d.devices;store('vape_devs',devs);renderDev()}if(Array.isArray(d.podinv)){podinv=d.podinv;store('vape_podinv',podinv)}if(Array.isArray(d.gear)){gear=d.gear;gzMig();store('vape_gear',gear)}if(Array.isArray(d.setups)){setups=d.setups;store('vape_setups',setups)}if(Array.isArray(d.disp)){disp=d.disp;store('vape_disp',disp)}if(Array.isArray(d.dispu)){dispu=d.dispu;store('vape_dispu',dispu)}if(Array.isArray(d.bottles)){bottles=d.bottles;store('vape_bottles',bottles);renderBottle()}if(Array.isArray(d.liquids)){liquids=d.liquids;store('vape_liquids',liquids);renderLiquids();renderBlend()}if(Array.isArray(d.bases)){bases=d.bases;store('vape_bases',bases);renderBases()}if(d.prices){Object.assign(price,d.prices);store('vape_prices',price);initCfg()}if(Array.isArray(d.mixLog)){log=d.mixLog;store('vape_log',log);renderLog()}let rs=false;if(d.settings&&typeof d.settings==='object')rs=restoreSettings(d.settings);store('vape_saved_recipes',saved);renderInventory();renderSteep();renderSaved();renderFlavors();toast('✅ Backup geïmporteerd'+(rs?' · instellingen worden herladen':''));if(rs)setTimeout(()=>location.reload(),1200)}catch{toast('❌ Ongeldig JSON-bestand')}};r.readAsText(f)}
 
 renderFlavors();renderInventory();renderSteep();renderSaved();renderSuggestions();try{navigator.storage?.persist?.()}catch{}renderLiquids();renderBlend();renderBottle();renderBases();calcCorrection();initCfg();renderLog();checkBadges(true);drawRadar();renderMtl();renderCalcBottle();renderUse();
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
