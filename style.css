@@ -130,3 +130,11 @@ input,select,textarea{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px
 #rlBar2 .b1,#rlBar2 .b2{width:auto;flex:1 1 auto;padding:9px 10px}
 #phCv{display:block;border-radius:12px;touch-action:none;background:#000;max-width:100%}
 #phVid{width:100%;border-radius:12px;background:#000}
+.mdl{display:none;position:fixed;inset:0;z-index:9998;background:rgba(2,6,16,.84);align-items:center;justify-content:center;padding:14px}
+.mdlc{background:#0f172a;border:1px solid var(--bd);border-radius:16px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow:auto;color:var(--tx)}
+#lbOv{display:none;position:fixed;inset:0;z-index:9997;background:var(--bg);color:var(--tx);overflow:auto;padding:14px}
+#lbSheet{display:flex;flex-wrap:wrap;gap:4mm;margin-top:14px}
+.lbl{display:flex;gap:2mm;border:1px dashed #888;border-radius:2mm;padding:2mm;background:#fff;color:#000;box-sizing:border-box;overflow:hidden;break-inside:avoid}
+.lbt{flex:1;min-width:0;display:flex;flex-direction:column;gap:.5mm;font-size:8pt;line-height:1.2}.lbt b{font-size:10pt}.lbw{font-size:6.5pt}
+.lbq{flex:none}.lbq svg{width:100%;height:100%;display:block}
+@media print{body.lbprint>*{display:none!important}body.lbprint>#lbOv{display:block!important;position:static;background:#fff;color:#000;padding:0;overflow:visible}body.lbprint #lbSel,body.lbprint #lbBtns,body.lbprint #lbHead{display:none!important}}
