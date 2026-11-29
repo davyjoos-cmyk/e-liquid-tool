@@ -34,7 +34,7 @@ jobs:
       - name: Capacitor installeren
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor/filesystem@6 @capacitor/share@6 @capacitor-mlkit/barcode-scanning@6
           cat > capacitor.config.json <<'JSON'
           {
             "appId": "be.eliquidlab.app",
@@ -46,11 +46,8 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Delen naar de app (Android-deelmenu)
-        run: |
-          python3 android-extra/patch_manifest.py
-          cp android-extra/MainActivity.java android/app/src/main/java/be/eliquidlab/app/MainActivity.java
-          grep -n "launchMode" android/app/src/main/AndroidManifest.xml || true
+      - name: Android-onderdelen (deelmenu, widget, tegel, back-up)
+        run: python3 android-extra/patch_android.py
 
       - name: Pictogram (best effort)
         continue-on-error: true

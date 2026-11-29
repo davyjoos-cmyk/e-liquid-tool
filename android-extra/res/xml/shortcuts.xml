@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut
+      android:shortcutId="fill"
+      android:enabled="true"
+      android:icon="@mipmap/ic_launcher"
+      android:shortcutShortLabel="@string/sc_fill"
+      android:shortcutLongLabel="@string/sc_fill_long">
+    <intent android:action="android.intent.action.MAIN"
+        android:targetPackage="be.eliquidlab.app"
+        android:targetClass="be.eliquidlab.app.MainActivity">
+      <extra android:name="act" android:value="fill"/>
+    </intent>
+  </shortcut>
+  <shortcut
+      android:shortcutId="pods"
+      android:enabled="true"
+      android:icon="@mipmap/ic_launcher"
+      android:shortcutShortLabel="@string/sc_pods"
+      android:shortcutLongLabel="@string/sc_pods_long">
+    <intent android:action="android.intent.action.MAIN"
+        android:targetPackage="be.eliquidlab.app"
+        android:targetClass="be.eliquidlab.app.MainActivity">
+      <extra android:name="act" android:value="pods"/>
+    </intent>
+  </shortcut>
+</shortcuts>

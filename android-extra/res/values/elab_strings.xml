@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="sc_fill">Vulling loggen</string>
+  <string name="sc_fill_long">Vulling van je pod loggen</string>
+  <string name="sc_pods">Podvoorraad</string>
+  <string name="sc_pods_long">Podvoorraad bekijken</string>
+  <string name="tile_fill">Vulling loggen</string>
+  <string name="widget_desc">Ml van vandaag en snelknoppen</string>
+</resources>
