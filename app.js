@@ -3766,3 +3766,34 @@ function wHrStats(devs){const P={nacht:[],ochtend:[],middag:[],avond:[]},all=[];
  const av=a=>a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length):null,byPart={};Object.keys(P).forEach(k=>byPart[k]=av(P[k]));return{avg:av(all),n:all.length,byPart}}
 function wPlaceStats(devs){const o={};(devs||[]).forEach(d=>(d.fills||[]).forEach(f=>{if(f&&f.pl)o[f.pl]=+((o[f.pl]||0)+(+f.ml||0)).toFixed(2)}));return o}
 /* ===== einde horloge-logica ===== */
+/* horloge: plaatsen, synchronisatie met de apk en kaart */
+let wPlaces=load('vape_places',[]);try{if(Array.isArray(SETK)&&!SETK.includes('vape_places'))SETK.push('vape_places')}catch{}
+let wSyncT=0,wBusy=false;
+function wSync(){if(!NAT.ok)return;clearTimeout(wSyncT);wSyncT=setTimeout(()=>{try{natP('WatchBridge').setDevices({json:JSON.stringify(wDevPayload(devs,Date.now(),pfDay0(),fillMl))}).catch(()=>{})}catch{}},800)}
+function wFindFill(u){for(const d of devs){const i=(d.fills||[]).findIndex(f=>f&&f.u===u);if(i>=0)return{d,i,f:d.fills[i]}}return null}
+async function wPull(){if(!NAT.ok||wBusy)return;wBusy=true;try{const r0=await natP('WatchBridge').takePending();let q=[];try{q=JSON.parse((r0&&r0.items)||'[]')}catch{}if(!Array.isArray(q)||!q.length)return;
+ const r=wIngest(q,devs,wPlaces);let ch=false;
+ r.fills.forEach(x=>{if(pfAdd(x.id,true,x.t,{hr:x.hr,pl:x.pl,src:'w',u:x.u}))ch=true});
+ r.updates.forEach(x=>{const o=wFindFill(x.u);if(!o)return;if(x.hr&&!o.f.hr){o.f.hr=x.hr;ch=true}if(x.pl&&!o.f.pl){o.f.pl=x.pl;ch=true}});
+ r.undone.forEach(u=>{const o=wFindFill(u);if(!o)return;o.d.fills.splice(o.i,1);if(o.f.lq){const l=liq(o.f.lq);if(l){l.ml=+((+l.ml||0)+(o.f.dl||0)).toFixed(2);svLiq();try{renderLiquids();renderBlend()}catch{}}}ch=true});
+ if(ch){store('vape_devs',devs);pfSyncDay();podRender()}
+ const m=[];if(r.fills.length)m.push(r.fills.length+(r.fills.length===1?' vulling':' vullingen'));if(r.undone.length)m.push(r.undone.length+' ongedaan');if(r.skipped)m.push(r.skipped+' voor een verwijderd toestel overgeslagen');
+ if(m.length)toast('⌚ Van je horloge: '+m.join(' · '))}catch{}finally{wBusy=false;wSync()}}
+function wPlaceAdd(){const n=(($('wPlN')||{}).value||'').trim();if(!n)return toast('Geef de plaats eerst een naam, bv. Thuis');if(!navigator.geolocation)return toast('Locatie is niet beschikbaar op dit toestel');
+ toast('📍 Locatie bepalen…');navigator.geolocation.getCurrentPosition(p=>{wPlaces=wPlaces.filter(x=>x.n.toLowerCase()!==n.toLowerCase());wPlaces.push({n,lat:+p.coords.latitude.toFixed(5),lon:+p.coords.longitude.toFixed(5)});store('vape_places',wPlaces);wRender();toast('📍 '+n+' bewaard (straal 200 m)')},
+  e=>toast('⚠️ Geen locatie: '+(e&&e.code===1?'geef de app toegang tot je locatie':'probeer het buiten of met gps aan')),{enableHighAccuracy:true,timeout:20000,maximumAge:0})}
+function wPlaceDel(i){const p=wPlaces[i];if(!p)return;wPlaces.splice(i,1);store('vape_places',wPlaces);wRender();toast('🗑️ '+p.n+' verwijderd')}
+function wRender(){const el=$('wBody');if(!el)return;const hs=wHrStats(devs),ps=wPlaceStats(devs),W=[];devs.forEach(d=>(d.fills||[]).forEach(f=>{if(f&&f.src==='w')W.push({d,f})}));W.sort((a,b)=>b.f.t-a.f.t);
+ const tm=t=>{const x=new Date(t),td=new Date();return(x.toDateString()===td.toDateString()?'':x.toLocaleDateString('nl-BE',{day:'numeric',month:'short'})+' ')+x.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})};
+ const parts=[['nacht','🌙 nacht'],['ochtend','🌅 ochtend'],['middag','☀️ middag'],['avond','🌆 avond']].filter(([k])=>hs.byPart[k]).map(([k,l])=>l+' '+hs.byPart[k]).join(' · ');
+ const pk=Object.keys(ps).sort((a,b)=>ps[b]-ps[a]),ptot=pk.reduce((s,k)=>s+ps[k],0);
+ el.innerHTML=(NAT.ok?'':'<p class="note">⌚ Het horloge werkt alleen met de apk-versie van de app.</p>')
+ +'<div class="sub"><b>📍 Plaatsen</b> (straal 200 m)</div>'+(wPlaces.length?wPlaces.map((p,i)=>`<div class="it" style="display:flex;justify-content:space-between;align-items:center"><span>📍 ${esc(p.n)}</span><button class="b2 sm" onclick="wPlaceDel(${i})" aria-label="Verwijder ${esc(p.n)}">🗑️</button></div>`).join(''):'<p class="note">Nog geen plaatsen. Sta op de plek, geef ze een naam en tik op 📍.</p>')
+ +'<div style="display:flex;gap:6px;margin-top:6px"><input id="wPlN" placeholder="bv. Thuis of Werk" style="flex:1"><button class="b1 sm" onclick="wPlaceAdd()">📍 Hier is…</button></div>'
+ +'<p class="note">Een vulling vanaf je horloge krijgt de naam van de plaats waar je bent, "onderweg" als je rijdt of anders "elders". De coördinaten zelf bewaart de app niet.</p>'
+ +'<div class="sub" style="margin-top:10px"><b>❤️ Hartslag bij vullen</b></div>'+(hs.n?`<div class="sub">Gemiddeld <b>${hs.avg} bpm</b> over ${hs.n} vulling${hs.n===1?'':'en'}${parts?'<br>'+parts:''}</div>`:'<p class="note">Nog geen metingen.</p>')
+ +'<div class="sub" style="margin-top:10px"><b>📍 Ml per plaats</b></div>'+(pk.length?pk.map(k=>`<div class="sub">${esc(k)}: ${fmtMl(ps[k])} ml (${Math.round(ps[k]/ptot*100)}%)</div>`).join(''):'<p class="note">Nog geen vullingen met een plaats.</p>')
+ +'<div class="sub" style="margin-top:10px"><b>⌚ Laatste vullingen van je horloge</b></div>'+(W.length?W.slice(0,10).map(({d,f})=>`<div class="sub">${tm(f.t)} · 💧 ${esc(d.name||'Toestel')} · ${fmtMl(+f.ml||0)} ml${f.hr?' · ❤️ '+f.hr:''}${f.pl?' · 📍 '+esc(f.pl):''}</div>`).join(''):'<p class="note">Nog niets ontvangen. Installeer de horloge-app en tik op een toestel.</p>')}
+{const o=podRender;podRender=function(){o.apply(this,arguments);try{wRender()}catch{}wSync()}}
+if(NAT.ok){try{natP('WatchBridge').addListener('watchFill',()=>wPull())}catch{}document.addEventListener('visibilitychange',()=>{if(!document.hidden)wPull()});setTimeout(wPull,1500)}
+setTimeout(()=>{try{wRender()}catch{}},1000);
