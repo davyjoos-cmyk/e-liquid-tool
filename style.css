@@ -120,3 +120,7 @@ input,select,textarea{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px
  .pane:not(#tab-today):not(#tab-dash){max-width:680px;width:100%;margin-left:auto;margin-right:auto}
 }
 .dqi{margin-top:6px;width:auto;padding:5px 8px;font-size:.74rem}
+
+.gzm{border-collapse:separate;border-spacing:4px;font-size:.74rem}.gzm th{font-weight:700;color:var(--mu);padding:2px 0;min-width:38px}.gzr{white-space:nowrap;padding-right:8px;font-weight:600;position:sticky;left:0;background:var(--card);z-index:1}
+.gzx{width:36px;height:32px;padding:0!important;border-radius:10px;border:1px solid var(--bd);background:var(--in);color:var(--mu);cursor:pointer;font-size:.9rem}.gzx.on{background:var(--ok);color:#06231a;border-color:transparent;font-weight:800}
+#tab-gear details>summary::-webkit-details-marker{display:none}
