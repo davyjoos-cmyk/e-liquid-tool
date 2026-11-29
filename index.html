@@ -17,7 +17,7 @@
 </head>
 <body>
 <div class="app">
-<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs">Master Edition v5.11.2</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="qf" onclick="qfOpen()" aria-label="Opgevuld loggen" title="Opgevuld loggen" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">💧</button><button id="th" onclick="toggleTheme()">🌙</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
+<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs">Master Edition v5.12.0</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="qf" onclick="qfOpen()" aria-label="Opgevuld loggen" title="Opgevuld loggen" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">💧</button><button id="th" onclick="toggleTheme()">🌙</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
 
 <div id="tab-calc" class="pane on">
 <div class="card">
@@ -70,6 +70,7 @@
 </div></div>
 </div>
 <div id="tab-today" class="pane">
+<div class="bn" id="bnBody"></div>
 <div class="card"><div class="ch"><span class="ct">📅 Vandaag</span><span class="sub" id="todayD"></span></div><div id="today"></div></div>
 <div class="card" id="podCard"><div class="ch"><span class="ct">🔧 Pods en toestellen</span></div><p class="note">Elk toestel krijgt zijn eigen teller, ook als je er twee van hetzelfde model hebt. Je ziet hoe oud de pod is, hoe lang ze gemiddeld meegaan en wat het kost.</p><div id="podBody"></div></div>
 <div class="card" id="piCard"><div class="ch"><span class="ct">📦 Podvoorraad</span></div><p class="note">Houd bij hoeveel pods je van elk type hebt. Koppel een type aan een toestel, dan gaat de voorraad automatisch omlaag bij elke pod-wissel.</p><div id="piBody"></div></div>
