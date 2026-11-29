@@ -8,12 +8,15 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.provider.DocumentsContract;
 import androidx.activity.result.ActivityResult;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.PluginMethod;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -76,6 +79,50 @@ public class FolderBackupPlugin extends Plugin {
     call.resolve(o);
   }
 
+  /** Leest alle .json-bestanden in de map waarvan de naam met 'prefix' begint (voor synchronisatie tussen toestellen). */
+  @PluginMethod
+  public void readAll(PluginCall call) {
+    Uri t = tree();
+    String prefix = call.getString("prefix", "eliquid-sync-");
+    if (t == null) { call.reject("geen map gekozen"); return; }
+    try {
+      ContentResolver cr = getContext().getContentResolver();
+      String treeId = DocumentsContract.getTreeDocumentId(t);
+      Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(t, treeId);
+      JSArray arr = new JSArray();
+      Cursor c = cr.query(children, new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+          DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null);
+      if (c != null) {
+        try {
+          while (c.moveToNext()) {
+            String id = c.getString(0), dn = c.getString(1);
+            if (dn == null || !dn.startsWith(prefix) || !dn.endsWith(".json")) continue;
+            InputStream is = cr.openInputStream(DocumentsContract.buildDocumentUriUsingTree(t, id));
+            if (is == null) continue;
+            try {
+              ByteArrayOutputStream bo = new ByteArrayOutputStream();
+              byte[] buf = new byte[16384];
+              int n;
+              while ((n = is.read(buf)) > 0) {
+                bo.write(buf, 0, n);
+                if (bo.size() > 16 * 1024 * 1024) break;
+              }
+              JSObject o = new JSObject();
+              o.put("name", dn);
+              o.put("data", new String(bo.toByteArray(), StandardCharsets.UTF_8));
+              arr.put(o);
+            } finally { is.close(); }
+          }
+        } finally { c.close(); }
+      }
+      JSObject res = new JSObject();
+      res.put("files", arr);
+      call.resolve(res);
+    } catch (Exception e) {
+      call.reject("lezen mislukt: " + e.getMessage());
+    }
+  }
+
   @PluginMethod
   public void write(PluginCall call) {
     Uri t = tree();
@@ -96,7 +143,7 @@ public class FolderBackupPlugin extends Plugin {
         try {
           while (c.moveToNext()) {
             String id = c.getString(0), dn = c.getString(1);
-            if (dn != null && dn.startsWith("eliquid-backup-")) mine.add(new String[]{dn, id});
+            if (dn != null && (dn.startsWith("eliquid-backup-") || dn.equals(name))) mine.add(new String[]{dn, id});
           }
         } finally { c.close(); }
       }
