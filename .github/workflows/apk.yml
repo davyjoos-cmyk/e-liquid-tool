@@ -1,17 +1,24 @@
 name: Android APK
 
 # Bouwt bij elke push een installeerbare apk (Capacitor) van dezelfde bestanden als de PWA.
-# Download: Actions -> laatste run -> Artifacts -> "e-liquid-lab-apk".
+# Download: Releases -> nieuwste -> e-liquid-lab.apk (vaste link:
+# https://github.com/davyjoos-cmyk/e-liquid-tool/releases/latest/download/e-liquid-lab.apk)
+# of Actions -> laatste run -> Artifacts -> "e-liquid-lab-apk".
 on:
   push:
     branches: [main]
     paths-ignore: ['README.md', '.github/FUNDING.yml']
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
 
@@ -27,6 +34,8 @@ jobs:
       - name: Webbestanden klaarzetten
         run: |
           mkdir -p www
+          echo "APP_VER=$(grep -o 'eliquid-lab-v[0-9.]*' sw.js | head -1 | sed 's/eliquid-lab-v//')" >> "$GITHUB_ENV"
+          echo "APP_CODE=${{ github.run_number }}" >> "$GITHUB_ENV"
           cp index.html app.js style.css manifest.webmanifest sw.js icon-*.png apple-touch-icon.png www/
           # In de apk is een service worker niet nodig: de bestanden zitten al in de app.
           echo "// uitgeschakeld in de apk" > www/sw.js
@@ -46,7 +55,10 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Android-onderdelen (deelmenu, widget, tegel, back-up)
+      - name: Android-onderdelen (deelmenu, widgets, tegel, back-up, updates)
+        env:
+          ELAB_KS_B64: ${{ secrets.ELAB_KS_B64 }}
+          ELAB_KS_PASS: ${{ secrets.ELAB_KS_PASS }}
         run: python3 android-extra/patch_android.py
 
       - name: Pictogram (best effort)
@@ -70,3 +82,13 @@ jobs:
           name: e-liquid-lab-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 90
+
+      - name: Release bijwerken (vaste downloadlink)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk e-liquid-lab.apk
+          TAG="v$APP_VER"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "E-Liquid Lab $APP_VER" --notes "Installeerbare apk, automatisch gebouwd. Installeer hem over de vorige versie heen." --target "$GITHUB_SHA"
+          gh release upload "$TAG" e-liquid-lab.apk --clobber
+          gh release edit "$TAG" --latest

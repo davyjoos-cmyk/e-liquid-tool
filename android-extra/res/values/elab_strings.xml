@@ -6,4 +6,6 @@
   <string name="sc_pods_long">Podvoorraad bekijken</string>
   <string name="tile_fill">Vulling loggen</string>
   <string name="widget_desc">Ml van vandaag en snelknoppen</string>
+  <string name="widget_steep_desc">Steep-batches met dagen te gaan</string>
+  <string name="widget_stock_desc">Aromas en pods die bijna op zijn</string>
 </resources>

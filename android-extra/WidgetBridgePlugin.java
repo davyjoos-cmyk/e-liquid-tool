@@ -20,4 +20,14 @@ public class WidgetBridgePlugin extends Plugin {
     for (int id : ids) m.updateAppWidget(id, ElabWidget.build(c));
     call.resolve();
   }
+
+  @PluginMethod
+  public void setData(PluginCall call) {
+    Context c = getContext();
+    c.getSharedPreferences("eliq", Context.MODE_PRIVATE).edit()
+        .putString("w_steep", call.getString("steep", ""))
+        .putString("w_stock", call.getString("stock", "")).apply();
+    TextWidget.refresh(c);
+    call.resolve();
+  }
 }

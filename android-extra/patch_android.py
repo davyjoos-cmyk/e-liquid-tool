@@ -30,8 +30,18 @@ s = ins_before(s, '</application>',
     '        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui"/>',
     '.ElabWidget')
 
+s = ins_before(s, '</application>',
+    '<receiver android:name=".SteepWidget" android:exported="false">'
+    '<intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>'
+    '<meta-data android:name="android.appwidget.provider" android:resource="@xml/steep_widget_info"/></receiver>\n'
+    '        <receiver android:name=".StockWidget" android:exported="false">'
+    '<intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>'
+    '<meta-data android:name="android.appwidget.provider" android:resource="@xml/stock_widget_info"/></receiver>',
+    '.SteepWidget')
+
 # 3. permissies
-perms = ['POST_NOTIFICATIONS', 'SCHEDULE_EXACT_ALARM', 'RECEIVE_BOOT_COMPLETED', 'CAMERA']
+perms = ['POST_NOTIFICATIONS', 'SCHEDULE_EXACT_ALARM', 'RECEIVE_BOOT_COMPLETED', 'CAMERA',
+         'REQUEST_INSTALL_PACKAGES', 'READ_CALENDAR', 'WRITE_CALENDAR']
 add = ''.join('    <uses-permission android:name="android.permission.%s" />\n' % p
               for p in perms if 'android.permission.%s"' % p not in s)
 if add:
@@ -47,7 +57,8 @@ open(V, 'w', encoding='utf-8').write(v)
 
 # 5. Java en resources kopiëren
 J = 'android/app/src/main/java/be/eliquidlab/app/'
-for f in ['MainActivity', 'FolderBackupPlugin', 'WidgetBridgePlugin', 'ElabWidget', 'FillTileService']:
+for f in ['MainActivity', 'FolderBackupPlugin', 'WidgetBridgePlugin', 'ElabWidget', 'FillTileService',
+          'AppUpdatePlugin', 'OcrPlugin', 'LabelPrintPlugin', 'ElabCalendarPlugin', 'TextWidget', 'SteepWidget', 'StockWidget']:
     shutil.copy('android-extra/%s.java' % f, J + f + '.java')
 R = 'android/app/src/main/res/'
 for root, _, files in os.walk('android-extra/res'):
@@ -56,4 +67,32 @@ for root, _, files in os.walk('android-extra/res'):
         dst = R + os.path.relpath(src, 'android-extra/res')
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copy(src, dst)
+
+# 6. gradle: tekstherkenning, versie en vaste handtekening (zodat updates over de oude apk heen kunnen)
+G = 'android/app/build.gradle'
+g = open(G, encoding='utf-8').read()
+if 'text-recognition' not in g:
+    g, n = re.subn(r'(?m)^dependencies \{', 'dependencies {\n    implementation "com.google.mlkit:text-recognition:16.0.0"', g, count=1)
+    assert n == 1, 'dependencies-blok niet gevonden'
+ver = os.environ.get('APP_VER', '')
+code = os.environ.get('APP_CODE', '')
+if ver:
+    g = re.sub(r'versionName\s+"[^"]*"', 'versionName "%s"' % ver, g)
+if code.isdigit():
+    g = re.sub(r'versionCode\s+\d+', 'versionCode %s' % code, g)
+ks_b64 = os.environ.get('ELAB_KS_B64', '').strip()
+KS = 'android/app/elab.keystore'
+if ks_b64:
+    import base64
+    open(KS, 'wb').write(base64.b64decode(ks_b64))
+elif os.path.exists('android-extra/elab.keystore'):
+    shutil.copy('android-extra/elab.keystore', KS)
+if os.path.exists(KS) and 'signingConfigs.elab' not in g:
+    pw = os.environ.get('ELAB_KS_PASS', '').strip() or 'elablab-hobby'
+    g, n = re.subn(r'(?m)^android \{', 'android {\n    signingConfigs {\n        elab {\n            storeFile file("elab.keystore")\n'
+                   '            storePassword "%s"\n            keyAlias "elab"\n            keyPassword "%s"\n        }\n    }' % (pw, pw), g, count=1)
+    assert n == 1, 'android-blok niet gevonden'
+    g, n = re.subn(r'(?m)^(\s*)buildTypes \{', r'\1buildTypes {\n\1    debug { signingConfig signingConfigs.elab }', g, count=1)
+    assert n == 1, 'buildTypes niet gevonden'
+open(G, 'w', encoding='utf-8').write(g)
 print('android aangepast')

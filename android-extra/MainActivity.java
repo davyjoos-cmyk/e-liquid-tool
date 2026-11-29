@@ -13,6 +13,10 @@ public class MainActivity extends BridgeActivity {
   public void onCreate(Bundle savedInstanceState) {
     registerPlugin(FolderBackupPlugin.class);
     registerPlugin(WidgetBridgePlugin.class);
+    registerPlugin(AppUpdatePlugin.class);
+    registerPlugin(OcrPlugin.class);
+    registerPlugin(LabelPrintPlugin.class);
+    registerPlugin(ElabCalendarPlugin.class);
     super.onCreate(savedInstanceState);
     handle(getIntent(), true);
   }
