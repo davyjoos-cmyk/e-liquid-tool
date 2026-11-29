@@ -22,4 +22,7 @@ t('mediaan interval',()=>{const H=36e5,f=[1,3,6,8,11].map(h=>({t:h*H}));assert.s
 t('payload',()=>{const H=36e5,now=100*H,d=[{id:'d1',name:'A',fills:[{t:now-H},{t:now-30*H}]},{id:'d2',name:'B',status:'sold'}];const p=W.wDevPayload(d,now,now-10*H,()=>1.5);assert.strictEqual(p.length,1);assert.deepStrictEqual(JSON.parse(JSON.stringify(p[0])),{id:'d1',name:'A',ml:1.5,last:now-H,med:0,today:1})});
 t('hartslag-statistiek',()=>{const d=[{fills:[{t:new Date(2026,0,1,8).getTime(),hr:80},{t:new Date(2026,0,1,20).getTime(),hr:100},{t:1}]}];const s=W.wHrStats(d);assert.strictEqual(s.avg,90);assert.strictEqual(s.n,2);assert.strictEqual(s.byPart.ochtend,80);assert.strictEqual(s.byPart.avond,100);assert.strictEqual(s.byPart.nacht,null)});
 t('plaats-statistiek',()=>{const s=W.wPlaceStats([{fills:[{ml:1.5,pl:'Thuis'},{ml:2,pl:'Thuis'},{ml:1,pl:'werk'},{ml:9}]}]);assert.deepStrictEqual(JSON.parse(JSON.stringify(s)),{Thuis:3.5,werk:1})});
+t('undo + late hartslag van ingeboekte vulling',()=>{const r=W.wIngest([{kind:'fill',u:'old',id:'d1',t:1000,hr:80},{kind:'undo',u:'z',ref:'old'}],devs(),[]);assert.deepStrictEqual([...r.undone],['old']);assert.strictEqual(r.updates.length,0)});
+t('losse undo wordt bewaard',()=>{const r=W.wIngest([{kind:'undo',u:'z',ref:'nog'}],devs(),[]);assert.deepStrictEqual([...r.pending],['nog'])});
+t('bewaarde undo annuleert latere vulling',()=>{const r=W.wIngest([{kind:'fill',u:'nog',id:'d1',t:7000}],devs(),[],['nog']);assert.strictEqual(r.fills.length,0);assert.deepStrictEqual([...r.pending],[])});
 console.log(n+' tests geslaagd');

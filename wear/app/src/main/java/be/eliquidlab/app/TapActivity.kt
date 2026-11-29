@@ -24,6 +24,8 @@ class TapActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Opnieuw aangemaakt (bv. draaien/geheugen): de vulling is al gelogd, niet nog eens.
+        if (savedInstanceState != null) { finish(); return }
         val dev = Store(this).device(intent.getStringExtra("id"))
         if (dev == null) { finish(); return }
         val f = FillSender.log(this, dev)

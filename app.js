@@ -3748,14 +3748,14 @@ function wDist(a,b,c,d){const R=6371e3,r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Mat
 function wPlaceTag(lat,lon,spd,places){if(lat==null||lon==null||isNaN(+lat)||isNaN(+lon))return'';if(+spd>4.17)return'onderweg';
  let best=null,bd=1e9;(places||[]).forEach(p=>{if(!p||p.lat==null)return;const d=wDist(+lat,+lon,+p.lat,+p.lon);if(d<bd){bd=d;best=p}});return best&&bd<=200?String(best.n||'plaats'):'elders'}
 /* wachtrij van het horloge omzetten: dubbele vullingen samenvoegen (op u), ongedaan maken verwerken */
-function wIngest(queue,devs,places){const have=new Map();(devs||[]).forEach(d=>(d.fills||[]).forEach(f=>{if(f&&f.u)have.set(f.u,d.id)}));
- const ids=new Set((devs||[]).map(d=>String(d.id))),q=new Map(),undo=new Set();let skipped=0;
+function wIngest(queue,devs,places,pendUndo){const have=new Map();(devs||[]).forEach(d=>(d.fills||[]).forEach(f=>{if(f&&f.u)have.set(f.u,d.id)}));
+ const ids=new Set((devs||[]).map(d=>String(d.id))),q=new Map(),undo=new Set((pendUndo||[]).map(String));let skipped=0;
  (queue||[]).forEach(x=>{if(!x||typeof x!=='object')return;if(x.kind==='undo'&&x.ref){undo.add(String(x.ref));return}
   if(x.kind!=='fill'||!x.u||x.id==null||!(+x.t>0))return;const o=q.get(x.u)||{};Object.keys(x).forEach(k=>{if(x[k]!=null)o[k]=x[k]});q.set(x.u,o)});
  const fills=[],updates=[],undone=[];
- q.forEach((x,u)=>{if(undo.has(u)){undo.delete(u);return}const pl=wPlaceTag(x.lat,x.lon,x.spd,places),hr=+x.hr>0?Math.round(+x.hr):null,o={id:String(x.id),u,t:+x.t,hr,pl};
+ q.forEach((x,u)=>{if(undo.has(u)){undo.delete(u);if(have.has(u))undone.push(u);return}const pl=wPlaceTag(x.lat,x.lon,x.spd,places),hr=+x.hr>0?Math.round(+x.hr):null,o={id:String(x.id),u,t:+x.t,hr,pl};
   if(have.has(u)){o.id=String(have.get(u));updates.push(o);return}if(!ids.has(String(x.id))){skipped++;return}fills.push(o)});
- undo.forEach(u=>{if(have.has(u))undone.push(u)});fills.sort((a,b)=>a.t-b.t);return{fills,updates,undone,skipped}}
+ const pending=[];undo.forEach(u=>{if(have.has(u))undone.push(u);else pending.push(u)});fills.sort((a,b)=>a.t-b.t);return{fills,updates,undone,skipped,pending}}
 /* mediaan van de laatste 8 tussenpozen (uur), zoals bij "volgende vulling"; 0 als er te weinig zijn */
 function wMed(fills){const f=(fills||[]).filter(x=>x&&+x.t>0).sort((a,b)=>a.t-b.t),g=[];for(let i=1;i<f.length;i++){const h=(f[i].t-f[i-1].t)/36e5;if(h>=.5&&h<=48)g.push(h)}
  if(g.length<3)return 0;const s=g.slice(-8).sort((a,b)=>a-b);return s.length%2?s[(s.length-1)/2]:(s[s.length/2-1]+s[s.length/2])/2}
@@ -3772,7 +3772,8 @@ let wSyncT=0,wBusy=false;
 function wSync(){if(!NAT.ok)return;clearTimeout(wSyncT);wSyncT=setTimeout(()=>{try{natP('WatchBridge').setDevices({json:JSON.stringify(wDevPayload(devs,Date.now(),pfDay0(),fillMl))}).catch(()=>{})}catch{}},800)}
 function wFindFill(u){for(const d of devs){const i=(d.fills||[]).findIndex(f=>f&&f.u===u);if(i>=0)return{d,i,f:d.fills[i]}}return null}
 async function wPull(){if(!NAT.ok||wBusy)return;wBusy=true;try{const r0=await natP('WatchBridge').takePending();let q=[];try{q=JSON.parse((r0&&r0.items)||'[]')}catch{}if(!Array.isArray(q)||!q.length)return;
- const r=wIngest(q,devs,wPlaces);let ch=false;
+ const now=Date.now(),pu=load('vape_wundo',[]).filter(x=>x&&now-x.t<864e5),r=wIngest(q,devs,wPlaces,pu.map(x=>x.u));let ch=false;
+ store('vape_wundo',r.pending.map(u=>({u,t:(pu.find(x=>x.u===u)||{}).t||now})));
  r.fills.forEach(x=>{if(pfAdd(x.id,true,x.t,{hr:x.hr,pl:x.pl,src:'w',u:x.u}))ch=true});
  r.updates.forEach(x=>{const o=wFindFill(x.u);if(!o)return;if(x.hr&&!o.f.hr){o.f.hr=x.hr;ch=true}if(x.pl&&!o.f.pl){o.f.pl=x.pl;ch=true}});
  r.undone.forEach(u=>{const o=wFindFill(u);if(!o)return;o.d.fills.splice(o.i,1);if(o.f.lq){const l=liq(o.f.lq);if(l){l.ml=+((+l.ml||0)+(o.f.dl||0)).toFixed(2);svLiq();try{renderLiquids();renderBlend()}catch{}}}ch=true});
