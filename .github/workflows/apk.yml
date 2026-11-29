@@ -46,6 +46,12 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Delen naar de app (Android-deelmenu)
+        run: |
+          python3 android-extra/patch_manifest.py
+          cp android-extra/MainActivity.java android/app/src/main/java/be/eliquidlab/app/MainActivity.java
+          grep -n "launchMode" android/app/src/main/AndroidManifest.xml || true
+
       - name: Pictogram (best effort)
         continue-on-error: true
         run: |

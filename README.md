@@ -50,3 +50,4 @@ Na installeren geeft lang drukken op het app-icoon (Android) snelkoppelingen naa
 Bij elke push bouwt GitHub Actions automatisch een apk van dezelfde bestanden als de PWA.
 Download: tabblad **Actions** → laatste run **Android APK** → **Artifacts** → `e-liquid-lab-apk`.
 De apk is met een debug-sleutel getekend: Android vraagt toestemming voor "onbekende bronnen". De gegevens van de apk staan los van die van de PWA (backup exporteren en importeren).
+In de apk verschijnt E-Liquid Lab ook in het Android-deelmenu: selecteer tekst op een webshop-pagina → Delen → E-Liquid Lab.
