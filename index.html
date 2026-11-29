@@ -17,7 +17,7 @@
 </head>
 <body>
 <div class="app">
-<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs" id="hdrVer">Master Edition v6.1.0</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="qf" onclick="qfOpen()" aria-label="Opgevuld loggen" title="Opgevuld loggen" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">💧</button><button id="upd" onclick="updManual()" aria-label="Controleer op updates" title="Controleer op updates" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">🔄</button><button id="th" onclick="toggleTheme()">🌙</button><button id="stBtn" onclick="stToggle()" aria-label="Instellingen" title="Instellingen: back-up, synchronisatie, telefoon" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">⚙️</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
+<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs" id="hdrVer">Master Edition v6.2.1</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="qf" onclick="qfOpen()" aria-label="Opgevuld loggen" title="Opgevuld loggen" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">💧</button><button id="upd" onclick="updManual()" aria-label="Controleer op updates" title="Controleer op updates" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">🔄</button><button id="th" onclick="toggleTheme()">🌙</button><button id="stBtn" onclick="stToggle()" aria-label="Instellingen" title="Instellingen: back-up, synchronisatie, telefoon" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">⚙️</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
 
 <div id="tab-calc" class="pane on" data-grps="[[&quot;calc&quot;, &quot;🧪 Calculator&quot;], [&quot;correct&quot;, &quot;🛠️ Bijsturen&quot;], [&quot;fles&quot;, &quot;📏 Fles meten&quot;], [&quot;import&quot;, &quot;📥 Importeren&quot;]]">
 <div id="sec-g-calc-calc" class="grp" data-p="calc" data-g="calc">
@@ -151,6 +151,7 @@ Sweet Strawberry (Capella) | 5"></textarea><button class="b1" style="margin-top:
  <input id="q" placeholder="🔍 Zoek recept of aroma..." style="margin-bottom:12px"><div id="saved"></div>
 </div>
 <div class="card"><div class="ch"><span class="ct">⚖️ Vergelijk recepten</span></div><div class="g2"><div class="fg"><label>Recept A</label><select id="cmpA" onchange="renderCmp()"></select></div><div class="fg"><label>Recept B</label><select id="cmpB" onchange="renderCmp()"></select></div></div><div id="cmpOut"></div></div>
+<div class="card" id="rcCard"><div class="ch"><span class="ct">🔎 Recepten controleren</span></div><p class="note">Zoekt afwijkingen in al je recepten, je mixlog en je liquids: extreme VG of PG, te hoge nicotine, te hoge aromapercentages en ongeldige waarden. De grenzen komen uit je aroma-bibliotheek (aanbevolen en maximum). Staat daar niets, dan gebruikt de app standaardwaarden per smaaktype. Het blijft bij waarschuwen.</p><button class="b1" onclick="rcRun()">🔎 Controleer alles</button><div id="rcOut" style="margin-top:10px"></div></div>
 </div>
 <div id="sec-label" class="grp" data-p="saved" data-g="label">
 <div class="card" id="lbCard"><div class="ch"><span class="ct">🏷️ Mengverhouding-label</span></div><p class="note">Hoe zou je recept op een gekochte fles staan? Met een rekenhulp voor shortfills en nicshots.</p><div class="fg"><label>Recept</label><select id="lbSelect" onchange="lbSet('sel',this.value)"></select></div><div id="lbOut" style="margin-top:8px"></div></div>
@@ -289,9 +290,10 @@ Sweet Strawberry (Capella) | 5"></textarea><button class="b1" style="margin-top:
   <button class="b1" id="lAdd" onclick="addLiquid()">+ Toevoegen aan database</button></div>
 <div class="card" id="lvCard"><div class="ch"><span class="ct">📏 Verbruik volgen</span></div><p class="note">Meet het niveau van een flesje op verschillende momenten. De app berekent hoeveel je per dag gebruikt en wanneer het flesje leeg is.</p>
 <div class="fg" style="margin-bottom:8px"><label>Liquid</label><select id="lvL" onchange="lvSel()"></select></div>
+<div class="fg" id="lvBg" style="margin-bottom:8px;display:none"><label>Type fles</label><select id="lvBt" onchange="lvBt()"></select><div class="sub" style="margin-top:4px">Hoogte bij een volle fles wordt automatisch berekend. <a href="#" onclick="switchTab('fles');return false" style="color:var(--ac)">⚙️ Flestypes beheren (Mixen › Fles meten)</a></div></div>
 <div class="g2" style="margin-bottom:8px"><div class="fg"><label>Hoe meet je?</label><select id="lvM" onchange="lvSel()"><option value="g">Wegen (gram)</option><option value="ml">Inhoud in ml</option><option value="pct">Procent gevuld</option><option value="mm">Hoogte (mm)</option></select></div><div class="fg"><label id="lvUnit">gram</label><input type="number" id="lvV" step="0.1" inputmode="decimal"></div></div>
 <div id="lvGt" class="fg" style="margin-bottom:8px"><label>Gewicht van het lege flesje (gram)</label><input type="number" id="lvTare" step="0.1" inputmode="decimal"><div class="sub" id="lvRho" style="margin-top:4px"></div></div>
-<div id="lvCp" class="fg" style="margin-bottom:8px;display:none"><label>Inhoud van de fles (ml)</label><input type="number" id="lvCap" step="1" inputmode="decimal"></div>
+<div id="lvCp" class="fg" style="margin-bottom:8px;display:none"><label>Inhoud van de fles (ml)</label><input type="number" id="lvCap" step="1" inputmode="decimal" oninput="lvBt()"></div>
 <div id="lvHt" class="fg" style="margin-bottom:8px;display:none"><label>Hoogte bij een volle fles (mm)</label><input type="number" id="lvHf" step="0.5" inputmode="decimal"><div class="sub" style="margin-top:4px">Meet de vloeistofhoogte van de bodem. Dit gaat uit van een rechte fles (geen schouder of dikke bodem).</div></div>
 <button class="b1" style="width:100%" onclick="lvSave()">📏 Meting opslaan</button><div id="lvBody" style="margin-top:12px"></div></div>
 <div class="card" id="spCard"><div class="ch"><span class="ct">🍶 Fles verdelen</span></div><p class="note">Verdeel een grote fles over kleinere flesjes. Elk flesje komt apart in je voorraad, met dezelfde sterkte, VG/PG en aroma's, zodat je het verbruik per flesje kunt volgen.</p>
@@ -387,9 +389,15 @@ Sweet Strawberry (Capella) | 5"></textarea><button class="b1" style="margin-top:
 </div>
 <div class="card" id="dbExtCard">
  <div class="ch"><span class="ct">🗄️ Database extern bewerken</span></div>
- <p class="note">Open al je gegevens (recepten, voorraad, liquids, materiaal, instellingen) als leesbaar .json-bestand in een editor naar keuze, bewerk ze en zet het bestand daarna terug. Voor het terugzetten wordt automatisch een herstelpunt gemaakt.</p>
- <div class="g2"><button class="b1" onclick="dbOpenExt()">📂 Database openen</button><label class="b2" style="display:flex;align-items:center;justify-content:center;cursor:pointer;text-align:center">📥 Bewerkte database terugzetten<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event);this.value=''"></label></div>
+ <p class="note">Bewerk je gegevens direct in de app: kies een onderdeel (bijvoorbeeld Recepten), pas de tekst aan en tik op Opslaan. Wil je liever een andere editor, bewaar dan een bestand en zet het later terug. Voor elke wijziging wordt automatisch een herstelpunt gemaakt.</p>
+ <button class="b1" style="margin-bottom:8px" onclick="dbEdOpen()">✏️ Database bewerken</button><div class="g2"><button class="b2" onclick="dbOpenExt()">📤 Als bestand bewaren of delen</button><label class="b2" style="display:flex;align-items:center;justify-content:center;cursor:pointer;text-align:center">📥 Bewerkte database terugzetten<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event);this.value=''"></label></div>
  <div id="dbExtInfo" class="sub" style="margin-top:8px"></div>
+</div>
+<div class="card" id="rpCard">
+ <div class="ch"><span class="ct">🕘 Herstelpunten (laatste 5)</span></div>
+ <p class="note">De app bewaart zelf de laatste 5 toestanden van al je gegevens, telkens vlak voordat je iets belangrijks wijzigt. Zet er één terug om tot 5 stappen terug te gaan. Je huidige stand wordt daarvoor eerst als herstelpunt bewaard.</p>
+ <div id="rpList"></div>
+ <button class="b2" style="margin-top:8px" onclick="rpSnap('Handmatig',true).then(rpRender)">📸 Nu een herstelpunt maken</button>
 </div>
 </div></div>
 
