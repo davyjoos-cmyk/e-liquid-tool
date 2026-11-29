@@ -1,0 +1,25 @@
+// node tests/watch.test.js — test de pure horloge-functies uit app.js
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const src=fs.readFileSync(__dirname+'/../app.js','utf8');
+const a=src.indexOf('/* ===== v5.30.0: horloge ===== */'),b=src.indexOf('/* ===== einde horloge-logica ===== */');
+if(a<0||b<0)throw new Error('horloge-blok niet gevonden in app.js');
+const ctx={};vm.createContext(ctx);vm.runInContext(src.slice(a,b)+';this.W={wPlaceTag,wIngest,wDevPayload,wHrStats,wPlaceStats,wMed}',ctx);
+const W=ctx.W;let n=0;const t=(name,fn)=>{fn();n++;console.log('ok',name)};
+const home={n:'Thuis',lat:50.9378,lon:4.0403};
+t('binnen 150 m van Thuis',()=>assert.strictEqual(W.wPlaceTag(50.9378+0.00135,4.0403,0,[home]),'Thuis'));
+t('buiten 200 m is elders',()=>assert.strictEqual(W.wPlaceTag(50.9378+0.0025,4.0403,0,[home]),'elders'));
+t('snel rijden is onderweg',()=>assert.strictEqual(W.wPlaceTag(50.9378,4.0403,10,[home]),'onderweg'));
+t('geen plaatsen, wel coords',()=>assert.strictEqual(W.wPlaceTag(51,4,0,[]),'elders'));
+t('geen locatie',()=>assert.strictEqual(W.wPlaceTag(null,null,null,[home]),''));
+const devs=()=>[{id:'d1',name:'Wenax',fills:[{t:1000,ml:1.5,u:'old'}]}];
+t('dubbele u = 1 vulling, latere velden winnen',()=>{const r=W.wIngest([{kind:'fill',u:'x',id:'d1',t:5000},{kind:'fill',u:'x',id:'d1',t:5000,hr:84}],devs(),[]);assert.strictEqual(r.fills.length,1);assert.strictEqual(r.fills[0].hr,84)});
+t('al ingeboekt = update, geen nieuwe vulling',()=>{const r=W.wIngest([{kind:'fill',u:'old',id:'d1',t:1000,hr:90,lat:50.9378,lon:4.0403}],devs(),[home]);assert.strictEqual(r.fills.length,0);assert.strictEqual(r.updates.length,1);assert.strictEqual(r.updates[0].hr,90);assert.strictEqual(r.updates[0].pl,'Thuis')});
+t('undo vóór inboeken',()=>{const r=W.wIngest([{kind:'fill',u:'y',id:'d1',t:6000},{kind:'undo',u:'z',ref:'y'}],devs(),[]);assert.strictEqual(r.fills.length,0);assert.strictEqual(r.undone.length,0)});
+t('undo van ingeboekte vulling',()=>{const r=W.wIngest([{kind:'undo',u:'z',ref:'old'}],devs(),[]);assert.deepStrictEqual([...r.undone],['old'])});
+t('onbekend toestel overslaan',()=>{const r=W.wIngest([{kind:'fill',u:'q',id:'weg',t:1}],devs(),[]);assert.strictEqual(r.skipped,1);assert.strictEqual(r.fills.length,0)});
+t('rommel in de wachtrij',()=>{const r=W.wIngest([null,{},{kind:'fill'}],devs(),[]);assert.strictEqual(r.fills.length,0)});
+t('mediaan interval',()=>{const H=36e5,f=[1,3,6,8,11].map(h=>({t:h*H}));assert.strictEqual(W.wMed(f),2.5)});
+t('payload',()=>{const H=36e5,now=100*H,d=[{id:'d1',name:'A',fills:[{t:now-H},{t:now-30*H}]},{id:'d2',name:'B',status:'sold'}];const p=W.wDevPayload(d,now,now-10*H,()=>1.5);assert.strictEqual(p.length,1);assert.deepStrictEqual(JSON.parse(JSON.stringify(p[0])),{id:'d1',name:'A',ml:1.5,last:now-H,med:0,today:1})});
+t('hartslag-statistiek',()=>{const d=[{fills:[{t:new Date(2026,0,1,8).getTime(),hr:80},{t:new Date(2026,0,1,20).getTime(),hr:100},{t:1}]}];const s=W.wHrStats(d);assert.strictEqual(s.avg,90);assert.strictEqual(s.n,2);assert.strictEqual(s.byPart.ochtend,80);assert.strictEqual(s.byPart.avond,100);assert.strictEqual(s.byPart.nacht,null)});
+t('plaats-statistiek',()=>{const s=W.wPlaceStats([{fills:[{ml:1.5,pl:'Thuis'},{ml:2,pl:'Thuis'},{ml:1,pl:'werk'},{ml:9}]}]);assert.deepStrictEqual(JSON.parse(JSON.stringify(s)),{Thuis:3.5,werk:1})});
+console.log(n+' tests geslaagd');

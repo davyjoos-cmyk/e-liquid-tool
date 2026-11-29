@@ -2104,7 +2104,7 @@ function pfSettings(){const r=pfRate(),g=lsNum('vape_dgoal',0),ld=lsNum('vape_po
  ${r?`<div class="sub" style="margin-top:8px">Uit je vullingen: ca. <b>${fmtMl(r.rate)} ml per dag</b> (laatste ${Math.round(r.days)} dagen).</div>`:'<div class="sub" style="margin-top:8px">Na twee dagen vullen berekent de app je echte verbruik per dag.</div>'}
  <label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:.82rem"><input type="checkbox" class="cbx" ${au?'checked':''} onchange="pfCfg('vape_fillauto',this.checked?1:0)"> Gebruik dit als mijn verbruik per dag (Kosten en voorraadduur)</label>${r&&!au?`<button class="b2 sm" style="margin-top:6px" onclick="pfCfg('vape_fillnow',1)">Eenmalig overnemen (${fmtMl(r.rate)} ml/dag)</button>`:''}${ntUI()}</div>`}
 function pfCfg(k,v){if(k==='vape_fillnow'){const r=pfRate();if(r){$('pDay').value=r.rate.toFixed(2);savePrice();toast('✅ Verbruik ingesteld op '+fmtMl(r.rate)+' ml per dag')}}else{store(k,Math.max(0,parseFloat(v)||0));if(k==='vape_fillauto')pfSyncDay()}podRender()}
-function pfAdd(id,quiet,at){const d=devOf(id);if(!d)return;const f={t:at||Date.now(),ml:fillMl(d)},l=d.liq?liq(d.liq):null;let tl='';
+function pfAdd(id,quiet,at,extra){const d=devOf(id);if(!d)return;const f={t:at||Date.now(),ml:fillMl(d)},l=d.liq?liq(d.liq):null;let tl='';if(extra)['hr','pl','src','u'].forEach(k=>{if(extra[k]!=null&&extra[k]!=='')f[k]=extra[k]});
  if(l){f.nc=+l.nic||0;const take=Math.min(+l.ml||0,f.ml);if(take>0){l.ml=+((+l.ml)-take).toFixed(2);f.lq=l.id;f.dl=take;svLiq();try{renderLiquids();renderBlend()}catch{}}tl=' · '+l.name+': nog '+fmtMl(l.ml)+' ml'+(l.ml<3?' ⚠️ bijna leeg':'')}
  (d.fills=d.fills||[]).push(f);if(at)d.fills.sort((x,y)=>x.t-y.t);d.fills=d.fills.slice(-4000);store('vape_devs',devs);pfSyncDay();podRender();
  const tot=pfSum(devs.flatMap(x=>pfSince(x,pfDay0()))),g=lsNum('vape_dgoal',0),n=pfSince(d,pfDay0()).length;
@@ -3740,3 +3740,29 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck(false)});
  setInterval(()=>updCheck(false),60*60000)}
 
+
+/* ===== v5.30.0: horloge ===== */
+/* pure functies (getest in tests/watch.test.js): geen globale variabelen gebruiken */
+function wDist(a,b,c,d){const R=6371e3,r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2);return 2*R*Math.asin(Math.sqrt(x*x+Math.cos(a*r)*Math.cos(c*r)*y*y))}
+/* tag voor een locatie: '' (geen locatie), 'onderweg', naam van een eigen plaats (200 m) of 'elders'; coördinaten worden nooit bewaard */
+function wPlaceTag(lat,lon,spd,places){if(lat==null||lon==null||isNaN(+lat)||isNaN(+lon))return'';if(+spd>4.17)return'onderweg';
+ let best=null,bd=1e9;(places||[]).forEach(p=>{if(!p||p.lat==null)return;const d=wDist(+lat,+lon,+p.lat,+p.lon);if(d<bd){bd=d;best=p}});return best&&bd<=200?String(best.n||'plaats'):'elders'}
+/* wachtrij van het horloge omzetten: dubbele vullingen samenvoegen (op u), ongedaan maken verwerken */
+function wIngest(queue,devs,places){const have=new Map();(devs||[]).forEach(d=>(d.fills||[]).forEach(f=>{if(f&&f.u)have.set(f.u,d.id)}));
+ const ids=new Set((devs||[]).map(d=>String(d.id))),q=new Map(),undo=new Set();let skipped=0;
+ (queue||[]).forEach(x=>{if(!x||typeof x!=='object')return;if(x.kind==='undo'&&x.ref){undo.add(String(x.ref));return}
+  if(x.kind!=='fill'||!x.u||x.id==null||!(+x.t>0))return;const o=q.get(x.u)||{};Object.keys(x).forEach(k=>{if(x[k]!=null)o[k]=x[k]});q.set(x.u,o)});
+ const fills=[],updates=[],undone=[];
+ q.forEach((x,u)=>{if(undo.has(u)){undo.delete(u);return}const pl=wPlaceTag(x.lat,x.lon,x.spd,places),hr=+x.hr>0?Math.round(+x.hr):null,o={id:String(x.id),u,t:+x.t,hr,pl};
+  if(have.has(u)){o.id=String(have.get(u));updates.push(o);return}if(!ids.has(String(x.id))){skipped++;return}fills.push(o)});
+ undo.forEach(u=>{if(have.has(u))undone.push(u)});fills.sort((a,b)=>a.t-b.t);return{fills,updates,undone,skipped}}
+/* mediaan van de laatste 8 tussenpozen (uur), zoals bij "volgende vulling"; 0 als er te weinig zijn */
+function wMed(fills){const f=(fills||[]).filter(x=>x&&+x.t>0).sort((a,b)=>a.t-b.t),g=[];for(let i=1;i<f.length;i++){const h=(f[i].t-f[i-1].t)/36e5;if(h>=.5&&h<=48)g.push(h)}
+ if(g.length<3)return 0;const s=g.slice(-8).sort((a,b)=>a-b);return s.length%2?s[(s.length-1)/2]:(s[s.length/2-1]+s[s.length/2])/2}
+/* wat het horloge krijgt per actief toestel */
+function wDevPayload(devs,now,day0,mlOf){return(devs||[]).filter(d=>d&&d.status!=='sold'&&d.status!=='old').map(d=>{const f=(d.fills||[]).filter(x=>x&&+x.t>0),last=f.reduce((m,x)=>Math.max(m,+x.t),0),
+ rec=f.filter(x=>x.t>now-30*864e5);return{id:String(d.id),name:String(d.name||'Toestel'),ml:+mlOf(d)||0,last,med:+wMed(rec).toFixed(2),today:f.filter(x=>x.t>=day0).length}})}
+function wHrStats(devs){const P={nacht:[],ochtend:[],middag:[],avond:[]},all=[];(devs||[]).forEach(d=>(d.fills||[]).forEach(f=>{if(!(+f.hr>0))return;all.push(+f.hr);const h=new Date(f.t).getHours();P[h<6?'nacht':h<12?'ochtend':h<18?'middag':'avond'].push(+f.hr)}));
+ const av=a=>a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length):null,byPart={};Object.keys(P).forEach(k=>byPart[k]=av(P[k]));return{avg:av(all),n:all.length,byPart}}
+function wPlaceStats(devs){const o={};(devs||[]).forEach(d=>(d.fills||[]).forEach(f=>{if(f&&f.pl)o[f.pl]=+((o[f.pl]||0)+(+f.ml||0)).toFixed(2)}));return o}
+/* ===== einde horloge-logica ===== */
