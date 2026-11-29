@@ -2762,6 +2762,7 @@ function lsParse(t){t=String(t||'');const o={};let m;
  const ln=t.split(/\n/).map(x=>x.trim()).filter(x=>x.length>1&&x.length<40&&!/^\d/.test(x)&&!/mg|ml|vg|pg|nicot/i.test(x));if(ln[0])o.brand=ln[0];if(ln[1])o.name=ln[1];return o}
 var ls={img:null};
 async function lsFile(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;const u=URL.createObjectURL(f);$('lsImg').innerHTML=`<img src="${u}" alt="Etiket" style="max-width:100%;max-height:200px;border-radius:12px;margin:8px 0">`;
+ if(typeof NAT!=='undefined'&&NAT.ok){try{const t=await ocrFile(f);if(t){$('lsTxt').value=t;lsRun();return}}catch(e){toast('❌ '+natMsg(e).slice(0,60))}}
  if('TextDetector' in window){try{const bm=await createImageBitmap(f),r=await new TextDetector().detect(bm);if(r.length){$('lsTxt').value=r.map(x=>x.rawValue).join('\n');lsRun();return}}catch{}}
  toast('📷 Foto toegevoegd. Plak de tekst van het etiket (zie tip) en tik op Herkennen')}
 function lsRun(){const o=lsParse($('lsTxt').value),k=Object.keys(o);if(!k.length){$('lsOut').innerHTML='<p class="note">Niets herkend. Controleer de tekst of voer de waarden hieronder handmatig in.</p>';return}
@@ -3333,7 +3334,7 @@ async function updManual(){if(updBusy)return;updBusy=true;const b=$('upd');if(b)
  try{const last=await updLatest();
   if(cur&&updNewer(last,cur)){
    if(typeof swReg!=='undefined'&&swReg){toast('🔄 Versie '+last+' gevonden: wordt opgehaald…');try{await swReg.update()}catch{}setTimeout(()=>{if(!(swReg.waiting||swReg.installing)&&typeof updBar==='function')updBar()},2500)}
-   else if(typeof NAT!=='undefined'&&NAT.ok)updMsg('🔄 Nieuwe apk beschikbaar: v'+last,'Download de nieuwste apk via GitHub → Actions → laatste run → Artifacts → e-liquid-lab-apk en installeer hem over de oude heen. Je gegevens blijven behouden.')
+   else if(typeof NAT!=='undefined'&&NAT.ok)updApk(last)
    else updMsg('🔄 Nieuwe versie beschikbaar: v'+last,'Je gebruikt v'+cur+'. Open de app opnieuw vanaf je eigen link of installeer de nieuwste bestanden uit GitHub.')}
   else{toast('✅ Je hebt de nieuwste versie (v'+(cur||last)+')');if(typeof swReg!=='undefined'&&swReg){try{swReg.update()}catch{}}}}
  catch(e){toast('⚠️ Geen verbinding om te controleren')}
@@ -3384,6 +3385,143 @@ function fmSaveB(){if(!$('fName').value.trim()&&!$('fPre').value){const g=fmGeo(
 function fmRefresh(){const d=$('fmDlg');if(!d||d.style.display!=='flex')return;document.body.style.overflow='hidden';const g=fmGeo();if($('fmD'))$('fmD').value=g.D>0?g.D.toFixed(1):'';if($('fmMx'))$('fmMx').value=g.Mx>0?g.Mx:'';fmDraw()}
 {const o=rlUse;rlUse=function(){const r=o.apply(this,arguments);try{fmRefresh()}catch{}return r}}
 {const o=rlClose;rlClose=function(){const r=o.apply(this,arguments);try{fmRefresh()}catch{}return r}}
+/* ===== v5.29.0: autocomplete, apk-update, foto-tekst, afdrukken, agenda, widgets, niveau-voorstel */
+/* --- autocomplete in alle relevante tekstvelden (eigen lijst, werkt ook in de apk) --- */
+var AX={pop:null,el:null,items:[],sel:-1,cache:{},busy:0};
+var AX_NOTE=['romig','fris','zoet','droog','chemisch','parfumachtig','te sterk','te zwak','mooie smaak','scherp','vol','vlak','bitter','natuurlijk','kunstmatig','beter na steep','mist na steep'];
+function axU(a){const s={},o=[];a.forEach(x=>{x=String(x==null?'':x).trim();const k=x.toLowerCase();if(x&&!s[k]){s[k]=1;o.push(x)}});return o}
+function axH(k){const h=load('vape_ach_'+k,[]);return Array.isArray(h)?h:[]}
+var AX_HIST={owner:1,batch:1,brand:1,shop:1,note:1,coil:1,gearbrand:1,gearmodel:1,device:1,bottle:1,liquid:1,room:1,case:1};
+function axRem(el,k){if(!AX_HIST[k])return;const v=String(el.value||'').trim();if(v.length<2||v.length>60)return;store('vape_ach_'+k,[v].concat(axH(k).filter(x=>x!==v)).slice(0,40));delete AX.cache[k]}
+var AX_SRC={
+ aroma:()=>axU(inventory.map(i=>i.name).concat(catData().map(e=>e.d))),
+ brand:()=>axU(axH('brand').concat(inventory.map(brandOf),WS_BR.map(x=>x[1]))),
+ shop:()=>axU(axH('shop').concat(inventory.map(i=>i.shop),Object.keys(load('vape_shipcost',{})))),
+ liquid:()=>axU(axH('liquid').concat(liquids.map(l=>l.name),saved.map(r=>r.name),steep.map(b=>b.name))),
+ search:()=>axU(liquids.map(l=>l.name).concat(saved.map(r=>r.name),inventory.map(i=>i.name))),
+ device:()=>axU(axH('device').concat(devs.map(d=>d.name),podinv.map(p=>p.name),gear.map(g=>g.name))),
+ gearbrand:()=>axU(axH('gearbrand').concat(devs.map(d=>d.brand),gear.map(g=>g.brand))),
+ gearmodel:()=>axU(axH('gearmodel').concat(devs.map(d=>d.model),gear.map(g=>g.model))),
+ bottle:()=>axU(axH('bottle').concat(bottles.map(b=>b.name),CGP.map(p=>p[1]))),
+ room:()=>axU(axH('room').concat(locVals('room'))),
+ case:()=>axU(axH('case').concat(locVals('case'))),
+ note:()=>axU(axH('note').concat(AX_NOTE)),
+ owner:()=>axH('owner'),batch:()=>axH('batch'),coil:()=>axH('coil')};
+var AX_ID={recipeName:'liquid',lName2:'liquid',steepName:'liquid',lq:'liquid',impName:'liquid',vzIn:'aroma',invName:'aroma',sfName:'aroma',invQ:'aroma',catQ:'aroma',q:'search',bName:'bottle',fName:'bottle',pkName:'bottle',dvName:'device',paName:'device',piN:'device',bcName:'coil',sbRoom:'room',sbCase:'case',sbBrand:'brand',lblOwner:'owner',lblBatch:'batch',tmN:'note'};
+function axLabel(el){const f=el.closest('.fg'),l=f&&f.querySelector('label');return l?l.textContent.trim().toLowerCase():''}
+function axKind(el){
+ if(!el||el.tagName!=='INPUT'||el.readOnly||el.disabled)return'';
+ const ty=(el.getAttribute('type')||'text').toLowerCase();if(ty!=='text'&&ty!=='search')return'';
+ const d=el.dataset.ac;if(d)return d==='off'?'':d;
+ if(AX_ID[el.id])return AX_ID[el.id];
+ const li=el.getAttribute('list');if(li==='aromaDL')return'aroma';if(li==='dlRoom')return'room';if(li==='dlCase')return'case';
+ const ph=el.getAttribute('placeholder')||'',lb=axLabel(el),gear=!!el.closest('#tab-gear');
+ if(/^aroma$/i.test(ph))return'aroma';if(/kamer/i.test(ph)||lb==='kamer')return'room';if(/koffer/i.test(ph)||lb==='koffer')return'case';
+ if(/merk/.test(lb))return gear?'gearbrand':'brand';
+ if(lb==='model')return'gearmodel';
+ if(/webshop|winkel|leverancier|^shop$/.test(lb)||/vapor-shop/i.test(ph))return'shop';
+ if(gear&&lb==='naam')return'device';
+ return''}
+function axSrc(k){const c=AX.cache[k],n=Date.now();if(c&&n-c.t<2500)return c.v;const v=AX_SRC[k]?AX_SRC[k]():[];AX.cache[k]={t:n,v};return v}
+function axHide(){if(AX.pop)AX.pop.style.display='none';AX.sel=-1}
+function axMark(){[...AX.pop.children].forEach((d,i)=>d.classList.toggle('on',i===AX.sel))}
+function axPos(){const el=AX.el,p=AX.pop;if(!el||!p||p.style.display==='none')return;const r=el.getBoundingClientRect(),vv=window.visualViewport,vh=vv?vv.height:innerHeight,vt=vv?vv.offsetTop:0;
+ if(r.bottom<0||r.top>vh+vt){axHide();return}
+ p.style.minWidth=Math.min(r.width,innerWidth-16)+'px';p.style.maxWidth=(innerWidth-16)+'px';
+ const w=p.offsetWidth;p.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';
+ const h=Math.min(p.scrollHeight,260),below=vh+vt-r.bottom-8,above=r.top-vt-8;
+ if(below>=Math.min(h,150)||below>=above){p.style.maxHeight=Math.max(80,Math.min(260,below))+'px';p.style.top=(r.bottom+2)+'px'}
+ else{const ah=Math.max(80,Math.min(260,above));p.style.maxHeight=ah+'px';p.style.top=Math.max(vt+4,r.top-Math.min(h,ah)-2)+'px'}}
+function axShow(el){
+ if(AX.busy)return;let k='';try{k=axKind(el)}catch{}
+ if(!k){if(el&&el.tagName==='INPUT'||el!==AX.el)axHide();return}
+ if(el.hasAttribute('list'))el.removeAttribute('list');
+ el.setAttribute('autocomplete','off');
+ let src;try{src=axSrc(k)}catch{src=[]}
+ const q=el.value.trim().toLowerCase();let m;
+ if(!q)m=src.length>14?[]:src.slice(0,8);
+ else{const a=[],b=[],w=q.split(/\s+/);for(const s of src){const l=s.toLowerCase();if(l===q)continue;const i=l.indexOf(q);if(i===0)a.push(s);else if(i>0)b.push(s);else if(w.length>1&&w.every(x=>l.includes(x)))b.push(s)}m=a.concat(b).slice(0,8)}
+ if(!m.length){axHide();return}
+ AX.el=el;AX.items=m;AX.sel=-1;AX.pop.innerHTML=m.map((s,i)=>`<div data-i="${i}">${esc(s)}</div>`).join('');AX.pop.style.display='block';axPos()}
+function axPick(i){const el=AX.el,v=AX.items[i];if(!el||v==null)return;AX.busy=1;try{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}finally{AX.busy=0}try{const k=axKind(el);if(k)axRem(el,k)}catch{}axHide()}
+function axKey(e){if(!AX.el||!AX.pop||AX.pop.style.display==='none'||e.target!==AX.el)return;const n=AX.items.length;
+ if(e.key==='ArrowDown'){AX.sel=(AX.sel+1)%n;axMark();e.preventDefault()}else if(e.key==='ArrowUp'){AX.sel=(AX.sel-1+n)%n;axMark();e.preventDefault()}else if(e.key==='Enter'&&AX.sel>=0){e.preventDefault();axPick(AX.sel)}else if(e.key==='Escape')axHide()}
+function axInit(){if(AX.pop)return;
+ const st=document.createElement('style');st.textContent='#axPop{position:fixed;z-index:10001;display:none;background:#101a30;color:#e8eefc;border:1px solid var(--ac);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);overflow:auto;overscroll-behavior:contain;padding:4px;box-sizing:border-box}#axPop div{padding:10px 12px;border-radius:8px;font-size:.9rem;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#axPop div.on{background:var(--ac);color:#04202a}html[data-theme=light] #axPop{background:#fff;color:#0f172a}';document.head.appendChild(st);
+ const p=document.createElement('div');p.id='axPop';document.body.appendChild(p);AX.pop=p;
+ p.addEventListener('mousedown',e=>e.preventDefault());
+ p.addEventListener('click',e=>{const d=e.target.closest('div[data-i]');if(d)axPick(+d.dataset.i)});
+ document.addEventListener('focusin',e=>axShow(e.target),true);
+ document.addEventListener('input',e=>axShow(e.target),true);
+ document.addEventListener('focusout',e=>{try{const k=axKind(e.target);if(k)axRem(e.target,k)}catch{}setTimeout(()=>{if(document.activeElement!==AX.el)axHide()},180)},true);
+ document.addEventListener('keydown',axKey,true);addEventListener('resize',axPos);
+ document.addEventListener('scroll',e=>{if(AX.el&&!AX.pop.contains(e.target))axPos()},true)}
+axInit();
+
+/* --- apk-update: nieuwste apk ophalen en installeren --- */
+var UPD_APK='https://github.com/davyjoos-cmyk/e-liquid-tool/releases/latest/download/e-liquid-lab.apk',updL=false;
+function updApk(last){const d=$('elDlg'),bd=$('elBody');if(!d||!bd)return toast('🔄 Nieuwe apk beschikbaar: v'+last);
+ bd.innerHTML='<b>🔄 Nieuwe versie beschikbaar: v'+esc(last)+'</b><p class="note" style="margin-top:8px">Je gebruikt v'+esc(updCur())+'. De app haalt de nieuwste apk op en Android vraagt daarna om de installatie te bevestigen. Je gegevens blijven bewaard.</p><p class="note" id="updPg"></p><div class="g2" style="margin-top:8px"><button class="b1" onclick="updGo()">⬇️ Downloaden en installeren</button><button class="b2" onclick="elClose()">Sluiten</button></div>';d.style.display='flex'}
+async function updGo(){const pg=()=>$('updPg');try{const U=natP('AppUpdate');if(!updL){updL=true;U.addListener('progress',e=>{if(pg())pg().textContent='Downloaden… '+e.pct+'%'})}
+ if(pg())pg().textContent='Downloaden…';const r=await U.install({url:UPD_APK,current:updCur()});
+ if(r.needPermission){if(pg())pg().textContent='Sta eerst "Installeren van onbekende apps" toe voor E-Liquid Lab in het scherm dat opent, ga terug en tik opnieuw op Downloaden.';return}
+ if(r.installed===false){if(pg())pg().textContent='De nieuwste apk (v'+r.version+') is nog niet klaar of staat al op je telefoon. Probeer het over enkele minuten opnieuw.';return}
+ if(pg())pg().textContent='Klaar: bevestig de installatie van v'+r.version+' in het Android-scherm.'}catch(e){if(pg())pg().textContent='❌ '+natMsg(e).slice(0,100)}}
+
+/* --- afdrukken via het Android-afdrukmenu --- */
+if(NAT.ok){
+ window.print=function(){return natP('LabelPrint').printPage({name:'E-Liquid Lab'}).catch(e=>toast('⚠️ Afdrukken mislukt: '+natMsg(e).slice(0,60)))};
+ window.lbPrint=function(){document.body.classList.add('lbprint');let hid=false;const end=()=>{document.removeEventListener('visibilitychange',vc);document.body.classList.remove('lbprint')},vc=()=>{if(document.hidden)hid=true;else if(hid)end()};document.addEventListener('visibilitychange',vc);setTimeout(end,180000);natP('LabelPrint').printPage({name:'Etiketten'}).catch(e=>{end();toast('⚠️ Afdrukken mislukt: '+natMsg(e).slice(0,60))})};
+ window.printLabel=async function(){if(!labGuard())return;const sp=labelSpec(),cv=drawLabel(sp.W,sp.H,$('lblMode').value);try{await natP('LabelPrint').printImage({data:cv.toDataURL('image/png').split(',')[1],wmm:sp.mw,hmm:sp.mh,name:'Etiket'})}catch(e){toast('⚠️ Afdrukken mislukt: '+natMsg(e).slice(0,60))}}}
+
+/* --- tekst uit een foto lezen (ML Kit) --- */
+function ocrImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const k=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res(cv.toDataURL('image/jpeg',.9).split(',')[1])}catch(e){rej(e)}};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('foto onleesbaar'))};im.src=u})}
+async function ocrFile(file){toast('🔎 Tekst lezen…');const d=await ocrImg(file),r=await natP('Ocr').recognize({data:d});return String((r&&r.text)||'').trim()}
+function ocrPickWs(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','environment');i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;try{const t=await ocrFile(f);if(!t)return toast('ℹ️ Geen tekst gevonden. Probeer een scherpere foto met meer licht.');$('wsTxt').value=t;wsRun();toast('✅ Tekst gelezen: controleer de velden')}catch(e){toast('❌ Foto lezen mislukt: '+natMsg(e).slice(0,70))}};i.click()}
+
+/* --- agenda --- */
+function calMap(){const m=load('vape_calmap',{});return m&&typeof m==='object'?m:{}}
+async function calEnable(){if(!NAT.ok)return;try{const r=await natP('ElabCalendar').requestAccess();if(!r.granted){store('vape_natcal',0);apkRender();return toast('Agenda niet toegestaan. Zet de toestemming aan in de Android-instellingen van de app.')}store('vape_natcal',1);await calSync(true);apkRender();toast('📆 Agenda gekoppeld')}catch(e){toast('❌ Agenda koppelen mislukt: '+natMsg(e).slice(0,70))}}
+function calOff(){store('vape_natcal',0);apkRender();toast('📆 Uitgezet. Bestaande afspraken blijven in je agenda staan.')}
+var calBusy=false;
+async function calSync(manual){if(!NAT.ok||calBusy||!lsNum('vape_natcal',0))return;calBusy=true;try{const C=natP('ElabCalendar');if(!(await C.status()).granted)return;const now=Date.now(),want={},map=calMap();
+ natEvents(window._ntItems).filter(e=>/^(steep|alarm):/.test(e.key)).forEach(e=>{want[e.key]=e});
+ for(const k of Object.keys(map)){const m=map[k];if(want[k]&&want[k].at===m.at)continue;if(m.at<now){if(m.at<now-7*864e5)delete map[k];continue}try{await C.remove({id:m.id})}catch{}delete map[k]}
+ let n=0;for(const k of Object.keys(want)){if(map[k])continue;const e=want[k];try{const r=await C.add({title:e.t,start:e.at,end:e.at+30*6e4,desc:e.b});map[k]={id:r.id,at:e.at};n++}catch{}}
+ store('vape_calmap',map);if(manual)toast('📆 Agenda bijgewerkt'+(n?': '+n+' nieuw':''))}catch(e){if(manual)toast('❌ Agenda: '+natMsg(e).slice(0,70))}finally{calBusy=false}}
+{const o=natSync;natSync=async function(){try{await o.apply(this,arguments)}finally{try{calSync()}catch{}}}}
+
+/* --- widgets: steep en voorraad --- */
+function natWidgets(){if(!NAT.ok)return;try{const now=Date.now(),st=(steep||[]).filter(b=>b&&(b.start||b.id)).map(b=>({n:b.name||'Batch',e:steepEnd(b)})).sort((a,b)=>a.e-b.e).slice(0,5).map(x=>{const d=Math.ceil((x.e-now)/864e5);return d>0?'⏳ '+x.n+' · nog '+d+' d':'✅ '+x.n+' · klaar'}).join('\n')||'Geen batches',
+ lw=inventory.filter(i=>i.kind!=='add'&&+i.ml>=0&&+i.ml<=5).sort((a,b)=>a.ml-b.ml).slice(0,4).map(i=>'🧪 '+i.name+' · '+fmtMl(+i.ml)+' ml').concat(podinv.filter(piLow).slice(0,2).map(x=>'📦 '+x.name+' · '+(+x.qty)+' stuks')).join('\n')||'Alles op voorraad';
+ natP('WidgetBridge').setData({steep:st,stock:lw})}catch{}}
+{const o=natStats;natStats=function(){o.apply(this,arguments);natWidgets()}}
+{const o=natAct;natAct=function(a){if(a==='inv'){try{switchTab('inv')}catch{}return}return o.apply(this,arguments)}}
+
+/* --- apk-kaart: extra onderdelen --- */
+function apkExtra(){const cal=!!lsNum('vape_natcal',0);
+ return`<div class="sub" style="margin-top:12px"><b>🔄 App-update</b></div><div class="sub" style="margin:4px 0">Je hebt v${esc(updCur())}. Tik om te zoeken naar een nieuwere apk en die meteen te installeren.</div><button class="b1" onclick="updManual()">🔄 Controleren en updaten</button>
+ <div class="sub" style="margin-top:12px"><b>📆 Agenda</b></div><div class="sub" style="margin:4px 0">Zet "steep klaar" en je eigen alarmen als afspraak in de agenda van je telefoon.</div><div class="g2"><button class="${cal?'b2':'b1'}" onclick="${cal?'calOff()':'calEnable()'}">${cal?'📆 Uitzetten':'📆 Agenda koppelen'}</button>${cal?'<button class="b2" onclick="calSync(true)">Nu bijwerken</button>':'<span></span>'}</div>
+ <div class="sub" style="margin-top:12px"><b>🖨️ Afdrukken en tekst uit foto's</b></div><div class="sub">Etiketten print je via het Android-afdrukmenu: elke printer of afdrukservice die je telefoon kent, ook als PDF. Tekst uit een foto lees je bij Etiket snelvuller en bij de webshop-import.</div>
+ <div class="sub" style="margin-top:12px"><b>🧩 Extra widgets</b></div><div class="sub">Naast de snelknoppen-widget zijn er een Steep-widget (dagen te gaan) en een Voorraad-widget (bijna op).</div>`}
+{const o=apkRender;apkRender=function(){o.apply(this,arguments);const el=$('apkBody');if(el)el.insertAdjacentHTML('beforeend',apkExtra())}}
+{const o=apkInit;apkInit=function(){o.apply(this,arguments);try{natWidgets()}catch{}}}
+
+/* --- niveau voorstellen in de fotometing --- */
+function phAuto(){
+ if(!ph.cv||ph.p.length<5)return toast('ℹ️ Zet eerst de referentie, de breedte van het flesje en het punt op de onderkant');
+ const p=ph.p,A=p[2],B=p[3],bot=p[4],d=Math.hypot(B[0]-A[0],B[1]-A[1]);if(d<20)return toast('⚠️ De breedte van het flesje is te klein in beeld');
+ const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,ex=(B[0]-A[0])/d,ey=(B[1]-A[1])/d;let ux=-ey,uy=ex;if(uy>0){ux=-ux;uy=-uy}
+ const t0=(bot[0]-mx)*ux+(bot[1]-my)*uy,sx=mx+ux*t0,sy=my+uy*t0,W=ph.cv.width,H=ph.cv.height,D=ph.cv.getContext('2d').getImageData(0,0,W,H).data,v=phVals();
+ let N=0;while(true){const x=sx+ux*(N+1),y=sy+uy*(N+1);if(x<0||y<0||x>=W||y>=H)break;N++}
+ let lim=d*3.6;const g=fmGeo&&fmGeo();if(v&&v.s&&g&&g.ok&&g.Mx>0)lim=(g.Mx/g.ar+g.B)/v.s*1.02;N=Math.min(N,Math.round(lim));
+ const k=Math.max(3,Math.round(d*.04)),lo=Math.max(k+2,Math.round(d*.2)),hi=N-k-1;if(hi<=lo)return toast('⚠️ Te weinig beeld boven de onderkant om te zoeken');
+ const L=[];for(let t=0;t<=N;t++){let s=0,c=0;for(let j=-6;j<=6;j++){const q=j*d*.045,x=Math.round(sx+ux*t+ex*q),y=Math.round(sy+uy*t+ey*q);if(x<0||y<0||x>=W||y>=H)continue;const i=(y*W+x)*4;s+=.299*D[i]+.587*D[i+1]+.114*D[i+2];c++}L.push(c?s/c:(L[t-1]||0))}
+ const w=Math.max(1,Math.round(d*.015)),S=L.map((_,t)=>{let s=0,c=0;for(let j=-w;j<=w;j++){const q=L[t+j];if(q!=null){s+=q;c++}}return s/c});
+ let best=-1,bv=0,sum=0,n=0;for(let t=lo;t<=hi;t++){const gr=Math.abs(S[t+k]-S[t-k]);sum+=gr;n++;if(gr>bv){bv=gr;best=t}}
+ if(best<0||bv<4)return toast('ℹ️ Geen duidelijk niveau gevonden. Sleep het punt zelf naar het vloeistofniveau.');
+ const conf=bv/Math.max(.1,sum/n),pt=[sx+ux*best,sy+uy*best];if(ph.p.length===5)ph.p.push(pt);else ph.p[5]=pt;phDraw();phCalc();
+ toast(conf<2.2?'🤖 Voorstel gezet, maar niet zeker: controleer en sleep waar nodig':'🤖 Niveau voorgesteld: controleer en sleep waar nodig')}
 /* ===== v5.4: tabbladen, short-/longfills, import-metadata ===== */
 var TAB_ALIAS={steep:['liq','steep'],fles:['liq','fles'],label:['saved','label'],correct:['calc','correct'],backup:['bkp','']},liqSecCur='liq',recMeta=null,metaOpen=-1,sfKind='short';
 function liqSec(sec,noRender){

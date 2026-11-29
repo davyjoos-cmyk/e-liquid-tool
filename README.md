@@ -44,3 +44,14 @@ Open een terminal in deze map en start `python3 -m http.server 8000`, ga naar `h
 
 ## Snelkoppelingen
 Na installeren geeft lang drukken op het app-icoon (Android) snelkoppelingen naar Nieuwe mix, Voorraad, Steep-batches en Recepten. Heb je de app al geïnstalleerd, verwijder hem dan en installeer opnieuw om ze te krijgen.
+
+## Android-app (apk)
+
+De apk wordt bij elke wijziging automatisch gebouwd door GitHub Actions (Capacitor) en als **Release** gepubliceerd.
+
+- **Downloaden:** https://github.com/davyjoos-cmyk/e-liquid-tool/releases/latest/download/e-liquid-lab.apk (op je telefoon openen en installeren; Android vraagt eenmalig om "onbekende apps" toe te staan).
+- **Updaten:** tik in de app op 🔄 bovenaan. Is er een nieuwere versie, dan haalt de app de apk op en vraagt Android om de installatie te bevestigen. Je gegevens blijven behouden, omdat elke build met dezelfde sleutel is ondertekend (`android-extra/elab.keystore`).
+- Gegevens van de apk staan los van die van de PWA: maak in de PWA een back-up en importeer die in de apk.
+- Extra's in de apk: meldingen en alarmen, dagsamenvatting, widgets (snelknoppen, steep, voorraad), snelkoppelingen en tegel, back-up naar een gekozen map, delen van bestanden, webshop-pagina's ophalen, prijscontrole, scanner, tekst uit foto's lezen, afdrukken via het Android-afdrukmenu en agenda-afspraken.
+
+Opmerking: de ondertekeningssleutel staat in dit openbare project. Dat is prima voor een hobby-app, maar wil je dat niemand anders een update onder jouw naam kan maken, zet dan zelf een geheim `ELAB_KS_B64` (base64 van je eigen keystore) en `ELAB_KS_PASS` in GitHub → Settings → Secrets; de workflow gebruikt die dan automatisch.
