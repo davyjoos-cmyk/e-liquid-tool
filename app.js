@@ -18,9 +18,9 @@ const presets=[
  {name:'Vanilla Strawberry Custard',required:['Capella - Sweet Strawberry','TPA - Bavarian Cream'],flavors:[{name:'Capella - Sweet Strawberry',pct:6},{name:'TPA - Bavarian Cream',pct:4},{name:'Inawera - Custard',pct:2}]},
  {name:'Peppermint Breeze',required:['TPA - Peppermint'],flavors:[{name:'TPA - Peppermint',pct:5}]}];
 
-const TABS=[['calc','🧪','Mixen'],['today','📅','Vandaag'],['saved','📖','Recepten'],['suggest','💡','Ideeën'],['inv','📦','Voorraad'],['liq','🍶','Liquids'],['gear','🧰','Gear'],['dash','📊','Stats'],['bkp','💾','Back-up']];
+const TABS=[['calc','🧪','Mixen'],['saved','📖','Recepten'],['inv','📦','Voorraad'],['liq','🍶','Liquids'],['today','📅','Vandaag'],['insights','💡','Inzichten']];
 $('nav').innerHTML=TABS.map(([id,i,l],n)=>`<button data-tab="${id}" class="${n?'':'on'}"><i>${i}</i>${l}</button>`).join('');
-$('nav').onclick=e=>{const b=e.target.closest('button');if(b)switchTab(b.dataset.tab)};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)switchTab(b.dataset.tab,1)};
 const R={bkp:()=>{try{bkInfo()}catch{}try{apkRender()}catch{}},gear:()=>{gzFormUI();gzRender();dpRender();try{bcInit()}catch{}try{csRender();cdRender();tfRender()}catch{}},fles:()=>renderBottle(),liq:()=>{try{pkRender()}catch{}try{lvRender();spRender()}catch{}renderLiquids();renderSteep();renderBottle()},calc:()=>calcCorrection(),today:()=>{try{fuRender();podRender()}catch{}try{mtRender();hmRender()}catch{}renderToday();try{smRender()}catch{}renderDash();checkBadges()},dash:()=>{try{bkInfo()}catch{}try{apkRender()}catch{}try{wvRender();fcRender();tmRender()}catch{}renderDash();renderBadges();checkBadges();renderToday();renderLog()},suggest:()=>{try{gRender();spfRender()}catch{}try{dsRender()}catch{}nRender();renderTaste();renderSuggestions();renderMatcher();renderCook();renderMyTaste();renderBuy();ingFill();renderInvMap()},inv:()=>{try{gBulkInfo();shopRender();laInit()}catch{}try{pwRender()}catch{}try{akInit();rmCalc();rmMix();dnLoad();adCalc();lrRender()}catch{}},saved:()=>{try{wlRender();fxInit();cbInit();cbRun();tpInit();vsInit()}catch{}try{lbInit();rsInit()}catch{}try{shRender()}catch{}renderSaved();renderCmp();updateLabel()},label:()=>{updateLabel();autoAI()},correct:()=>calcCorrection(),steep:()=>renderSteep()};
 function toggleTheme(){const d=document.documentElement,l=d.dataset.theme==='dark';d.dataset.theme=l?'light':'dark';$('th').textContent=l?'☀️':'🌙'}
 ['recipeName','targetMl','targetNic','targetVg','nicBaseMg','nicBaseVg'].forEach(id=>$(id).addEventListener('input',calculate));
@@ -704,7 +704,7 @@ function checkBadges(silent){
  const nw=[];BADGES.forEach(([id,ic,n,d,f])=>{if(badgeSt[id])return;const[v,m]=f();if(v>=m){badgeSt[id]=Date.now();nw.push([ic,n])}});
  if(!nw.length)return;store('vape_badges',badgeSt);
  if(!silent)setTimeout(()=>{toast('🏆 Nieuwe prestatie: '+nw.map(b=>b[0]+' '+b[1]).join(', '));confetti(160);try{navigator.vibrate?.(120)}catch{}},700);
- if($('tab-dash').classList.contains('on'))renderBadges()}
+ if($('tab-insights').classList.contains('on'))renderBadges()}
 function renderBadges(){
  const got=BADGES.filter(b=>badgeSt[b[0]]).length;$('badgeCount').textContent=`${got}/${BADGES.length}`;
  $('badges').innerHTML=BADGES.map(([id,ic,n,d,f])=>{const[v,m]=f(),ok=!!badgeSt[id];return`<div class="bd${ok?' ok':''}"><div class="bi">${ok?ic:'🔒'}</div><b>${n}</b><span>${d}</span>${ok?`<em>${new Date(badgeSt[id]).toLocaleDateString('nl-BE')}</em>`:`<div class="bp"><i style="width:${Math.min(1,v/m)*100}%"></i></div><em>${Math.floor(Math.min(v,m))}/${m}</em>`}</div>`}).join('')}
@@ -3415,7 +3415,7 @@ function axKind(el){
  const d=el.dataset.ac;if(d)return d==='off'?'':d;
  if(AX_ID[el.id])return AX_ID[el.id];
  const li=el.getAttribute('list');if(li==='aromaDL')return'aroma';if(li==='dlRoom')return'room';if(li==='dlCase')return'case';
- const ph=el.getAttribute('placeholder')||'',lb=axLabel(el),gear=!!el.closest('#tab-gear');
+ const ph=el.getAttribute('placeholder')||'',lb=axLabel(el),gear=!!el.closest('#sec-gear');
  if(/^aroma$/i.test(ph))return'aroma';if(/kamer/i.test(ph)||lb==='kamer')return'room';if(/koffer/i.test(ph)||lb==='koffer')return'case';
  if(/merk/.test(lb))return gear?'gearbrand':'brand';
  if(lb==='model')return'gearmodel';
@@ -3632,20 +3632,45 @@ setTimeout(()=>{try{sbRender();syRender();rbRun()}catch{}},800);
 setTimeout(()=>{try{if(NAT.ok&&load('vape_sync',0)&&Date.now()-load('vape_synct',0)>36e5)syRun(true)}catch{}},7000);
 
 /* ===== v5.4: tabbladen, short-/longfills, import-metadata ===== */
-var TAB_ALIAS={steep:['liq','steep'],fles:['liq','fles'],label:['saved','label'],correct:['calc','correct'],backup:['bkp','']},liqSecCur='liq',recMeta=null,metaOpen=-1,sfKind='short';
-function liqSec(sec,noRender){
- liqSecCur=sec;['liq','steep','fles'].forEach(k=>{const e=$('sec-'+k);if(e)e.style.display=k===sec?'flex':'none'});
- const b=$('liqSecBar');if(b)b.innerHTML=[['liq','🍶 Liquids'],['steep','⏳ Steep'],['fles','📏 Fles meten']].map(([k,l])=>`<span class="chip${k===sec?' on':''}" onclick="liqSec('${k}')">${l}</span>`).join('');
- if(!noRender){if(sec==='liq')renderLiquids();else if(sec==='steep')renderSteep();else renderBottle()}}
-function switchTab(id){
- const orig=id,al=TAB_ALIAS[id];let sec='';if(al){id=al[0];sec=al[1]}
+var TAB_ALIAS={steep:['liq','steep'],fles:['calc','fles'],label:['saved','label'],correct:['calc','correct'],backup:['bkp',''],settings:['bkp',''],gear:['inv','gear'],suggest:['insights','ideas'],dash:['insights','stats']},liqSecCur='liq',recMeta=null,metaOpen=-1,sfKind='short',GRP={},BACK='calc';
+/* secties per tab: elke tab bestaat uit groepen (data-g); één groep is zichtbaar, de rest wordt pas bij openen opgebouwd */
+function grpList(p){const e=$('tab-'+p);try{return JSON.parse(e.dataset.grps||'[]')}catch{return[]}}
+function grpSet(p,g,noRender){const pane=$('tab-'+p);if(!pane)return;const gs=grpList(p);if(!gs.length)return;if(!gs.some(x=>x[0]===g))g=gs[0][0];GRP[p]=g;
+ pane.querySelectorAll(':scope>.grp').forEach(e=>e.classList.toggle('off',e.dataset.g!==g));
+ let bar=pane.querySelector(':scope>.secbar');
+ if(gs.length>1){if(!bar){bar=document.createElement('div');bar.className='secbar chips';pane.prepend(bar)}bar.innerHTML=gs.map(([k,l])=>`<span class="chip${k===g?' on':''}" onclick="grpSet('${p}','${k}')">${l}</span>`).join('')}
+ if(p==='liq')liqSecCur=g;if(!noRender)grpRender(p,g)}
+function grpRender(p,g){const f=(GH[p]||{})[g]||RO[p];if(f)f()}
+function liqSec(sec,noRender){if(sec==='fles')return switchTab('fles');grpSet('liq',sec==='steep'?'steep':'liq',noRender)}
+function switchTab(id,keep){
+ const al=TAB_ALIAS[id];let g=null;if(al){id=al[0];g=al[1]||null}
+ const cur=(document.querySelector('.pane.on')||{}).id;if(id==='bkp'&&cur&&cur!=='tab-bkp')BACK=cur.slice(4);
  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='tab-'+id));
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));
- if(id==='liq'&&(sec==='steep'||sec==='fles'))liqSecCur=sec;
- R[id]?.();if(al&&R[orig])R[orig]();
- if(id==='liq')liqSec(liqSecCur,1);
- if(al&&sec&&id!=='liq'){const el=$('sec-'+sec);if(el){setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),60);return}}
+ const sb=$('stBtn');if(sb)sb.classList.toggle('on',id==='bkp');
+ if(id==='bkp')RO.bkp();else{const gs=grpList(id);grpSet(id,g||(keep&&GRP[id])||(gs[0]&&gs[0][0]))}
  scrollTo({top:0,behavior:'smooth'})}
+function stToggle(){const on=$('tab-bkp').classList.contains('on');switchTab(on?(BACK||'calc'):'bkp',1)}
+/* ===== v6.0.0: zes tabs, secties, instellingen, inklapbare kaarten ===== */
+const RO=Object.assign({},R);
+const GH={calc:{calc:()=>RO.calc(),correct:()=>{RO.correct();try{sfCalc()}catch{}},fles:()=>RO.fles(),import:()=>{try{fiShow()}catch{}}},
+ saved:{saved:()=>RO.saved(),label:()=>{RO.saved();RO.label()},share:()=>RO.saved()},
+ inv:{aroma:()=>RO.inv(),buy:()=>RO.inv(),manage:()=>RO.inv(),gear:()=>RO.gear()},
+ liq:{liq:()=>RO.liq(),steep:()=>RO.steep()},
+ today:{today:()=>RO.today()},
+ insights:{ideas:()=>RO.suggest(),assist:()=>RO.suggest(),stats:()=>{RO.dash();try{mtRender();hmRender()}catch{}},taste:()=>RO.dash()}};
+['calc','saved','inv','liq','today'].forEach(p=>{R[p]=()=>grpRender(p,GRP[p])});
+R.insights=()=>grpRender('insights',GRP.insights);
+['calc','saved','inv','liq','today','insights'].forEach(p=>{const gs=grpList(p);grpSet(p,gs[0][0],1)});
+/* inklapbare kaarten: tik op de titel; de keuze wordt onthouden */
+const CL=new Set(load('vape_cardcl',[]));
+const clKey=c=>c.id||('t:'+((c.querySelector('.ct')||{}).textContent||'').trim());
+document.querySelectorAll('.card').forEach(c=>{if(CL.has(clKey(c)))c.classList.add('cl')});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.ch>.ct');if(!t)return;const c=t.closest('.card');if(!c||c.firstElementChild!==t.parentElement)return;
+ const k=clKey(c);c.classList.toggle('cl');if(c.classList.contains('cl'))CL.add(k);else CL.delete(k);try{store('vape_cardcl',[...CL])}catch{}});
+/* lange uitleg achter een ℹ️ */
+document.querySelectorAll('.card>.ch+p.note').forEach(p=>{const tx=p.textContent||'';if(tx.length<90||/⚠/.test(tx))return;const ch=p.previousElementSibling;p.classList.add('nth');
+ const b=document.createElement('button');b.className='inf';b.type='button';b.textContent='ℹ️';b.setAttribute('aria-label','Uitleg tonen of verbergen');b.onclick=ev=>{ev.stopPropagation();p.classList.toggle('on')};ch.append(b)});
 try{const lb=$('sec-label');if(lb&&window.IntersectionObserver)new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){try{updateLabel();autoAI()}catch{}}},{threshold:.1}).observe(lb)}catch{}
 
 /* --- short-/longfill --- */

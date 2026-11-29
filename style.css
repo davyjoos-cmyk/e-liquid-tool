@@ -60,7 +60,7 @@ input:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(34,211
 .warn div.i{background:rgba(34,211,238,.1);color:var(--ac);border-color:rgba(34,211,238,.25)}.rr.dn{opacity:.4;text-decoration:line-through}#ac{position:fixed;z-index:20;display:none;background:var(--bg);border:1px solid var(--ac);border-radius:14px;max-height:240px;overflow:auto;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 #ac div{padding:10px 12px;font-size:.84rem;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
 #ac div.on{background:rgba(34,211,238,.18)}#ac small{color:var(--mu);font-size:.68rem;white-space:nowrap}
-.pane.on>.card{animation:in .45s both}.pane.on>.card:nth-child(2){animation-delay:.06s}.pane.on>.card:nth-child(3){animation-delay:.12s}.pane.on>.card:nth-child(4){animation-delay:.18s}
+.grp:not(.off)>.card{animation:in .35s both}
 .card{transition:border-color .25s,transform .25s}.card:hover{border-color:rgba(34,211,238,.4)}
 .b1:hover{box-shadow:0 8px 26px rgba(192,132,252,.45);transform:translateY(-1px)}.logo{animation:pulse 3s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 6px 30px rgba(192,132,252,.6)}}
 input[type=range]{accent-color:var(--ac);cursor:pointer}
@@ -115,15 +115,15 @@ input,select,textarea{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px
 @media(min-width:820px){
  .app{max-width:1040px}
  .bn{grid-template-columns:repeat(4,minmax(0,1fr))}
- #tab-today.on,#tab-dash.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
- #tab-today.on>.bn,#tab-today.on>#fuCard,#tab-dash.on>#sec-backup{grid-column:1/-1}
- .pane:not(#tab-today):not(#tab-dash){max-width:680px;width:100%;margin-left:auto;margin-right:auto}
+ .grp.wide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+ .grp.wide>.bn,.grp.wide>#fuCard,.grp.wide>.sec-h{grid-column:1/-1}
+ .pane:not(#tab-today):not(#tab-insights):not(#tab-inv){max-width:680px;width:100%;margin-left:auto;margin-right:auto}
 }
 .dqi{margin-top:6px;width:auto;padding:5px 8px;font-size:.74rem}
 
 .gzm{border-collapse:separate;border-spacing:4px;font-size:.74rem}.gzm th{font-weight:700;color:var(--mu);padding:2px 0;min-width:38px}.gzr{white-space:nowrap;padding-right:8px;font-weight:600;position:sticky;left:0;background:var(--card);z-index:1}
 .gzx{width:36px;height:32px;padding:0!important;border-radius:10px;border:1px solid var(--bd);background:var(--in);color:var(--mu);cursor:pointer;font-size:.9rem}.gzx.on{background:var(--ok);color:#06231a;border-color:transparent;font-weight:800}
-#tab-gear details>summary::-webkit-details-marker{display:none}
+#sec-gear details>summary::-webkit-details-marker{display:none}
 #rlOv{display:none;position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--tx);overscroll-behavior:contain}
 #rlCv{display:block;position:absolute;left:0;top:0;touch-action:none}
 #rlBar2{position:absolute;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));background:rgba(15,23,42,.94);border:1px solid var(--bd);border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.8rem}
@@ -138,3 +138,13 @@ input,select,textarea{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px
 .lbt{flex:1;min-width:0;display:flex;flex-direction:column;gap:.5mm;font-size:8pt;line-height:1.2}.lbt b{font-size:10pt}.lbw{font-size:6.5pt}
 .lbq{flex:none}.lbq svg{width:100%;height:100%;display:block}
 @media print{body.lbprint>*{display:none!important}body.lbprint>#lbOv{display:block!important;position:static;background:#fff;color:#000;padding:0;overflow:visible}body.lbprint #lbSel,body.lbprint #lbBtns,body.lbprint #lbHead{display:none!important}}
+
+/* ===== v6.0.0: secties, instellingen, inklapbare kaarten ===== */
+.grp{display:flex;flex-direction:column;gap:14px}.grp.off{display:none!important}
+.secbar{margin:0 0 2px}
+.ch>.ct{cursor:pointer;user-select:none}.ch>.ct::after{content:'▾';margin-left:6px;opacity:.4;font-size:.85em}.card.cl>.ch>.ct::after{content:'▸'}
+.card.cl>:not(.ch){display:none!important}
+.note.nth{display:none}.note.nth.on{display:block}
+.inf{background:none;border:0;cursor:pointer;opacity:.7;margin-left:auto;padding:2px 6px;font-size:.9rem}
+#stBtn.on{border-color:var(--ac)}
+header .bt{white-space:nowrap}header>button{width:36px!important;height:36px!important;margin-left:5px!important;font-size:16px!important;flex:none}header .bs{font-size:.62rem}
