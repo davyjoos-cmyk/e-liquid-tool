@@ -60,4 +60,7 @@ dan zelf de geheimen `ELAB_KS_B64` (base64 van je eigen keystore) en `ELAB_KS_PA
 GitHub → Settings → Secrets; de workflow gebruikt die dan automatisch.
 
 ## Licentie
-Zie `LICENSE-jsQR.txt` en `THIRD-PARTY.md` voor onderdelen van derden.
+De app is vrij te gebruiken onder de MIT-licentie, zie `LICENSE`. Voor onderdelen van derden zie `LICENSE-jsQR.txt` en `THIRD-PARTY.md`.
+
+## Steun het project
+Vind je de app nuttig? Je kunt het project steunen via de knop **Sponsor** bovenaan de repository (GitHub Sponsors). Dit is volledig vrijblijvend.
