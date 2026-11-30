@@ -18,7 +18,7 @@ const presets=[
  {name:'Vanilla Strawberry Custard',required:['Capella - Sweet Strawberry','TPA - Bavarian Cream'],flavors:[{name:'Capella - Sweet Strawberry',pct:6},{name:'TPA - Bavarian Cream',pct:4},{name:'Inawera - Custard',pct:2}]},
  {name:'Peppermint Breeze',required:['TPA - Peppermint'],flavors:[{name:'TPA - Peppermint',pct:5}]}];
 
-const TABS=[['calc','🧪','Mixen'],['saved','📖','Recepten'],['inv','📦','Voorraad'],['liq','🍶','Liquids'],['today','📅','Vandaag'],['insights','💡','Inzichten']];
+const TABS=[['calc','🧪','Mixen'],['saved','📖','Recepten'],['inv','📦','Voorraad'],['liq','🍶','Liquids'],['today','📅','Vandaag'],['insights','💡','Inzichten'],['rep','🖨️','Rapport']];
 $('nav').innerHTML=TABS.map(([id,i,l],n)=>`<button data-tab="${id}" class="${n?'':'on'}"><i>${i}</i>${l}</button>`).join('');
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)switchTab(b.dataset.tab,1)};
 const R={bkp:()=>{try{bkInfo()}catch{}try{apkRender()}catch{}},gear:()=>{gzFormUI();gzRender();dpRender();try{bcInit()}catch{}try{csRender();cdRender();tfRender()}catch{}},fles:()=>renderBottle(),liq:()=>{try{pkRender()}catch{}try{lvRender();spRender()}catch{}renderLiquids();renderSteep();renderBottle()},calc:()=>calcCorrection(),today:()=>{try{fuRender();podRender()}catch{}try{mtRender();hmRender()}catch{}renderToday();try{smRender()}catch{}renderDash();checkBadges()},dash:()=>{try{bkInfo()}catch{}try{apkRender()}catch{}try{wvRender();fcRender();tmRender()}catch{}renderDash();renderBadges();checkBadges();renderToday();renderLog()},suggest:()=>{try{gRender();spfRender()}catch{}try{dsRender()}catch{}nRender();renderTaste();renderSuggestions();renderMatcher();renderCook();renderMyTaste();renderBuy();ingFill();renderInvMap()},inv:()=>{try{gBulkInfo();shopRender();laInit()}catch{}try{pwRender()}catch{}try{akInit();rmCalc();rmMix();dnLoad();adCalc();lrRender()}catch{}},saved:()=>{try{wlRender();fxInit();cbInit();cbRun();tpInit();vsInit()}catch{}try{lbInit();rsInit()}catch{}try{shRender()}catch{}renderSaved();renderCmp();updateLabel()},label:()=>{updateLabel();autoAI()},correct:()=>calcCorrection(),steep:()=>renderSteep()};
@@ -4109,6 +4109,82 @@ function hwRender(){const el=$('hwCard');if(!el)return;const all=hwItems(),T=hwT
 ['gzRender','podRender','dpRender'].forEach(n=>{try{const f=window[n];if(typeof f==='function'&&!f.__hw){const w=function(){const r=f.apply(this,arguments);try{if(!hwBusy){hwBusy=1;hwRender()}}catch(e){}hwBusy=0;return r};w.__hw=1;window[n]=w}}catch(e){}});
 var hwBusy=0;
 ghAdd('inv','gear',hwRender);
+
+/* ===== v6.6.0: tab Rapport (afdrukken of bewaren als pdf, A4, filters) */
+var REP=load('vape_rep',null)||{};
+REP.sec=REP.sec||{sum:1,aroma:1,hw:1};REP.f=REP.f||{};REP.title=REP.title||'';REP.o=REP.o||'p';REP.sz=REP.sz||'n';REP.pb=!!REP.pb;REP.col=REP.col!==0;
+var REPS=[['sum','📊','Samenvatting',[]],
+ ['aroma','🧴',"Aromavoorraad",[['brand','Merk','sel','brand'],['room','Kamer','txt'],['case','Koffer of lade','txt'],['stock','Toon','sel',[['','Alles'],['has','Enkel met voorraad'],['low','Enkel bijna op of leeg']]],['lowml','Bijna op = of minder dan (ml)','num','5']]],
+ ['hw','🗂️','Hardware',[['cat','Soort','sel','hwcat'],['low','Toon','sel',[['','Alles'],['low','Enkel bijna op']]]]],
+ ['rec','📖','Recepten',[['q','Zoek in naam of aroma','txt']]],
+ ['liq','🍶','Liquids',[['q','Zoek in naam of aroma','txt'],['from','Gemaakt vanaf','date'],['to','Tot en met','date'],['has','Toon','sel',[['','Alles'],['has','Enkel met inhoud']]]]],
+ ['steep','⏳','Steepkalender',[['st','Toon','sel',[['','Alles'],['act','Enkel nog bezig'],['done','Enkel klaar']]]]],
+ ['log','📈','Mixlog en kosten',[['from','Vanaf','date'],['to','Tot en met','date']]],
+ ['order','🛒','Bestellijst',[['lowml','Aroma bijna op = of minder dan (ml)','num','5']]]];
+var REPP=[['📦 Voorraad',{sum:1,aroma:1,hw:1}],['🛒 Bestellijst',{order:1}],['🗂️ Hardware',{hw:1}],['📖 Recepten',{rec:1}],['🍶 Liquids',{liq:1,steep:1}],['📚 Alles',{sum:1,aroma:1,hw:1,rec:1,liq:1,steep:1,log:1,order:1}]];
+function repSave(){store('vape_rep',REP)}
+function repFv(s,k,d){const v=(REP.f[s]||{})[k];return v===undefined||v===null||v===''?(d===undefined?'':d):v}
+function repSetF(s,k,v){(REP.f[s]=REP.f[s]||{})[k]=v;repSave();repPrev()}
+function repTog(s,on){if(on)REP.sec[s]=1;else delete REP.sec[s];repSave();repRender()}
+function repPreset(i){REP.sec=Object.assign({},REPP[i][1]);repSave();repRender()}
+function repOpt(k,v){REP[k]=v;repSave();repPrev()}
+function repTs(v){if(!v)return 0;const t=new Date(v+'T00:00:00').getTime();return isNaN(t)?0:t}
+function repN(x,d){return (Math.round((+x||0)*Math.pow(10,d||0))/Math.pow(10,d||0)).toString().replace('.',',')}
+function repLoc(x){return[x.room,x.case].filter(Boolean).join(' / ')}
+function repFl(a){return(a||[]).filter(f=>f&&f.name).map(f=>f.name+' '+repN(f.pct,1)+'%').join(', ')}
+function repData(s){
+ if(s==='sum'){const inv=inventory.filter(i=>!i.wish),ml=inv.reduce((a,i)=>a+(+i.ml||0),0),val=inv.reduce((a,i)=>a+(+i.size>0?(+i.price||0)*(+i.ml||0)/+i.size:0),0),H=hwItems(),T=hwTotals(H),lm=liquids.reduce((a,l)=>a+(+l.ml||0),0);
+  return{t:'Samenvatting',h:['Onderdeel','Waarde'],al:['','n'],rows:[['Aroma\'s in voorraad',inv.length],['Totale aromavoorraad',repN(ml,0)+' ml'],['Geschatte waarde aroma\'s',eur(val)],['Hardware-items',H.length+' ('+T.stuks+' stuks)'],['Waarde hardware',eur(T.val)],['Bijna op (hardware)',T.low],['Opgeslagen recepten',saved.length],['Liquids',liquids.length+' ('+repN(lm,0)+' ml)'],['Steep bezig',steep.filter(b=>Math.ceil(b.days-(Date.now()-(b.start||b.id))/864e5)>0).length]]}}
+ if(s==='aroma'){const b=repFv(s,'brand'),r=repFv(s,'room').toLowerCase(),c=repFv(s,'case').toLowerCase(),st=repFv(s,'stock'),lm=+repFv(s,'lowml',5);
+  const L=inventory.filter(i=>!i.wish&&(!b||brandOf(i)===b)&&(!r||String(i.room||'').toLowerCase().includes(r))&&(!c||String(i.case||'').toLowerCase().includes(c))&&(st!=='has'||(+i.ml||0)>0)&&(st!=='low'||(+i.ml||0)<=lm)).sort((x,y)=>String(x.name).localeCompare(String(y.name),'nl'));
+  const ml=L.reduce((a,i)=>a+(+i.ml||0),0),val=L.reduce((a,i)=>a+(+i.size>0?(+i.price||0)*(+i.ml||0)/+i.size:0),0);
+  return{t:'Aromavoorraad',h:['Aroma','Merk','Voorraad (ml)','Fles (ml)','Aanbevolen %','Locatie','Prijs'],al:['','','n','n','n','','n'],rows:L.map(i=>[i.name,brandOf(i),repN(i.ml,1),i.size||'',i.rec?repN(i.rec,1):'',repLoc(i),+i.price>0?eur(i.price):'']),foot:L.length+' aroma\'s · '+repN(ml,0)+' ml · geschatte waarde '+eur(val)}}
+ if(s==='hw'){const c=repFv(s,'cat'),lw=repFv(s,'low');const L=hwItems().filter(i=>(!c||i.cat===c)&&(lw!=='low'||i.low)).sort((a,b)=>HWC.findIndex(x=>x[0]===a.cat)-HWC.findIndex(x=>x[0]===b.cat)||String(a.name).localeCompare(String(b.name),'nl')),T=hwTotals(L);
+  return{t:'Hardware',h:['Soort','Naam','Details','Aantal','Melden bij','Prijs','Waarde'],al:['','','','n','n','n','n'],rows:L.map(i=>{const C=HWC.find(x=>x[0]===i.cat),q=i.qty===null?1:i.qty;return[C[2],i.name+(i.tag?' ('+i.tag+')':''),i.sub,q,i.min>0?i.min:'',i.price>0?eur(i.price):'',i.price>0?eur(q*i.price):'']}),low:L.map(i=>!!i.low),foot:L.length+' items · '+T.stuks+' stuks · waarde '+eur(T.val)+(T.low?' · '+T.low+' bijna op':'')}}
+ if(s==='rec'){const q=repFv(s,'q').toLowerCase();const L=saved.filter(r=>!q||(String(r.name)+' '+repFl(r.flavors)).toLowerCase().includes(q));
+  return{t:'Recepten',h:['Recept','Hoeveelheid','Nicotine','VG/PG',"Aroma's"],al:['','n','n','n',''],rows:L.map(r=>[r.name,(r.targetMl||'')+' ml',repN(r.targetNic,1)+' mg/ml',(r.targetVg!=null?r.targetVg+'/'+(100-r.targetVg):''),repFl(r.flavors)]),foot:L.length+' recepten'}}
+ if(s==='liq'){const q=repFv(s,'q').toLowerCase(),f=repTs(repFv(s,'from')),t=repTs(repFv(s,'to'))?repTs(repFv(s,'to'))+864e5-1:0,h=repFv(s,'has');
+  const L=liquids.filter(l=>(!q||(String(l.name)+' '+repFl(l.flavors)).toLowerCase().includes(q))&&(!f||(+l.t||0)>=f)&&(!t||(+l.t||0)<=t)&&(h!=='has'||(+l.ml||0)>0));
+  return{t:'Liquids',h:['Liquid','Inhoud (ml)','Nicotine','VG/PG','Gemaakt',"Aroma's",'Locatie'],al:['','n','n','n','','',''],rows:L.map(l=>[l.name,repN(l.ml,1),repN(l.nic,1)+' mg/ml',l.vg+'/'+(100-l.vg),l.date||'',repFl(l.flavors),repLoc(l)]),foot:L.length+' liquids · '+repN(L.reduce((a,l)=>a+(+l.ml||0),0),0)+' ml'}}
+ if(s==='steep'){const st=repFv(s,'st');const L=steep.filter(b=>{const left=Math.ceil(b.days-(Date.now()-(b.start||b.id))/864e5);return!st||(st==='act'?left>0:left<=0)});
+  return{t:'Steepkalender',h:['Liquid','Start','Dagen','Klaar op','Status','Score','Notitie'],al:['','','n','','','',''],rows:L.map(b=>{const t0=b.start||b.id,left=Math.ceil(b.days-(Date.now()-t0)/864e5);return[b.name,dqLoc(t0),b.days,dqLoc(t0+b.days*864e5),left>0?left+' dagen te gaan':'klaar',b.rating?'★'.repeat(b.rating):'',b.notes||'']}),foot:L.length+' batches'}}
+ if(s==='log'){const f=repTs(repFv(s,'from')),t=repTs(repFv(s,'to'))?repTs(repFv(s,'to'))+864e5-1:0;const L=log.filter(e=>(!f||e.t>=f)&&(!t||e.t<=t));const ml=L.reduce((a,e)=>a+(+e.ml||0),0),c=L.reduce((a,e)=>a+(+e.cost||0),0);
+  return{t:'Mixlog en kosten',h:['Datum','Recept','Hoeveelheid (ml)','Kosten'],al:['','','n','n'],rows:L.map(e=>[dqLoc(e.t),(e.r&&e.r.name)||'',repN(e.ml,1),eur(e.cost)]),foot:L.length+' mixen · '+repN(ml,0)+' ml · '+eur(c)+(ml>0?' · '+eur(c/ml*10)+' per 10 ml':'')}}
+ if(s==='order'){const lm=+repFv(s,'lowml',5),R=[];let tot=0;
+  inventory.forEach(i=>{if(i.wish)R.push(['Wensenlijst',i.name,'',i.shop||'',+i.price>0?eur(i.price):'']),tot+=+i.price||0;else if((+i.ml||0)<=lm)R.push(['Aroma bijna op',i.name,repN(i.ml,1)+' ml',i.shop||'',+i.price>0?eur(i.price):'']),tot+=+i.price||0});
+  hwItems().filter(i=>i.low).forEach(i=>{R.push(['Hardware: '+HWC.find(x=>x[0]===i.cat)[2],i.name,String(i.qty),i.sup,i.price>0?eur(i.price):'']);tot+=i.price||0});
+  return{t:'Bestellijst',h:['Reden','Item','Nu','Winkel of leverancier','Prijs (1 stuk)'],al:['','','n','','n'],rows:R,foot:R.length+' items · ongeveer '+eur(tot)}}
+ return null}
+function repCss(){const fs={s:'8pt',n:'9.5pt',l:'11pt'}[REP.sz]||'9.5pt',ac=REP.col?'#0e7490':'#000';
+ return'.rp{font:'+fs+'/1.35 Arial,Helvetica,sans-serif;color:#000;background:#fff;box-sizing:border-box}.rp *{box-sizing:border-box}.rp h1{font-size:18pt;margin:0 0 1mm;color:'+ac+'}.rp .meta{color:#555;font-size:8.5pt;margin-bottom:5mm}.rp h2{font-size:12.5pt;margin:6mm 0 2mm;border-bottom:1.5px solid '+ac+';color:'+ac+';padding-bottom:1mm;break-after:avoid}.rp table{width:100%;border-collapse:collapse;font-size:'+fs+'}.rp th{background:'+(REP.col?'#e0f2f7':'#eee')+';text-align:left;font-weight:700}.rp th,.rp td{border-bottom:1px solid #ccc;padding:1.3mm 1.8mm;vertical-align:top;word-break:break-word}.rp thead{display:table-header-group}.rp tr{break-inside:avoid;page-break-inside:avoid}.rp .n{text-align:right;white-space:nowrap}.rp .low td{font-weight:700}.rp .foot{margin-top:1.5mm;font-size:8.5pt;color:#333}.rp .pb{break-before:page;page-break-before:always}.rp .sec{margin-bottom:2mm}.rp .none{color:#777;font-style:italic;padding:2mm 0}'}
+function repHTML(){const keys=REPS.filter(x=>REP.sec[x[0]]).map(x=>x[0]);const d=new Date(),ttl=REP.title.trim()||'E-Liquid Lab rapport';let first=true;
+ const body=keys.map(k=>{const D=repData(k);if(!D)return'';const pb=REP.pb&&!first?' pb':'';first=false;
+  const th=D.h.map((h,i)=>'<th class="'+(D.al[i]||'')+'">'+esc(h)+'</th>').join(''),tr=D.rows.map((r,ri)=>'<tr'+(D.low&&D.low[ri]?' class="low"':'')+'>'+r.map((c,i)=>'<td class="'+(D.al[i]||'')+'">'+esc(c==null?'':String(c))+'</td>').join('')+'</tr>').join('');
+  return'<div class="sec'+pb+'"><h2>'+esc(D.t)+'</h2>'+(D.rows.length?'<table><thead><tr>'+th+'</tr></thead><tbody>'+tr+'</tbody></table>':'<div class="none">Geen items voor deze filters.</div>')+(D.foot?'<div class="foot">'+esc(D.foot)+'</div>':'')+'</div>'}).join('');
+ return'<h1>'+esc(ttl)+'</h1><div class="meta">Afgedrukt op '+d.toLocaleDateString('nl-BE')+' om '+d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})+'</div>'+(body||'<div class="none">Kies links minstens één onderdeel.</div>')}
+function repText(){const keys=REPS.filter(x=>REP.sec[x[0]]).map(x=>x[0]);return(REP.title.trim()||'E-Liquid Lab rapport')+'\n'+new Date().toLocaleDateString('nl-BE')+'\n\n'+keys.map(k=>{const D=repData(k);return D?'== '+D.t+' ==\n'+D.rows.map(r=>'• '+r.filter(x=>x!==''&&x!=null).join(' · ')).join('\n')+(D.foot?'\n'+D.foot:''):''}).join('\n\n')}
+function repPrev(){const el=$('repSheet'),wr=$('repWrap');if(!el||!wr)return;const land=REP.o==='l',W=land?1032:703,PH=land?703:1032;
+ let st=$('repCss');if(!st){st=document.createElement('style');st.id='repCss';document.head.appendChild(st)}st.textContent=repCss()+'#tab-rep .fg{min-width:0}#tab-rep input:not(.cbx),#tab-rep select{min-width:0;max-width:100%}';
+ el.className='rp';el.style.cssText='width:'+W+'px;padding:0;transform-origin:top left;background:#fff';el.innerHTML=repHTML();
+ const s=Math.min(1,(wr.clientWidth||340)/W);el.style.transform='scale('+s+')';wr.style.height=Math.ceil(el.scrollHeight*s)+'px';
+ let n=Math.max(1,Math.ceil(el.scrollHeight/PH));if(REP.pb){const S=[...el.querySelectorAll('.sec')];if(S.length)n=Math.max(1,S.reduce((a,x,i)=>a+Math.ceil(((i?0:x.offsetTop)+x.offsetHeight)/PH),0))}if($('repInfo'))$('repInfo').textContent='≈ '+n+' pagina'+(n>1?"'s":'')+' op A4 ('+(land?'liggend':'staand')+')'}
+function repPrint(){const land=REP.o==='l';let st=$('pgStyle');if(!st){st=document.createElement('style');st.id='pgStyle';document.head.appendChild(st)}
+ st.textContent='@page{size:A4 '+(land?'landscape':'portrait')+';margin:12mm;@bottom-right{content:"Pagina " counter(page) " van " counter(pages);font-size:8pt;color:#555}}'+repCss();
+ let pa=$('pa');if(!pa){pa=document.createElement('div');pa.id='pa';document.body.appendChild(pa)}pa.innerHTML='<div class="rp">'+repHTML()+'</div>';
+ try{window.print()}catch{try{navigator.clipboard.writeText(repText());toast('Printen niet beschikbaar: tekst gekopieerd')}catch{toast('⚠️ Printen is hier niet beschikbaar')}}}
+function repCopy(){try{navigator.clipboard.writeText(repText()).then(()=>toast('📋 Rapport gekopieerd als tekst'),()=>toast('Kopiëren mislukt'))}catch{toast('Kopiëren mislukt')}}
+function repFilterUI(s,F){return F.map(([k,l,ty,src,df])=>{const v=repFv(s,k,ty==='num'?src:df),oc='onchange="repSetF(\''+s+'\',\''+k+'\',this.value)"';let inp;
+  if(ty==='sel'){let o=src;if(src==='brand')o=[['','Alle merken']].concat([...new Set(inventory.filter(i=>!i.wish).map(brandOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl')).map(x=>[x,x]));else if(src==='hwcat')o=[['','Alle soorten']].concat(HWC.map(c=>[c[0],c[2]]));inp='<select '+oc+'>'+o.map(([a,b])=>'<option value="'+esc(a)+'"'+(String(a)===String(v)?' selected':'')+'>'+esc(b)+'</option>').join('')+'</select>'}
+  else inp='<input type="'+(ty==='date'?'date':ty==='num'?'number':'text')+'"'+(ty==='num'?' min="0" inputmode="decimal"':'')+' value="'+esc(v)+'" '+(ty==='txt'?'oninput="repSetF(\''+s+'\',\''+k+'\',this.value)"':oc)+(ty==='txt'?' autocomplete="off"':'')+'>';
+  return'<div class="fg"><label>'+esc(l)+'</label>'+inp+'</div>'}).join('')}
+function repRender(){const el=$('repCard');if(!el)return;const act=document.activeElement&&document.activeElement.id;
+ el.innerHTML='<div class="ch"><span class="ct">🖨️ Wat wil je afdrukken?</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">'+REPP.map((p,i)=>'<button class="b2 sm" onclick="repPreset('+i+')">'+p[0]+'</button>').join('')+'</div>'+
+ REPS.map(([k,ic,n,F])=>{const on=!!REP.sec[k];return'<div style="border:1px solid '+(on?'var(--ac)':'var(--bd)')+';border-radius:12px;padding:8px 10px;margin-bottom:6px"><label style="display:flex;gap:8px;align-items:center;font-weight:700;font-size:.86rem"><input type="checkbox" class="cbx" '+(on?'checked ':'')+'onchange="repTog(\''+k+'\',this.checked)" style="width:auto"> '+ic+' '+n+'</label>'+(on&&F.length?'<div class="g2" style="margin-top:8px">'+repFilterUI(k,F)+'</div>':'')+'</div>'}).join('');
+ const o=$('repOpt');if(o)o.innerHTML='<div class="g2"><div class="fg" style="grid-column:1/-1"><label>Titel</label><input value="'+esc(REP.title)+'" placeholder="E-Liquid Lab rapport" oninput="repOpt(\'title\',this.value)" autocomplete="off"></div><div class="fg"><label>Richting</label><select onchange="repOpt(\'o\',this.value)"><option value="p"'+(REP.o==='p'?' selected':'')+'>Staand</option><option value="l"'+(REP.o==='l'?' selected':'')+'>Liggend</option></select></div><div class="fg"><label>Tekstgrootte</label><select onchange="repOpt(\'sz\',this.value)"><option value="s"'+(REP.sz==='s'?' selected':'')+'>Klein</option><option value="n"'+(REP.sz==='n'?' selected':'')+'>Normaal</option><option value="l"'+(REP.sz==='l'?' selected':'')+'>Groot</option></select></div></div><label style="display:flex;gap:8px;align-items:center;font-size:.82rem;margin:6px 0"><input type="checkbox" class="cbx" '+(REP.pb?'checked ':'')+'onchange="repOpt(\'pb\',this.checked)" style="width:auto"> Elk onderdeel op een nieuwe pagina</label><label style="display:flex;gap:8px;align-items:center;font-size:.82rem;margin:6px 0"><input type="checkbox" class="cbx" '+(REP.col?'checked ':'')+'onchange="repOpt(\'col\',this.checked)" style="width:auto"> Kleur (uit = zwart-wit)</label>';
+ repPrev();if(act&&$(act)&&act!=='repCard')try{$(act).focus()}catch{}}
+ghAdd('rep','rep',repRender);
+try{grpSet('rep','rep',1)}catch{}
+window.addEventListener('resize',()=>{try{if($('tab-rep').classList.contains('on'))repPrev()}catch{}});
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
