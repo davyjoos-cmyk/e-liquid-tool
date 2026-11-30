@@ -4018,6 +4018,38 @@ function rbExtra(){const el=$('rbOut');if(!el)return;const p={V:num('rbMl'),n0:n
  el.insertAdjacentHTML('beforeend',(w.length?'<p class="note" style="color:var(--am)">⚠️ '+w.join('<br>⚠️ ')+'</p>':'')+'<div class="sub" style="margin-top:6px">Resultaat: '+T.toFixed(1)+' ml · '+p.nT+' mg/ml · '+p.vT+'% VG · aroma '+ar.toFixed(1)+'%.</div>')}
 ghAdd('saved','saved',mkRun);ghAdd('inv','aroma',auRun);ghAdd('liq','steep',scRender);ghAdd('calc','correct',rbSel);
 setTimeout(()=>{try{scRender();rbSel()}catch(e){}},300);
+
+/* ===== v6.4.0: liquid uit mijn fysieke voorraad handmatig toevoegen, met volledig recept */
+var LM={rows:[{name:'',pct:''}],nt:'freebase'};
+function lmRowsRender(){const el=$('lmRows');if(!el)return;el.innerHTML=LM.rows.map((r,i)=>'<div style="display:flex;gap:6px;margin-bottom:6px"><input list="aromaDL" placeholder="Aroma" autocomplete="off" value="'+esc(r.name)+'" oninput="lmSet('+i+',\'name\',this.value)" style="flex:1;min-width:0"><input type="number" step="0.1" min="0" inputmode="decimal" placeholder="%" value="'+esc(r.pct)+'" oninput="lmSet('+i+',\'pct\',this.value)" style="width:76px"><button class="b2 sm" aria-label="Verwijderen" onclick="lmDel('+i+')">✕</button></div>').join('')}
+function lmSet(i,k,v){if(LM.rows[i])LM.rows[i][k]=v;lmCalc()}
+function lmAddRow(){LM.rows.push({name:'',pct:''});lmRowsRender()}
+function lmDel(i){LM.rows.splice(i,1);if(!LM.rows.length)LM.rows.push({name:'',pct:''});lmRowsRender();lmCalc()}
+function lmNt(t){LM.nt=t;if($('lmNf')){$('lmNf').className=t==='freebase'?'fb':'';$('lmNs').className=t==='salts'?'salt':''}lmCalc()}
+function lmFlavors(){return LM.rows.map(r=>({name:String(r.name||'').trim(),pct:parseFloat(String(r.pct).replace(',','.'))||0})).filter(f=>f.name||f.pct)}
+function lmRecipe(){const ml=num('lmMl'),V=num('lmV')||ml,nic=num('lmNic'),vg=Math.min(100,Math.max(0,num('lmVg',70))),bm=Math.max(.1,num('lmBm',20)),bv=Math.min(100,Math.max(0,num('lmBv',50))),fl=lmFlavors();
+ const nicMl=nic>0?V*nic/bm:0,aro=fl.filter(f=>f.pct>0).map(f=>({name:f.name,ml:V*f.pct/100})),aSum=aro.reduce((a,x)=>a+x.ml,0),vgMl=V*vg/100-nicMl*bv/100,pgMl=V-nicMl-aSum-vgMl;
+ return{ml,V,nic,vg,bm,bv,fl,nicMl,aro,aSum,vgMl,pgMl}}
+function lmCalc(){const el=$('lmOut');if(!el)return;const r=lmRecipe();if(!(r.V>0)){el.innerHTML='<div class="sub">Vul het volume in om de hoeveelheden te zien.</div>';return}
+ const dv=D.VG,dp=D.PG,g=(ml,d)=>(ml*d).toFixed(2),nbd=(r.bv/100)*dv+(1-r.bv/100)*dp,row=(n,ml,d)=>'<div class="rr"><span>'+n+'</span><span class="rv">'+Math.max(0,ml).toFixed(2)+' ml · '+g(Math.max(0,ml),d)+' g</span></div>';
+ const bad=r.vgMl<-.005||r.pgMl<-.005,tot=r.fl.reduce((a,f)=>a+f.pct,0);
+ let w='';try{w=recCheck({targetMl:r.V,targetNic:r.nic,targetVg:r.vg,nicType:LM.nt,flavors:r.fl}).map(x=>'<div class="sub" style="margin-top:3px">'+(x.l==='e'?'⛔':'⚠️')+' '+x.t+'</div>').join('')}catch(e){}
+ el.innerHTML='<div class="sub"><b>Recept voor '+r.V+' ml</b> (aroma '+tot.toFixed(1)+'%)</div>'+(r.nic>0?row('Nicotinebase ('+r.bm+' mg/ml)',r.nicMl,nbd):'')+r.aro.map(a=>row(esc(a.name||'Aroma'),a.ml,dp)).join('')+row('VG',r.vgMl,dv)+row('PG',r.pgMl,dp)+(bad?'<div class="sub" style="color:var(--am);margin-top:4px">⚠️ Deze verhoudingen kloppen niet met de basis die je opgaf: VG of PG komt negatief uit. Controleer VG%, nicotinebase en aroma\'s.</div>':'')+w}
+function lmFromRecipe(){const c=calc();$('lmName').value=$('recipeName').value;$('lmMl').value=c.ml;$('lmV').value=c.ml;$('lmNic').value=c.nic;$('lmVg').value=c.vg;lmNt(nicType);if($('nicBaseMg')&&$('nicBaseMg').value)$('lmBm').value=$('nicBaseMg').value;if($('nicBaseVg')&&$('nicBaseVg').value)$('lmBv').value=$('nicBaseVg').value;
+ LM.rows=curList().filter(f=>f.name).map(f=>({name:f.name,pct:String(f.pct)}));if(!LM.rows.length)LM.rows=[{name:'',pct:''}];lmRowsRender();lmCalc()}
+function lmAdd(){const name=$('lmName').value.trim();if(!name)return toast('⚠️ Geef de liquid een naam');const r=lmRecipe();if(!(r.ml>0)&&!(r.V>0))return toast('⚠️ Vul het volume in');
+ const fl=r.fl.filter(f=>f.name);undoPush('Liquid toegevoegd');
+ const T=dqPick('lmDate'),note=$('lmNote').value.trim(),price=num('lmPrice'),bottle=num('lmB'),room=$('lmRoom').value.trim(),cs=$('lmCase').value.trim(),days=Math.max(0,parseInt($('lmSteep').value)||0),ml=r.ml>0?r.ml:r.V;
+ const l={id:Date.now(),t:T,date:dqLoc(T),name,ml,nic:r.nic,vg:r.vg,nt:LM.nt,flavors:fl.map(f=>({name:f.name,pct:+f.pct.toFixed(3)})),note,cpm:price>0&&(r.V>0)?+(price/r.V).toFixed(4):0,
+  rcp:{v:r.V,nb:{mg:r.bm,vg:r.bv},nicMl:+r.nicMl.toFixed(3),vgMl:+r.vgMl.toFixed(3),pgMl:+r.pgMl.toFixed(3),aroma:r.aro.map(a=>({name:a.name,ml:+a.ml.toFixed(3)}))}};
+ if(price>0)l.price=price;if(bottle>0){l.bottle=bottle;l.meas={cap:bottle}}if(room)l.room=room;if(cs)l.case=cs;if(days)l.steepDays=days;
+ liquids.unshift(l);svLiq();
+ if($('lmSave').checked){saved.push({id:Date.now()+1,name,targetMl:r.V||ml,targetNic:r.nic,targetVg:r.vg,nicType:LM.nt,flavors:fl.map(f=>({name:f.name,pct:+f.pct.toFixed(3)}))});store('vape_saved_recipes',saved);try{renderSaved()}catch(e){}}
+ if($('lmStk').checked){let n=0;r.aro.forEach(a=>{const it=findInv(a.name);if(it){it.ml=Math.max(0,+((+it.ml||0)-a.ml).toFixed(2));n++}});if(n){store('vape_inv_master',inventory);renderInventory()}}
+ if(days&&$('lmSt').checked){steep.push({id:Date.now()+2,name,date:dqLoc(T),start:T,...(T+days*864e5<=Date.now()?{notified:true}:{}),days,rating:0,notes:''});try{renderSteep()}catch(e){}}
+ LM.rows=[{name:'',pct:''}];['lmName','lmMl','lmV','lmB','lmNote','lmPrice','lmDate','lmRoom','lmCase','lmSteep'].forEach(i=>$(i).value='');$('lmNic').value=0;$('lmVg').value=70;lmRowsRender();lmCalc();
+ renderLiquids();renderBlend();calculate();toast('✅ "'+name+'" toegevoegd aan je liquids')}
+ghAdd('liq','liq',()=>{lmRowsRender();lmCalc();lmNt(LM.nt)});
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
