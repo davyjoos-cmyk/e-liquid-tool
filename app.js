@@ -4054,6 +4054,61 @@ function lmAdd(){const name=$('lmName').value.trim();if(!name)return toast('⚠�
  LM.rows=[{name:'',pct:''}];['lmName','lmMl','lmV','lmB','lmNote','lmPrice','lmDate','lmRoom','lmCase','lmSteep'].forEach(i=>$(i).value='');$('lmNic').value=0;$('lmVg').value=70;lmRowsRender();lmCalc();
  renderLiquids();renderBlend();calculate();toast('✅ "'+name+'" toegevoegd aan je liquids')}
 ghAdd('liq','liq',()=>{lmRowsRender();lmCalc();lmNt(LM.nt)});
+
+/* ===== v6.5.0: hardware-overzicht (mods, atomisers, coils, pods, wegwerpvapes, batterijen, accessoires) */
+var HW={cat:'all',q:'',add:false};
+var HWC=[['mod','🔧','Mods en toestellen'],['tank','🛢️','Atomisers'],['coil','🔩','Coils'],['pod','📦','Pods'],['disp','💨','Wegwerpvapes'],['bat','🔋','Batterijen'],['acc','🧰','Accessoires']];
+function hwItems(){const o=[],P=(a)=>a.filter(Boolean).join(' · ');
+ devs.filter(d=>d&&d.status!=='sold').forEach(d=>o.push({cat:'mod',id:d.id,name:d.name||'Toestel',sub:P([d.brand,d.model,d.type,+d.maxW>0?d.maxW+' W':'']),qty:null,price:+d.price||0,sup:d.sup||'',tag:d.status==='def'?'defect':d.status==='res'?'reserve':''}));
+ gear.forEach(x=>{if(!x||typeof x!=='object')return;
+  if(x.k==='tank')o.push({cat:'tank',id:x.id,name:x.name||'Atomiser',sub:P([x.brand,x.at,+x.dia>0?x.dia+' mm':'']),qty:+x.qty||0,min:+x.min||0,price:+x.price||0,sup:x.sup||''});
+  else if(x.k==='coil')o.push({cat:'coil',id:x.id,name:x.name||'Coil',sub:P([x.brand,+x.ohm>0?x.ohm+' Ω':'',x.fam?gzFamName(x.fam):'']),qty:+x.qty||0,min:+x.min||0,price:+x.price||0,sup:x.sup||''});
+  else if(x.k==='acc')o.push({cat:'acc',id:x.id,name:x.name||'Accessoire',sub:P([x.brand]),qty:+x.qty||0,min:+x.min||0,price:+x.price||0,sup:x.sup||''});
+  else if(x.k==='bat')o.push({cat:'bat',id:x.id,name:x.name||'Batterij',sub:P([x.uid,x.bt,+x.cdr>0?x.cdr+' A':'']),qty:null,price:+x.price||0,sup:'',tag:x.st==='def'?'defect':''})});
+ podinv.forEach(x=>o.push({cat:'pod',id:x.id,name:x.name||'Pod',sub:'',qty:+x.qty||0,min:+x.min||0,price:+x.price||0,sup:x.sup||''}));
+ disp.forEach(x=>o.push({cat:'disp',id:x.id,name:dpLabel(x),sub:P([+x.puffs>0?x.puffs+' puffs':'',+x.nic>0?x.nic+' mg':'']),qty:+x.qty||0,min:+x.min||0,price:+x.price||0,sup:x.sup||''}));
+ o.forEach(i=>{i.low=i.qty!==null&&(i.min>0?i.qty<=i.min:i.qty===0&&i.cat!=='acc'?false:false);if(i.qty!==null&&i.min>0&&i.qty<=i.min)i.low=true;i.out=i.qty!==null&&i.qty===0&&i.min>0});return o}
+function hwObj(cat,id){return cat==='mod'?devs.find(x=>String(x.id)===String(id)):cat==='pod'?podinv.find(x=>String(x.id)===String(id)):cat==='disp'?disp.find(x=>String(x.id)===String(id)):gear.find(x=>String(x.id)===String(id))}
+function hwSaveAll(){try{gzSave()}catch{store('vape_gear',gear);store('vape_podinv',podinv);store('vape_disp',disp);store('vape_devs',devs)}}
+function hwRefresh(){try{podRender()}catch{}try{dpRender()}catch{}try{gzRender()}catch{}hwRender()}
+function hwQty(cat,id,n){const x=hwObj(cat,id);if(!x)return;undoPush('Hardware-voorraad gewijzigd');x.qty=Math.max(0,(+x.qty||0)+n);hwSaveAll();hwRefresh()}
+function hwCat(c){HW.cat=c;hwRender()}
+function hwQ(v){HW.q=v;hwList()}
+function hwToggleAdd(){HW.add=!HW.add;hwRender()}
+function hwGo(cat,id){grpSet('inv','gear');const t=cat==='mod'?$('gzDevs'):cat==='disp'?$('dpCard'):$('gzParts');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}
+function hwTotals(L){const stuks=L.reduce((a,i)=>a+(i.qty===null?1:i.qty),0),val=L.reduce((a,i)=>a+(i.qty===null?1:i.qty)*i.price,0);return{stuks,val,low:L.filter(i=>i.low).length}}
+function hwRowHTML(i){const C=HWC.find(c=>c[0]===i.cat),col=i.low?'var(--am)':'var(--mu)';
+ return'<div class="it" style="display:flex;gap:8px;align-items:center;flex-wrap:nowrap"><span style="font-size:1.1rem">'+C[1]+'</span><div style="flex:1;min-width:0"><b style="font-size:.84rem">'+esc(i.name)+'</b>'+(i.tag?' <span class="sub" style="color:var(--am)">'+i.tag+'</span>':'')+'<div class="sub">'+esc(i.sub||C[2])+(i.price>0?' · '+eur(i.price):'')+(i.low?' · <span style="color:'+col+'">⚠️ bijna op (≤ '+i.min+')</span>':'')+'</div></div>'+
+ (i.qty===null?'<span class="sub" style="white-space:nowrap">1 stuk</span>':'<div style="display:flex;align-items:center;gap:4px"><button class="b2 sm" aria-label="Minder" onclick="hwQty(\''+i.cat+'\',\''+i.id+'\',-1)">−</button><b style="min-width:24px;text-align:center;color:'+(i.qty===0?'var(--no)':i.low?'var(--am)':'inherit')+'">'+i.qty+'</b><button class="b2 sm" aria-label="Meer" onclick="hwQty(\''+i.cat+'\',\''+i.id+'\',1)">+</button></div>')+
+ '<button class="b2 sm" aria-label="Openen" title="Details" onclick="hwGo(\''+i.cat+'\',\''+i.id+'\')">↗</button></div>'}
+function hwList(){const el=$('hwList');if(!el)return;const q=HW.q.trim().toLowerCase();let L=hwItems().filter(i=>(HW.cat==='all'||i.cat===HW.cat)&&(!q||(i.name+' '+i.sub+' '+i.sup).toLowerCase().includes(q)));
+ L.sort((a,b)=>(b.low?1:0)-(a.low?1:0)||String(a.name).localeCompare(String(b.name),'nl'));
+ el.innerHTML=L.length?L.map(hwRowHTML).join(''):'<div class="sub">Niets gevonden. Voeg hieronder je eerste item toe.</div>'}
+function hwOrderText(){return hwItems().filter(i=>i.low).map(i=>'• '+i.name+' (nu '+i.qty+(i.sup?', '+i.sup:'')+')').join('\n')}
+function hwCopyOrder(){const t=hwOrderText();if(!t)return toast('Niets om te bestellen');try{navigator.clipboard.writeText(t).then(()=>toast('📋 Bestellijst gekopieerd'),()=>toast('Kopiëren mislukt'))}catch{toast('Kopiëren mislukt')}}
+function hwAdd(){const c=$('hwNc').value,name=$('hwNn').value.trim();if(!name)return toast('⚠️ Geef een naam');const brand=$('hwNb').value.trim(),qty=Math.max(0,parseInt($('hwNq').value)||0),min=Math.max(0,parseInt($('hwNm').value)||0),price=Math.max(0,gzNum($('hwNp').value)),sup=$('hwNs').value.trim(),id=Date.now();undoPush('Hardware toegevoegd');
+ const ex={...(brand?{brand}:{}),...(price?{price}:{}),...(sup?{sup}:{})};
+ if(c==='mod')devs.push({id,name,type:'Mod',w:0,ohm:0,status:'act',...ex});
+ else if(c==='pod')podinv.push({id,name,qty,min,price,...(sup?{sup}:{})});
+ else if(c==='disp')disp.push({id,name,qty,min,...ex});
+ else if(c==='bat')gear.push({id,k:'bat',name,bt:'18650',uid:gzUid('B'),...ex});
+ else gear.push({id,k:c,name,qty,min,...(c==='tank'?{at:'Tank'}:{}),...ex});
+ hwSaveAll();['hwNn','hwNb','hwNq','hwNm','hwNp','hwNs'].forEach(i=>{if($(i))$(i).value=''});hwRefresh();toast('✅ '+name+' toegevoegd')}
+function hwRender(){const el=$('hwCard');if(!el)return;const all=hwItems(),T=hwTotals(all),low=all.filter(i=>i.low);
+ const chips=[['all','Alles',all.length]].concat(HWC.map(c=>[c[0],c[1]+' '+c[2],all.filter(i=>i.cat===c[0]).length])).map(([k,n,c])=>'<button class="'+(HW.cat===k?'fb':'b2')+' sm" style="white-space:nowrap" onclick="hwCat(\''+k+'\')">'+esc(n)+' <b>'+c+'</b></button>').join('');
+ const stat=(v,l)=>'<div class="st"><b>'+v+'</b><span>'+l+'</span></div>';
+ const q0=$('hwQi')&&document.activeElement===$('hwQi');
+ el.innerHTML='<div class="ch"><span class="ct">🗂️ Hardware-overzicht</span><button class="b2 sm" onclick="hwToggleAdd()">'+(HW.add?'✕ Sluiten':'➕ Nieuw')+'</button></div>'+
+ '<div class="stats">'+stat(all.length,'items')+stat(T.stuks,'stuks')+stat(eur(T.val),'waarde')+stat(T.low,'bijna op')+'</div>'+
+ (HW.add?'<div style="border:1px solid var(--bd,#334);border-radius:12px;padding:10px;margin:8px 0"><div class="g2"><div class="fg"><label>Soort</label><select id="hwNc">'+HWC.map(c=>'<option value="'+c[0]+'"'+(c[0]===(HW.cat==='all'?'coil':HW.cat)?' selected':'')+'>'+c[1]+' '+c[2]+'</option>').join('')+'</select></div><div class="fg"><label>Naam</label><input id="hwNn" autocomplete="off"></div><div class="fg"><label>Merk</label><input id="hwNb" autocomplete="off"></div><div class="fg"><label>Aantal</label><input id="hwNq" type="number" min="0" inputmode="numeric"></div><div class="fg"><label>Melden bij ≤</label><input id="hwNm" type="number" min="0" inputmode="numeric"></div><div class="fg"><label>Prijs per stuk (€)</label><input id="hwNp" type="number" min="0" step="0.01" inputmode="decimal"></div></div><div class="fg"><label>Leverancier</label><input id="hwNs" autocomplete="off"></div><button class="b1" style="width:100%" onclick="hwAdd()">➕ Toevoegen</button><div class="sub" style="margin-top:6px">Meer details (diameter, weerstand, wattage…) vul je aan via ↗ bij het item.</div></div>':'')+
+ '<div style="display:flex;gap:6px;overflow-x:auto;padding:6px 0">'+chips+'</div>'+
+ '<input id="hwQi" placeholder="🔍 Zoek in je hardware" autocomplete="off" value="'+esc(HW.q)+'" oninput="hwQ(this.value)" style="margin-bottom:6px">'+
+ '<div id="hwList"></div>'+
+ (low.length?'<div style="border:1px solid var(--am);border-radius:12px;padding:10px;margin-top:10px"><b>🛒 Te bestellen</b>'+low.map(i=>'<div class="sub">• '+esc(i.name)+' · nu '+i.qty+(i.sup?' · '+esc(i.sup):'')+'</div>').join('')+'<button class="b2 sm" style="margin-top:8px" onclick="hwCopyOrder()">📋 Kopieer bestellijst</button></div>':'');
+ hwList();if(q0){const e=$('hwQi');e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
+['gzRender','podRender','dpRender'].forEach(n=>{try{const f=window[n];if(typeof f==='function'&&!f.__hw){const w=function(){const r=f.apply(this,arguments);try{if(!hwBusy){hwBusy=1;hwRender()}}catch(e){}hwBusy=0;return r};w.__hw=1;window[n]=w}}catch(e){}});
+var hwBusy=0;
+ghAdd('inv','gear',hwRender);
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
