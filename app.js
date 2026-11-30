@@ -3546,7 +3546,7 @@ function aVg(n){const it=findInv(n);if(!it)return 0;const d=it.dil>0&&it.dil<100
 function aW(n){const it=findInv(n);if(!it||it.base==='VG')return 0;const d=it.dil>0&&it.dil<100?it.dil/100:1;return(it.carrier==='H2O'||it.carrier==='ETOH'||it.carrier==='TRI')&&d<1?1-d:0}
 
 /* 2. herbouwen: wat moet ik toevoegen aan wat ik al heb */
-function rbSolve(p,T){const bm=Math.max(.1,num('nicBaseMg',20)||20),bv=Math.min(100,Math.max(0,num('nicBaseVg')));
+function rbSolve(p,T){const bm=RBB?Math.max(.1,RBB.mg):Math.max(.1,num('nicBaseMg',20)||20),bv=RBB?Math.min(100,Math.max(0,RBB.vg)):Math.min(100,Math.max(0,num('nicBaseVg')));
  const nic=(T*p.nT-p.V*p.n0)/bm,ar=(T*p.aT-p.V*p.a0)/100,vg=(T*p.vT-p.V*p.v0)/100-nic*bv/100,pg=T-p.V-nic-vg-ar;return{nic,ar,vg,pg,bm,bv}}
 function rbOk(r){return r.nic>=-.005&&r.ar>=-.005&&r.vg>=-.005&&r.pg>=-.005}
 function rbRun(){const el=$('rbOut');if(!el)return;
@@ -3559,7 +3559,7 @@ function rbRun(){const el=$('rbOut');if(!el)return;
   hint=f?`Zo kan het niet. Het lukt vanaf een eindinhoud van <b>${f.toFixed(1)} ml</b> (dan moet je meer bijmaken).`:'Zo kan het niet, ook niet met een grotere eindinhoud. Je liquid heeft te veel nicotine of aroma voor dit doel, of de VG-verhouding klopt niet.'}
  const row=(l,v,s)=>`<div class="it"><div style="min-width:0"><b style="font-size:.86rem">${l}</b>${s?`<div class="sub">${s}</div>`:''}</div><b style="margin-left:auto">${Math.max(0,v).toFixed(2)} ml</b></div>`;
  const sum=Math.max(0,r.nic)+Math.max(0,r.ar)+Math.max(0,r.vg)+Math.max(0,r.pg);
- el.innerHTML=(hint?`<p class="note" style="color:var(--am)">${hint}</p>`:'')+row('Nicotinebase',r.nic,`${r.bm} mg/ml, ${r.bv}% VG (uit je calculator)`)+row('Extra aroma',r.ar,'aangenomen: aroma op PG-basis')+row('VG',r.vg)+row('PG',r.pg)+
+ el.innerHTML=(hint?`<p class="note" style="color:var(--am)">${hint}</p>`:'')+row('Nicotinebase',r.nic,`${r.bm} mg/ml, ${r.bv}% VG (${RBB?'uit je voorraad: '+esc(RBB.name):'uit je calculator'})`)+row('Extra aroma',r.ar,'aangenomen: aroma op PG-basis')+row('VG',r.vg)+row('PG',r.pg)+
   `<div class="sub" style="margin-top:8px">Toevoegen: ${sum.toFixed(2)} ml bij je ${p.V} ml, samen ${(p.V+sum).toFixed(1)} ml.</div>`}
 function rbFill(){const c=calc();$('rbTMl').value=c.ml;$('rbTNic').value=c.nic;$('rbTVg').value=c.vg;$('rbTAr').value=+c.flPct.toFixed(2);rbRun()}
 
@@ -3956,6 +3956,68 @@ function dbEdCheck(){const p=dbEdParse(),st=$('dbEdSt'),ok=$('dbEdOk');if(p.err)
 function dbEdApply(){const p=dbEdParse();if(p.err)return toast('❌ '+p.err.slice(0,70));
  const obj=p.s==='__all'?p.v:{[p.s]:p.v};DBE.keep=p.s;
  importBackup({target:{files:[new File([JSON.stringify(obj)],'bewerkt.json',{type:'application/json'})]}});dbEdClose();setTimeout(()=>{try{rpRender()}catch{}},900)}
+
+/* ===== v6.3.0: wat kan ik maken, gebruik per aroma, steepkalender, remix */
+function ghAdd(p,g,fn){const o=GH[p]=GH[p]||{},f=o[g];o[g]=function(){if(f)f.apply(this,arguments);try{fn()}catch(e){}}}
+const rcSig=r=>String(r.name)+'|'+(r.flavors||[]).map(f=>f.name+':'+f.pct).join(',');
+const catMain=name=>{const L=findInv(name);if(L&&L.kind==='add'&&L.addType)return 'add:'+L.addType;const w=catOf(name);if(!w)return '';let b='';for(const c in w)if(!b||w[c]>w[b])b=c;return b};
+/* 2. wat kan ik nu maken */
+function mkRun(){const el=$('mkOut');if(!el)return;const ml0=parseFloat($('mkMl').value)||0,near=$('mkNear').checked;
+ const rows=[];saved.forEach((r,i)=>{const fl=(r.flavors||[]).filter(f=>f&&f.name&&+f.pct>0);if(!fl.length)return;const ml=ml0>0?ml0:(+r.targetMl||0),miss=[],low=[];
+  fl.forEach(f=>{const need=ml*f.pct/100,it=findInv(f.name);if(!it)miss.push({n:f.name,need});else if((+it.ml||0)+1e-9<need)low.push({n:f.name,need,have:+it.ml||0})});
+  rows.push({i,r,ml,fl,miss,low,bad:miss.length+low.length})});
+ const ok=rows.filter(x=>!x.bad),nr=rows.filter(x=>x.bad>0&&x.bad<=2).sort((a,b)=>a.bad-b.bad);
+ const subs=(x,names)=>{const inR=new Set(x.fl.map(f=>f.name.toLowerCase()));return names.map(m=>{const c=catMain(m.n);if(!c)return '';const alt=inventory.filter(it=>it&&it.name&&!inR.has(it.name.toLowerCase())&&(+it.ml||0)>=m.need&&catMain(it.name)===c).sort((a,b)=>(+b.ml||0)-(+a.ml||0)).slice(0,3).map(it=>esc(it.name));return alt.length?'<div class="sub">↔ Voor '+esc(m.n)+' heb je: '+alt.join(', ')+'</div>':''}).join('')};
+ const card=(x,t)=>'<div class="it" style="display:block;margin-top:8px"><div style="display:flex;gap:8px;align-items:center"><b style="font-size:.86rem;flex:1;min-width:0">'+esc(x.r.name)+'</b><span class="sub">'+x.ml+' ml</span></div>'+x.miss.map(m=>'<div class="sub">❌ Mist: '+esc(m.n)+' (nodig '+m.need.toFixed(1)+' ml)</div>').join('')+x.low.map(m=>'<div class="sub">⚠️ Te weinig '+esc(m.n)+': '+m.have+' ml, nodig '+m.need.toFixed(1)+' ml</div>').join('')+(t?subs(x,x.miss.concat(x.low)):'')+'<div style="display:flex;gap:6px;margin-top:6px"><button class="b2 sm" onclick="loadSaved('+x.i+')">Openen</button>'+(t?'<button class="b2 sm" onclick="mkWish('+x.i+')">🛒 Zet ontbrekende op mijn lijst</button>':'')+'</div></div>';
+ el.innerHTML=!rows.length?'<div class="sub">Je hebt nog geen opgeslagen recepten met aroma\'s.</div>':'<div class="sub"><b>✅ Nu te maken: '+ok.length+' van '+rows.length+'</b></div>'+ok.map(x=>card(x,0)).join('')+(near?'<div class="sub" style="margin-top:12px"><b>🟡 Bijna (1 of 2 aroma\'s te kort): '+nr.length+'</b></div>'+nr.map(x=>card(x,1)).join(''):'')}
+function mkWish(i){const r=saved[i];if(!r)return;const ml0=parseFloat($('mkMl').value)||0,ml=ml0>0?ml0:(+r.targetMl||0);let n=0;undoPush('Verlanglijst aangevuld');
+ (r.flavors||[]).forEach(f=>{if(!f||!f.name||!(+f.pct>0))return;const need=ml*f.pct/100;let it=findInv(f.name);if(!it){inventory.push({id:Date.now()+n,name:f.name,ml:0,size:0,price:0,wish:true});n++}else if((+it.ml||0)<need&&!it.wish){it.wish=true;n++}});
+ store('vape_inv_master',inventory);renderInventory();mkRun();toast(n?'🛒 '+n+' aroma(\'s) op je verlanglijst':'Alles stond al op je lijst')}
+/* 3. gebruik per aroma uit eigen recepten */
+function auRun(){const el=$('auOut');if(!el)return;const m={},seen=new Set(),add=r=>{(r.flavors||[]).forEach(f=>{const p=+f.pct;if(!f||!f.name||!(p>0))return;const k=String(f.name).trim().toLowerCase();(m[k]=m[k]||{n:String(f.name).trim(),a:[]}).a.push(p)})};
+ saved.forEach(r=>{seen.add(rcSig(r));add(r)});log.forEach(e=>{const r=e&&e.r;if(!r||!r.flavors)return;const s=rcSig(r);if(seen.has(s))return;seen.add(s);add(r)});
+ const q=($('auQ').value||'').toLowerCase().trim(),F=v=>(+v).toFixed(2).replace(/0+$/,'').replace(/\.$/,'');
+ const rows=Object.values(m).filter(x=>!q||x.n.toLowerCase().includes(q)).map(x=>{const a=x.a.slice().sort((p,r)=>p-r),n=a.length,med=n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2;return{n:x.n,c:n,min:a[0],max:a[n-1],avg:a.reduce((p,r)=>p+r,0)/n,med}}).sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n));
+ el.innerHTML=!rows.length?'<div class="sub" style="margin-top:8px">Nog geen gegevens: sla recepten op of mix een batch.</div>':rows.slice(0,40).map(x=>{const it=findInv(x.n),idx=it?inventory.indexOf(it):-1,rec=it&&+it.rec>0?+it.rec:0,mx=it&&+it.max>0?+it.max:0;
+  const flag=mx&&x.max>mx?'<div class="sub">⚠️ Je gebruikte tot '+F(x.max)+'%, boven je maximum van '+F(mx)+'%.</div>':'';
+  const btn=idx>=0&&(!rec||Math.abs(rec-x.med)/rec>.25)?'<button class="b2 sm" style="margin-top:6px" onclick="refUse('+idx+','+(+x.med.toFixed(2))+');auRun()">Gebruik '+F(x.med)+'% als aanbevolen</button>':'';
+  return'<div class="it" style="display:block;margin-top:8px"><div style="display:flex;gap:8px"><b style="font-size:.86rem;flex:1;min-width:0">'+esc(x.n)+'</b><span class="sub">'+x.c+'× gebruikt</span></div><div class="sub">Laagst '+F(x.min)+'% · gemiddeld '+F(x.avg)+'% · mediaan '+F(x.med)+'% · hoogst '+F(x.max)+'%</div><div class="sub">'+(rec?'Aanbevolen in je bibliotheek: '+F(rec)+'%':'Geen aanbevolen % ingesteld')+(mx?' · maximum '+F(mx)+'%':'')+'</div>'+flag+btn+'</div>'}).join('')+(rows.length>40?'<div class="sub" style="margin-top:8px">… nog '+(rows.length-40)+' meer, gebruik de zoekbalk.</div>':'')}
+/* 9. steepkalender */
+var SC={y:0,m:0,sel:''};
+function scNav(d){if(!SC.y){const n=new Date();SC.y=n.getFullYear();SC.m=n.getMonth()}SC.m+=d;if(SC.m<0){SC.m=11;SC.y--}if(SC.m>11){SC.m=0;SC.y++}SC.sel='';scRender()}
+function scSel(k){SC.sel=SC.sel===k?'':k;scRender()}
+function scRender(){const el=$('scBody');if(!el)return;const now=new Date();if(!SC.y){SC.y=now.getFullYear();SC.m=now.getMonth()}
+ const ev={};steep.forEach(b=>{if(!b)return;const s=b.start||b.id,r=s+(+b.days||0)*864e5;(ev[dqD(s)]=ev[dqD(s)]||[]).push({t:'s',b});(ev[dqD(r)]=ev[dqD(r)]||[]).push({t:'r',b})});
+ const first=new Date(SC.y,SC.m,1),off=(first.getDay()+6)%7,nd=new Date(SC.y,SC.m+1,0).getDate(),today=dqD(Date.now());let cells='';
+ for(let i=0;i<off;i++)cells+='<div></div>';
+ for(let d=1;d<=nd;d++){const k=SC.y+'-'+String(SC.m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),e=ev[k]||[],r=e.filter(x=>x.t==='r').length,s=e.filter(x=>x.t==='s').length;
+  cells+='<div onclick="scSel(\''+k+'\')" style="cursor:pointer;text-align:center;padding:4px 0;border-radius:10px;min-height:42px;border:1px solid '+(k===today?'var(--ac)':'transparent')+';background:'+(k===SC.sel?'var(--in)':'none')+'"><div style="font-size:.78rem">'+d+'</div><div style="font-size:.6rem;line-height:1.1;min-height:10px">'+(r?'🟢'+(r>1?r:''):'')+(s?'🔵'+(s>1?s:''):'')+'</div></div>'}
+ const title=first.toLocaleDateString('nl-BE',{month:'long',year:'numeric'});
+ let list='';const row=x=>{const s=x.b.start||x.b.id,r=s+(+x.b.days||0)*864e5;return'<div class="sub" style="margin-top:4px">'+(x.t==='r'?'🟢 Klaar: ':'🔵 Gestart: ')+'<b>'+esc(x.b.name)+'</b> · '+(x.b.days||0)+' dagen (start '+dqD(s).split('-').reverse().join('/')+', klaar '+dqD(r).split('-').reverse().join('/')+')</div>'};
+ if(SC.sel){const e=ev[SC.sel]||[];list='<div class="sub" style="margin-top:10px"><b>'+SC.sel.split('-').reverse().join('/')+'</b></div>'+(e.length?e.map(row).join(''):'<div class="sub">Niets op deze dag.</div>')}
+ else{const up=steep.filter(b=>b&&(b.start||b.id)+(+b.days||0)*864e5>Date.now()).sort((a,b)=>((a.start||a.id)+a.days*864e5)-((b.start||b.id)+b.days*864e5)).slice(0,5);list=up.length?'<div class="sub" style="margin-top:10px"><b>Binnenkort klaar</b></div>'+up.map(b=>row({t:'r',b})).join(''):'<div class="sub" style="margin-top:10px">Geen batches die nog steepen.</div>'}
+ el.innerHTML='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><button class="b2 sm" onclick="scNav(-1)" aria-label="Vorige maand">◀</button><b style="flex:1;text-align:center;text-transform:capitalize">'+esc(title)+'</b><button class="b2 sm" onclick="scNav(1)" aria-label="Volgende maand">▶</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center" class="sub">'+['Ma','Di','Wo','Do','Vr','Za','Zo'].map(x=>'<div>'+x+'</div>').join('')+'</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px">'+cells+'</div><div class="sub" style="margin-top:6px">🔵 start · 🟢 klaar om te vapen. Tik op een dag voor details.</div>'+list}
+{const _rs=renderSteep;renderSteep=function(){const r=_rs.apply(this,arguments);try{scRender()}catch(e){}return r}}
+/* 8. remix: bron uit mijn liquids, doel uit recept, nicotinebasis uit voorraad */
+var RBB=null;
+function rbSel(){const s=$('rbSrc');if(!s)return;const a=s.value,b=$('rbRec').value,c=$('rbBase').value;
+ s.innerHTML='<option value="">Zelf invullen</option>'+liquids.map(l=>'<option value="'+l.id+'">'+esc(l.name)+' · '+(+l.ml||0)+' ml · '+(+l.nic||0)+' mg · '+(+l.vg||0)+'% VG</option>').join('');
+ $('rbRec').innerHTML='<option value="">Zelf invullen</option>'+saved.map((r,i)=>'<option value="'+i+'">'+esc(r.name)+'</option>').join('');
+ $('rbBase').innerHTML='<option value="">Uit mijn calculator</option>'+bases.filter(x=>x.kind==='nic'&&(+x.ml||0)>0).map(x=>'<option value="'+x.id+'">'+esc(x.name)+' · '+(+x.mg||0)+' mg/ml · '+(+x.vg||0)+'% VG · '+x.ml+' ml</option>').join('');
+ if([...s.options].some(o=>o.value===a))s.value=a;if([...$('rbRec').options].some(o=>o.value===b))$('rbRec').value=b;if([...$('rbBase').options].some(o=>o.value===c))$('rbBase').value=c;else RBB=null}
+const flSum=l=>(l||[]).reduce((a,f)=>a+(+f.pct>0?+f.pct:0),0);
+function rbPickSrc(){const l=liq($('rbSrc').value);if(!l)return;$('rbMl').value=+l.ml||0;$('rbNic').value=+l.nic||0;$('rbVg').value=+l.vg||0;$('rbAr').value=+flSum(l.flavors).toFixed(2);rbRun()}
+function rbPickRec(){const r=saved[+$('rbRec').value];if(!r||$('rbRec').value==='')return;$('rbTMl').value=+r.targetMl||0;$('rbTNic').value=+r.targetNic||0;$('rbTVg').value=+r.targetVg||0;$('rbTAr').value=+flSum(r.flavors).toFixed(2);rbRun()}
+function rbPickBase(){const b=bases.find(x=>String(x.id)===$('rbBase').value);RBB=b?{mg:+b.mg||20,vg:+b.vg||0,name:b.name,ml:+b.ml||0}:null;rbRun()}
+{const _rb=rbRun;rbRun=function(){_rb.apply(this,arguments);try{rbExtra()}catch(e){}}}
+function rbExtra(){const el=$('rbOut');if(!el)return;const p={V:num('rbMl'),n0:num('rbNic'),v0:num('rbVg'),a0:num('rbAr'),nT:num('rbTNic'),vT:num('rbTVg'),aT:num('rbTAr')};let T=num('rbTMl');if(!(p.V>0))return;if(!(T>0))T=p.V;
+ const r=rbSolve(p,T);if(!rbOk(r)||T<p.V-.001)return;const w=[];
+ if(RBB&&r.nic>RBB.ml+1e-6)w.push('Van '+esc(RBB.name)+' heb je '+RBB.ml+' ml, nodig '+r.nic.toFixed(1)+' ml.');
+ [['vg',r.vg,'VG'],['pg',r.pg,'PG']].forEach(([k,v,l])=>{const t=bases.filter(b=>b.kind===k).reduce((a,b)=>a+(+b.ml||0),0);if(bases.some(b=>b.kind===k)&&v>t+1e-6)w.push(l+'-voorraad onvoldoende: nodig '+v.toFixed(1)+' ml, beschikbaar '+t.toFixed(0)+' ml.')});
+ const ar=T>0?(p.V*p.a0/100+Math.max(0,r.ar))/T*100:0;
+ el.insertAdjacentHTML('beforeend',(w.length?'<p class="note" style="color:var(--am)">⚠️ '+w.join('<br>⚠️ ')+'</p>':'')+'<div class="sub" style="margin-top:6px">Resultaat: '+T.toFixed(1)+' ml · '+p.nT+' mg/ml · '+p.vT+'% VG · aroma '+ar.toFixed(1)+'%.</div>')}
+ghAdd('saved','saved',mkRun);ghAdd('inv','aroma',auRun);ghAdd('liq','steep',scRender);ghAdd('calc','correct',rbSel);
+setTimeout(()=>{try{scRender();rbSel()}catch(e){}},300);
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
