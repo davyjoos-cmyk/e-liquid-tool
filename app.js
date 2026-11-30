@@ -987,7 +987,7 @@ function cookDice(){const r=cookRows().filter(x=>!x.miss.length);if(!r.length)re
 const steepEnd=b=>(b.start||b.id)+b.days*864e5;
 (function(){if(!load('vape_ntfinit',0)){steep.forEach(b=>{if(steepEnd(b)<=Date.now())b.notified=true});store('vape_ntfinit',1);store('vape_steep_master',steep)}})();
 function steepCheck(){
- const due=steep.filter(b=>!b.notified&&steepEnd(b)<=Date.now());if(!due.length)return;
+ const due=steep.filter(b=>!b.notified&&tasteAt(b)<=Date.now());if(!due.length)return;
  due.forEach(b=>b.notified=true);store('vape_steep_master',steep);
  const nm=due.map(b=>b.name).join(', ');toast('⏳ Klaar om te proeven: '+nm);try{navigator.vibrate?.([120,60,120])}catch{}
  try{if('Notification' in window&&Notification.permission==='granted'){const t='⏳ Steep klaar',o={body:nm,tag:'steep'},p=navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration():null;(p?p.then(r=>r?r.showNotification(t,o):new Notification(t,o)):Promise.resolve(new Notification(t,o))).catch(()=>{})}}catch{}
@@ -4275,6 +4275,118 @@ function piLink(pid,did,on){const x=piGet(pid),d=devOf(did);if(!x||!d)return;und
  if(on){d.podType=x.id;if(Array.isArray(x.dv)&&x.dv.length&&!x.dv.map(String).includes(String(d.id)))x.dv.push(d.id)}else if(String(d.podType)===String(pid))d.podType='';
  store('vape_devs',devs);store('vape_podinv',podinv);podRender();try{toast(on?'🔗 '+x.name+' gekoppeld aan '+d.name:'Koppeling verwijderd')}catch(e){}}
 (function(){const o=hwItems;hwItems=function(){const L=o.apply(this,arguments);L.forEach(i=>{if(i.cat==='pod'&&!i.sub){const u=devs.filter(d=>String(d.podType)===String(i.id)).map(d=>d.name);i.sub=u.length?'Gebruikt in: '+u.join(', '):'Nog aan geen toestel gekoppeld'}});return L}})();
+/* ===== v6.8.0: lege flessen, proefmoment, import, terugrekenen, wegen, smaakquiz ===== */
+const v6n=(x,d)=>{const v=parseFloat(String(x==null?'':x).replace(',','.').replace(/[^0-9.\-]/g,''));return isFinite(v)?v:(d==null?0:d)};
+function v6card(host,id,title,body){const h=$(host);if(!h||$(id))return;h.insertAdjacentHTML('beforeend','<div class="card" id="'+id+'"><div class="ch"><span class="ct">'+title+'</span></div>'+body+'</div>')}
+
+/* --- 1. Lege flessen --- */
+function ebLoad(){const o=load('vape_emptybt',null);return o&&o.l?o:{l:[{s:10,n:0,min:2},{s:30,n:0,min:2},{s:60,n:0,min:2},{s:120,n:0,min:1}]}}
+function ebSave(o){store('vape_emptybt',o)}
+function ebRender(){const el=$('ebBox');if(!el)return;const o=ebLoad();
+ el.innerHTML=o.l.map((x,i)=>'<div class="it" style="gap:8px;align-items:center;flex-wrap:wrap"><b style="min-width:62px">'+x.s+' ml</b>'
+  +'<button class="b2 sm" onclick="ebAdj('+i+',-1)">−</button><b id="ebN'+i+'" style="min-width:28px;text-align:center'+(x.n<=x.min?';color:var(--am)':'')+'">'+x.n+'</b><button class="b2 sm" onclick="ebAdj('+i+',1)">♻️ +1</button>'
+  +'<span class="sub">min</span><input type="number" inputmode="numeric" value="'+x.min+'" style="width:56px" onchange="ebMin('+i+',this.value)">'
+  +'<button class="b2 sm" onclick="ebDel('+i+')" title="Verwijderen">🗑️</button></div>').join('')||'<p class="note">Nog geen groottes.</p>';
+ const low=o.l.filter(x=>x.n<=x.min);$('ebWarn').innerHTML=low.length?'⚠️ Bijna geen lege flessen: '+low.map(x=>x.s+' ml ('+x.n+')').join(', ')+'. Staat automatisch op je bestellijst.':''}
+function ebAdj(i,d){const o=ebLoad();if(!o.l[i])return;o.l[i].n=Math.max(0,o.l[i].n+d);ebSave(o);ebRender()}
+function ebMin(i,v){const o=ebLoad();if(!o.l[i])return;o.l[i].min=Math.max(0,Math.round(v6n(v)));ebSave(o);ebRender()}
+function ebDel(i){const o=ebLoad();o.l.splice(i,1);ebSave(o);ebRender()}
+function ebNew(){const s=Math.round(v6n($('ebS').value));if(!(s>0))return toast('⚠️ Geef een grootte in ml');const o=ebLoad();if(o.l.some(x=>x.s===s))return toast('Die grootte staat er al');o.l.push({s,n:0,min:2});o.l.sort((a,b)=>a.s-b.s);ebSave(o);$('ebS').value='';ebRender()}
+function ebUsed(l){try{const s=Math.round(+l.bottle||+l.ml||0),o=ebLoad(),x=o.l.find(y=>y.s===s);if(!x||x.n<=0)return;x.n--;ebSave(o);if(x.n<=x.min)toast('🍼 Nog '+x.n+' lege fles'+(x.n===1?'':'sen')+' van '+x.s+' ml');if($('ebBox'))ebRender()}catch{}}
+(function(){const a=lmAdd;lmAdd=function(){const n=liquids.length,r=a.apply(this,arguments);if(liquids.length>n)ebUsed(liquids[0]);return r};
+ const b=addLiquidFromBatch;addLiquidFromBatch=function(){const n=liquids.length,r=b.apply(this,arguments);if(liquids.length>n)ebUsed(liquids[0]);return r};
+ const c=repData;repData=function(s){const D=c.apply(this,arguments);if(s==='order'&&D){ebLoad().l.filter(x=>x.n<=x.min).forEach(x=>D.rows.push(['Lege flessen','Lege fles '+x.s+' ml',String(x.n),'','']))}return D};
+ const d=ntItems;ntItems=function(){const a=d.apply(this,arguments);try{ebLoad().l.filter(x=>x.n<=x.min).forEach(x=>a.push({key:'eb:'+x.s+':'+x.n,t:'Lege flessen bijna op',b:x.s+' ml: nog '+x.n+' stuks.'}))}catch{}return a};})();
+
+/* --- 2. Proefalarm --- */
+function tasteCfg(){const o=load('vape_taste_at',null);return o&&o.time?o:{on:0,time:'19:00'}}
+function tasteAt(b){const end=steepEnd(b),c=tasteCfg();if(!c.on)return end;const p=String(c.time).split(':').map(Number),d=new Date(end);d.setHours(p[0]||0,p[1]||0,0,0);if(d.getTime()<end)d.setDate(d.getDate()+1);return d.getTime()}
+function tasteFmt(t){const d=new Date(t);return d.toLocaleDateString('nl-BE',{weekday:'short',day:'numeric',month:'short'})+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function tasteRender(){const el=$('tsBox');if(!el)return;const c=tasteCfg(),T=tasteCfg;
+ const L=steep.filter(b=>!b.notified).map(b=>({b,at:tasteAt(b)})).sort((x,y)=>x.at-y.at);
+ el.innerHTML='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="tsOn" '+(c.on?'checked':'')+' onchange="tasteSet()"> Melden op mijn proefmoment</label><input type="time" id="tsTime" value="'+esc(c.time)+'" onchange="tasteSet()"></div>'
+  +'<p class="note">'+(c.on?'Je krijgt de melding op het eerstvolgende proefmoment nadat een steep klaar is, niet midden in de nacht.':'Staat uit: je krijgt de melding zodra de steeptijd voorbij is. Zet aan om te melden op een vast tijdstip.')+'</p>'
+  +(L.length?L.map(x=>'<div class="rr"><span>'+esc(x.b.name)+'</span><span class="rv">'+(c.on?'proeven: ':'klaar: ')+tasteFmt(x.at)+'</span></div>').join(''):'<p class="note">Geen lopende steeps.</p>')}
+function tasteSet(){store('vape_taste_at',{on:$('tsOn').checked?1:0,time:$('tsTime').value||'19:00'});tasteRender();try{if(typeof natSync==='function')natSync()}catch{}}
+(function(){const o=natEvents;natEvents=function(items){const ev=o.apply(this,arguments);try{steep.filter(b=>!b.notified).forEach(b=>{const at=tasteAt(b);if(at>Date.now()+5e3)ev.push({key:'steep:'+b.id+':'+at,at,t:'⏳ Klaar om te proeven',b:b.name,act:'pods'})})}catch{}return ev}})();
+
+/* --- 3. Importeren --- */
+const IMP={rows:[],head:[],kind:'aroma',map:{}};
+const IMPF={aroma:[['name','Naam',/naam|name|aroma|smaak|product|flavou?r/i],['brand','Merk',/merk|brand|fabrikant|maker/i],['ml','Voorraad (ml)',/voorraad|stock|inhoud|ml|rest|quantity|qty/i],['size','Fles (ml)',/fles|size|volume|bottle|grootte/i],['price','Prijs',/prijs|price|kost|cost/i],['rec','Aanbevolen %',/aanbevolen|rec|dosering|%|percent/i],['room','Kamer',/kamer|room|locatie|location/i],['case','Koffer/lade',/koffer|case|lade|drawer|box/i]],
+ recipe:[['name','Naam',/naam|name|recept|recipe/i],['ml','Volume (ml)',/volume|ml|inhoud|size/i],['nic','Nicotine (mg/ml)',/nic|mg/i],['vg','VG %',/vg/i],['arom','Aroma\'s (A 5; B 3)',/aroma|flavou?r|ingredi|smaken|flavors/i]]};
+function impKind(k){IMP.kind=k;impGuess();impRender()}
+function impGuess(){IMP.map={};const used={};IMPF[IMP.kind].forEach(([k,n,re])=>{const i=IMP.head.findIndex((h,j)=>!used[j]&&re.test(h));if(i>=0){IMP.map[k]=i;used[i]=1}})}
+function xiParse(t){const R=csvParse(t).filter(r=>r.some(c=>String(c).trim()));if(R.length<2)return toast('⚠️ Ik vind geen rijen. De eerste regel moet kolomnamen bevatten.');IMP.head=R[0].map(x=>String(x).trim());IMP.rows=R.slice(1);impGuess();impRender()}
+function impFile(inp){const f=inp.files&&inp.files[0];if(!f)return;if(/\.xlsx?$/i.test(f.name)){inp.value='';return toast('Excel: kies in Excel "Opslaan als" → CSV en laad dat bestand')}const r=new FileReader();r.onload=()=>{$('impTxt').value=String(r.result);xiParse(String(r.result))};r.readAsText(f);inp.value=''}
+function impRender(){const el=$('impMap');if(!el)return;if(!IMP.rows.length){el.innerHTML='';return}
+ const opt=(sel)=>'<option value="">(niet gebruiken)</option>'+IMP.head.map((h,i)=>'<option value="'+i+'"'+(sel===i?' selected':'')+'>'+esc(h||'kolom '+(i+1))+'</option>').join('');
+ el.innerHTML='<div class="fg"><label>Wat importeer je?</label><select onchange="impKind(this.value)"><option value="aroma"'+(IMP.kind==='aroma'?' selected':'')+'>Aroma\'s</option><option value="recipe"'+(IMP.kind==='recipe'?' selected':'')+'>Recepten</option></select></div>'
+  +IMPF[IMP.kind].map(([k,n])=>'<div class="fg"><label>'+n+'</label><select onchange="IMP.map[\''+k+'\']=this.value===\'\'?undefined:+this.value;impPrev()">'+opt(IMP.map[k])+'</select></div>').join('')
+  +'<div id="impPrev"></div><button class="b1" onclick="xiGo()">⬇️ Importeren</button>';impPrev()}
+function impCell(r,k){const i=IMP.map[k];return i==null?'':String(r[i]==null?'':r[i]).trim()}
+function impItems(){const K=IMP.kind;return IMP.rows.map(r=>{
+ if(K==='aroma'){let n=impCell(r,'name'),b=impCell(r,'brand');if(!n)return null;if(b&&!n.toLowerCase().startsWith(b.toLowerCase()))n=b+' - '+n;const o={name:n,ml:v6n(impCell(r,'ml')),size:v6n(impCell(r,'size')),price:v6n(impCell(r,'price'))},rc=v6n(impCell(r,'rec')),ro=impCell(r,'room'),cs=impCell(r,'case');if(rc>0)o.rec=rc;if(ro)o.room=ro;if(cs)o.case=cs;if(!o.size&&o.ml)o.size=o.ml;return o}
+ const n=impCell(r,'name');if(!n)return null;const fl=impCell(r,'arom').split(/[;|\n]+/).map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(.*?)[\s:=(]*([0-9]+(?:[.,][0-9]+)?)\s*%?\)?$/);return m?{name:m[1].trim(),pct:v6n(m[2])}:{name:s,pct:0}}).filter(f=>f.name);
+ return{name:n,targetMl:v6n(impCell(r,'ml'),60)||60,targetNic:v6n(impCell(r,'nic')),targetVg:v6n(impCell(r,'vg'),70)||70,flavors:fl}}).filter(Boolean)}
+function impPrev(){const el=$('impPrev');if(!el)return;const L=impItems();el.innerHTML='<p class="note"><b>'+L.length+'</b> '+(IMP.kind==='aroma'?'aroma\'s':'recepten')+' gevonden. Voorbeeld:</p>'+L.slice(0,4).map(x=>'<div class="rr"><span>'+esc(x.name)+'</span><span class="rv">'+(IMP.kind==='aroma'?(x.ml||0)+' ml':x.flavors.length+' aroma\'s')+'</span></div>').join('')}
+function xiGo(){const L=impItems();if(!L.length)return toast('⚠️ Niets om te importeren: koppel minstens de kolom Naam');undoPush('Import');let add=0,skip=0;
+ if(IMP.kind==='aroma'){const have=new Set(inventory.map(i=>String(i.name).toLowerCase()));L.forEach((x,k)=>{if(have.has(x.name.toLowerCase())){skip++;return}have.add(x.name.toLowerCase());inventory.push(Object.assign({id:Date.now()+k},x));add++});store('vape_inv_master',inventory);try{renderInventory()}catch{}}
+ else{const have=new Set(saved.map(i=>String(i.name).toLowerCase()));L.forEach((x,k)=>{if(have.has(x.name.toLowerCase())){skip++;return}have.add(x.name.toLowerCase());saved.push(Object.assign({id:Date.now()+k,nicType:nicType},x));add++});store('vape_saved_recipes',saved);try{renderSaved()}catch{}}
+ toast('⬇️ '+add+' geïmporteerd'+(skip?', '+skip+' overgeslagen (stonden er al)':''));IMP.rows=[];$('impTxt').value='';impRender()}
+
+/* --- 4. Terugrekenen --- */
+function trA(){const V=v6n($('trV').value),nic=v6n($('trNic').value),vg=v6n($('trVg').value,70),ap=v6n($('trAp').value),bm=v6n($('trBm').value,20)||20,bv=v6n($('trBv').value,50);
+ const el=$('trOutA');if(!(V>0)){el.innerHTML='<p class="note">Vul het volume in.</p>';return null}
+ const nicMl=nic>0?V*nic/bm:0,aMl=V*ap/100,vgMl=V*vg/100-nicMl*bv/100,pgMl=V-nicMl-aMl-vgMl,r=(n,v)=>'<div class="rr"><span>'+n+'</span><span class="rv">'+Math.max(0,v).toFixed(2)+' ml</span></div>';
+ el.innerHTML=r('Nicotinebase ('+bm+' mg/ml, '+bv+'% VG)',nicMl)+r('Aroma ('+ap+'%)',aMl)+r('VG',vgMl)+r('PG',pgMl)+((vgMl<-.005||pgMl<-.005)?'<div class="sub" style="color:var(--am)">⚠️ Dit klopt niet met je basis: VG of PG komt negatief uit.</div>':'<div class="sub">Schatting uit je invoer. Wijkt je echte recept af, pas dan de basis aan.</div>');return{V,nic,vg,ap,bm,bv}}
+function trToRecipe(){const a=trA();if(!a)return;$('lmMl').value=a.V;$('lmV').value=a.V;$('lmNic').value=a.nic;$('lmVg').value=a.vg;$('lmBm').value=a.bm;$('lmBv').value=a.bv;LM.rows=[{name:'Aroma',pct:String(a.ap)}];lmRowsRender();lmCalc();toast('✅ Overgenomen in "Liquid toevoegen"');try{$('lmCard').scrollIntoView({behavior:'smooth'})}catch{}}
+const TRB=[{n:'Shortfill',ml:50,vg:70,nic:0,ar:1},{n:'Nicshot',ml:10,vg:50,nic:18,ar:0}];
+function trBRender(){$('trRows').innerHTML=TRB.map((x,i)=>'<div class="it" style="gap:6px;flex-wrap:wrap;align-items:center"><input value="'+esc(x.n)+'" style="width:96px" onchange="TRB['+i+'].n=this.value"><input type="number" step="any" value="'+x.ml+'" style="width:64px" onchange="TRB['+i+'].ml=v6n(this.value);trB()"><span class="sub">ml</span><input type="number" step="any" value="'+x.vg+'" style="width:56px" onchange="TRB['+i+'].vg=v6n(this.value);trB()"><span class="sub">%VG</span><input type="number" step="any" value="'+x.nic+'" style="width:56px" onchange="TRB['+i+'].nic=v6n(this.value);trB()"><span class="sub">mg</span><label class="sub"><input type="checkbox" '+(x.ar?'checked':'')+' onchange="TRB['+i+'].ar=this.checked?1:0;trB()"> aroma</label><button class="b2 sm" onclick="TRB.splice('+i+',1);trBRender();trB()">🗑️</button></div>').join('');trB()}
+function trB(){const T=TRB.reduce((a,x)=>a+x.ml,0),el=$('trOutB');if(!(T>0)){el.innerHTML='';return}const vg=TRB.reduce((a,x)=>a+x.ml*x.vg/100,0),nic=TRB.reduce((a,x)=>a+x.ml*x.nic,0),ar=TRB.reduce((a,x)=>a+(x.ar?x.ml:0),0);
+ el.innerHTML='<div class="rr"><span>Totaal</span><span class="rv">'+T.toFixed(1)+' ml</span></div><div class="rr"><span>Nicotine</span><span class="rv">'+(nic/T).toFixed(2)+' mg/ml</span></div><div class="rr"><span>VG / PG</span><span class="rv">'+(vg/T*100).toFixed(1)+' / '+(100-vg/T*100).toFixed(1)+'</span></div><div class="sub">Rij met "aroma" aan telt als smaakproduct (shortfill bevat aroma al; de aromaconcentratie zelf ken je dan niet).</div>'}
+
+/* --- 5. Wegen --- */
+function wgFill(){const s=$('wgSel');if(!s)return;const cur=s.value;s.innerHTML='<option value="">Kies een aroma</option>'+inventory.map((it,i)=>it.wish?'':'<option value="'+i+'">'+esc(it.name)+'</option>').join('');s.value=cur;wgCalc()}
+function wgIt(){const i=$('wgSel').value;return i===''?null:inventory[+i]}
+function wgDens(it){return +it.dens>0?+it.dens:D.FL}
+function wgCalc(){const it=wgIt(),el=$('wgOut');if(!el)return;if(!it){el.innerHTML='';return}const tare=$('wgTare').value===''?(+it.tare||0):v6n($('wgTare').value),g=v6n($('wgG').value);
+ if(document.activeElement!==$('wgTare')&&$('wgTare').dataset.it!==String(it.id)){$('wgTare').value=it.tare||'';$('wgTare').dataset.it=String(it.id)}
+ if(!(g>0)){el.innerHTML='<p class="note">Dichtheid: '+wgDens(it)+' g/ml'+(it.dens?'':' (standaard)')+'. Weeg de volle fles incl. dop en vul het gewicht in.</p>';return}
+ const ml=Math.max(0,(g-tare)/wgDens(it));el.innerHTML='<div class="rr"><span>Inhoud</span><span class="rv">'+ml.toFixed(1)+' ml</span></div><div class="rr"><span>Nu in de app</span><span class="rv">'+(+it.ml||0)+' ml ('+(ml-(+it.ml||0)>=0?'+':'')+(ml-(+it.ml||0)).toFixed(1)+')</span></div>'+(tare>0?'':'<div class="sub" style="color:var(--am)">⚠️ Geen tarra: weeg ook een lege fles en sla die op.</div>')}
+function wgSaveTare(){const it=wgIt();if(!it)return toast('Kies eerst een aroma');const t=v6n($('wgTare').value);if(!(t>0))return toast('⚠️ Vul het gewicht van de lege fles in');undoPush('Tarra');it.tare=t;store('vape_inv_master',inventory);toast('✅ Tarra opgeslagen: '+t+' g');wgCalc()}
+function wgApply(){const it=wgIt();if(!it)return toast('Kies eerst een aroma');const tare=v6n($('wgTare').value)||(+it.tare||0),g=v6n($('wgG').value);if(!(g>0))return toast('⚠️ Vul het gewicht in');const ml=+Math.max(0,(g-tare)/wgDens(it)).toFixed(1);undoPush('Voorraad gewogen');it.ml=ml;if(tare>0)it.tare=tare;store('vape_inv_master',inventory);try{renderInventory()}catch{}toast('⚖️ Voorraad gezet op '+ml+' ml');$('wgG').value='';wgCalc()}
+
+/* --- 6. Smaakquiz --- */
+const QZ=[['Wat drink je het liefst?',[['Limonade of vruchtensap',{fruit:2,fris:1}],['Koffie of thee',{drank:2,tabak:1}],['Milkshake of chocomelk',{romig:2,zoet:1}],['Cola of energydrank',{drank:2,zoet:1}]]],
+ ['Welk dessert kies je?',[['Fruitsalade of sorbet',{fruit:2,fris:1}],['Custard of vanillepudding',{romig:2}],['Taart of koekjes',{bakkerij:2,zoet:1}],['Chocolade of karamel',{zoet:2,romig:1}]]],
+ ['Wat ruik je graag?',[['Een fruitmand',{fruit:2}],['Verse bakkerij',{bakkerij:2}],['Een sigarenwinkel of houtrook',{tabak:2}],['Frisse munt of bergwind',{fris:2}]]],
+ ['Hoe zoet mag het zijn?',[['Liefst zoet',{zoet:2,fruit:1}],['Een beetje zoet',{romig:1,bakkerij:1}],['Niet zoet',{tabak:1,drank:1}],['Fris in plaats van zoet',{fris:2}]]],
+ ['Hoe wil je de damp voelen?',[['Koel en prikkelend',{fris:2}],['Zacht en romig',{romig:2}],['Vol en rijk',{tabak:1,drank:1,zoet:1}],['Sappig en licht',{fruit:2}]]],
+ ['Welk ontbijt past bij je?',[['Yoghurt met fruit',{fruit:1,romig:1}],['Pannenkoek of wafel',{bakkerij:2,zoet:1}],['Koffie en een sigaret-gevoel, gewoon rustig',{tabak:1,drank:2}],['Ik sla het over',{fris:1}]]],
+ ['Welk snoep pak je?',[['Zure of fruitige gummies',{fruit:2,zoet:1}],['Drop of menthol',{fris:2}],['Toffee of fudge',{zoet:2,romig:1}],['Geen snoep',{tabak:1,drank:1}]]],
+ ['Welk seizoen voelt als jij?',[['Zomer',{fruit:2,fris:1}],['Herfst',{bakkerij:1,tabak:1,drank:1}],['Winter',{romig:1,zoet:1,bakkerij:1}],['Lente',{fris:1,fruit:1}]]],
+ ['Welke avond-drank?',[['Cocktail of mocktail',{drank:2,fruit:1}],['Warme chocomelk',{romig:1,zoet:2}],['Whisky of rum-gevoel',{tabak:1,drank:2}],['IJsthee of water met munt',{fris:2,drank:1}]]],
+ ['Wat zoek je in een vape?',[['Verrassing en variatie',{fruit:1,drank:1,bakkerij:1}],['Een vertrouwde klassieker',{tabak:2}],['Een toetje',{romig:1,bakkerij:1,zoet:1}],['Een verfrissende kick',{fris:2,fruit:1}]]]];
+const QS={i:0,sc:{}};
+function qzRender(){const el=$('qzBox');if(!el)return;if(QS.i>=QZ.length){const top=Object.entries(QS.sc).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>0).slice(0,3).map(x=>x[0]);QS.top=top;
+  catData();const rec=[];top.forEach(c=>{let n=0;CATL.forEach((e,idx)=>{if(n>=4||e.a)return;const w=catOf(e.n);if(!w||(w[c]||0)<.5)return;if(invFind2(e.v==='X'?'':e.v,e.k)>=0||rec.some(r=>r.idx===idx))return;rec.push({idx,e,c});n++})});
+  el.innerHTML='<div class="sub"><b>Jouw smaakprofiel:</b> '+top.map(c=>(CATS.find(x=>x[0]===c)||[0,c,''])[2]+' '+CN[c]).join(' · ')+'</div>'+(rec.length?'<p class="note">Aroma\'s uit de catalogus die je nog niet hebt:</p>'+rec.map(r=>'<div class="it" style="gap:8px;align-items:center"><span style="flex:1">'+esc(r.e.d)+' <span class="sub">'+CN[r.c]+'</span></span><button class="b2 sm" onclick="catAdd('+r.idx+');qzRender()">➕ Wensenlijst</button></div>').join(''):'<p class="note">Je hebt al veel uit deze profielen. Probeer een ander profiel.</p>')
+   +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="b1 sm" onclick="qzGen()">🧪 Maak startrecept</button><button class="b2 sm" onclick="QS.i=0;QS.sc={};qzRender()">↺ Opnieuw</button></div>';return}
+ const q=QZ[QS.i];el.innerHTML='<div class="sub">Vraag '+(QS.i+1)+' van '+QZ.length+'</div><p><b>'+q[0]+'</b></p>'+q[1].map((o,k)=>'<button class="b2" style="display:block;width:100%;text-align:left;margin:4px 0" onclick="qzPick('+k+')">'+o[0]+'</button>').join('')}
+function qzPick(k){const o=QZ[QS.i][1][k][1];Object.keys(o).forEach(c=>QS.sc[c]=(QS.sc[c]||0)+o[c]);QS.i++;qzRender()}
+function qzGen(){try{tasteSel.clear();(QS.top||[]).slice(0,3).forEach(c=>tasteSel.add(c));store('vape_taste',[...tasteSel]);switchTab('calc');genGo(0)}catch(e){toast('Kon het startrecept niet maken')}}
+
+/* --- kaarten plaatsen --- */
+function v680Init(){
+ v6card('sec-g-inv-manage','ebCard','🍼 Lege flessen','<p class="note">Hou je lege flessen bij voor hergebruik. Bij elke nieuwe liquid gaat er automatisch een af (zelfde grootte). Onder het minimum krijg je een melding en komt het op je bestellijst.</p><div id="ebWarn" class="sub" style="color:var(--am)"></div><div id="ebBox"></div><div style="display:flex;gap:6px;margin-top:8px"><input id="ebS" type="number" inputmode="numeric" placeholder="Nieuwe grootte (ml)" style="flex:1"><button class="b2 sm" onclick="ebNew()">➕</button></div>');
+ v6card('sec-steep','tsCard','🕖 Proefmoment','<div id="tsBox"></div>');
+ v6card('sec-g-inv-manage','impCard','⬇️ Importeren uit andere app of Excel','<p class="note">Plak je lijst of kies een CSV-bestand. De eerste regel moet kolomnamen hebben. Uit Excel: Opslaan als CSV. Dubbels (zelfde naam) sla ik over. Je kunt het ongedaan maken.</p><textarea id="impTxt" rows="4" placeholder="Naam;Merk;ml;Prijs&#10;Strawberry;Capella;30;4,5" style="width:100%"></textarea><div style="display:flex;gap:6px;margin:6px 0;flex-wrap:wrap"><button class="b2 sm" onclick="xiParse($(\'impTxt\').value)">🔍 Lezen</button><label class="b2 sm" style="cursor:pointer">📂 Bestand<input type="file" accept=".csv,.txt,.tsv,.xlsx,.xls" style="display:none" onchange="impFile(this)"></label></div><div id="impMap"></div>');
+ v6card('sec-g-inv-manage','wgCard','⚖️ Aroma wegen','<p class="note">Weeg de fles op een keukenweegschaal, de app rekent het om naar ml met de dichtheid van het aroma. Sla eerst één keer het gewicht van de lege fles op (tarra).</p><div class="fg"><label>Aroma</label><select id="wgSel" onchange="wgCalc()"></select></div><div class="fg"><label>Gewicht lege fles (g)</label><input id="wgTare" type="number" step="any" inputmode="decimal" oninput="wgCalc()"></div><div class="fg"><label>Gewicht volle fles (g)</label><input id="wgG" type="number" step="any" inputmode="decimal" oninput="wgCalc()"></div><div id="wgOut"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="b2 sm" onclick="wgSaveTare()">💾 Tarra opslaan</button><button class="b1 sm" onclick="wgApply()">✅ Voorraad bijwerken</button></div>');
+ v6card('sec-g-insights-taste','qzCard','🎯 Smaakquiz','<p class="note">10 vragen. Daarna stel ik aroma\'s voor die je nog niet hebt.</p><div id="qzBox"></div>');
+ const lm=$('lmCard');if(lm&&!$('terugCard'))lm.parentNode.insertAdjacentHTML('beforeend','<div class="card" id="terugCard"><div class="ch"><span class="ct">🔁 Recept terugrekenen</span></div><p class="note"><b>A.</b> Je kent het eindresultaat van een flesje maar niet het recept:</p><div class="g2"><div class="fg"><label>Volume (ml)</label><input id="trV" type="number" step="any" value="60" oninput="trA()"></div><div class="fg"><label>Nicotine (mg/ml)</label><input id="trNic" type="number" step="any" value="3" oninput="trA()"></div><div class="fg"><label>VG %</label><input id="trVg" type="number" step="any" value="70" oninput="trA()"></div><div class="fg"><label>Aroma %</label><input id="trAp" type="number" step="any" value="8" oninput="trA()"></div><div class="fg"><label>Nicbase (mg/ml)</label><input id="trBm" type="number" step="any" value="20" oninput="trA()"></div><div class="fg"><label>Nicbase VG %</label><input id="trBv" type="number" step="any" value="50" oninput="trA()"></div></div><div id="trOutA"></div><button class="b2 sm" onclick="trToRecipe()">➡️ Gebruik in "Liquid toevoegen"</button><p class="note" style="margin-top:12px"><b>B.</b> Je kent de hoeveelheden (bv. shortfill + nicshot) en wil de etiketwaarden:</p><div id="trRows"></div><button class="b2 sm" onclick="TRB.push({n:\'Extra\',ml:10,vg:50,nic:0,ar:0});trBRender()">➕ Rij</button><div id="trOutB"></div></div>');
+ trA();trBRender();wgFill();ebRender();tasteRender();qzRender();
+ ghAdd('inv','manage',()=>{ebRender();wgFill()});ghAdd('liq','steep',tasteRender);ghAdd('insights','taste',qzRender)}
+v680Init();
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
