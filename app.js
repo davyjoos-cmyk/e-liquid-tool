@@ -4522,6 +4522,38 @@ function v690Init(){const c=$('lmCard');if(!c||$('lmBrand'))return;
  v69Collapse();v69WlFill();v69Post();
  ghAdd('liq','liq',()=>{v69SzRender();v69Prog();v69WlFill();v69TplRender()})}
 v690Init();
+
+/* ===== v7.0.0: nicotinemix per liquid, aroma hernoemen, namen koppelen ===== */
+/* --- aroma hernoemen (werkt door in recepten, liquids en logboek) --- */
+function v70Persist(){store('vape_saved_recipes',saved);store('vape_log',log);store('vape_liquids',liquids);store('vape_inv_master',inventory)}
+function v70Rename(i){const it=inventory[i],el=$('v70rn');if(!it||!el)return;const n=el.value.trim();if(!n)return toast('⚠️ Geef een naam');if(n===it.name)return toast('Dat is al de naam');
+ const dup=inventory.find((x,k)=>k!==i&&akey(x.name)===akey(n));if(dup)return toast('⚠️ Er staat al een aroma "'+dup.name+'". Voeg ze samen via Dubbelen opsporen.');
+ undoPush('Aroma hernoemd (backup)');const o=it.name;renameAroma(o,n);it.name=n;v70Persist();try{renderFlavors();calculate()}catch{}renderInventory();toast('✏️ "'+o+'" is nu "'+n+'". Recepten en liquids zijn mee aangepast.')}
+function v70Post(){try{if(typeof editIdx!=='number'||editIdx<0||!inventory[editIdx]||$('v70rn'))return;const b=[...$('inv').querySelectorAll('input[onchange]')].find(x=>(x.getAttribute('onchange')||'').indexOf('setInvF('+editIdx+",'brand'")===0);if(!b)return;
+ b.closest('.fg').insertAdjacentHTML('beforebegin','<div class="fg" style="margin-top:8px"><label>Naam wijzigen</label><div style="display:flex;gap:6px"><input id="v70rn" type="text" value="'+esc(inventory[editIdx].name)+'" style="flex:1" autocomplete="off"><button class="b2 sm" onclick="v70Rename('+editIdx+')">✏️ Hernoemen</button></div><div class="sub">Werkt door in je recepten, liquids en logboek.</div></div>')}catch(e){}}
+(function(){const o=renderInventory;renderInventory=function(){const r=o.apply(this,arguments);v70Post();return r}})();
+
+/* --- onbekende aroma-namen koppelen (in Zelfcontrole) --- */
+const V70={U:[]};
+function v70Unknown(){const miss={};const add=f=>{if(f&&f.name&&!findInv(f.name))miss[f.name]=1};saved.forEach(r=>(r.flavors||[]).forEach(add));liquids.forEach(l=>{if(!l.ready)(l.flavors||[]).forEach(add)});
+ return Object.keys(miss).map(n=>{const k=akey(n),c=inventory.filter(i=>{const a=akey(i.name);return a&&k&&(a===k||(k.length>=4&&a.length>=4&&(a.includes(k)||k.includes(a))))}).slice(0,3);return{n,c:c.map(x=>x.name)}})}
+function v70Map(u,c){const x=V70.U[u];if(!x||!x.c[c])return;undoPush('Aroma-naam gekoppeld (backup)');renameAroma(x.n,x.c[c]);v70Persist();try{renderFlavors();calculate();renderSaved();renderLiquids()}catch{}toast('🔗 "'+x.n+'" gekoppeld aan "'+x.c[c]+'"');scShow()}
+(function(){const o=scShow;scShow=function(){const r=o.apply(this,arguments);try{const el=$('zcBox');if(!el)return r;V70.U=v70Unknown();const L=V70.U.filter(x=>x.c.length);if(L.length)el.insertAdjacentHTML('beforeend','<div class="sub" style="margin-top:10px"><b>🔗 Namen koppelen</b></div><p class="note">Deze namen staan in recepten of liquids maar niet in je voorraad. Als ze eigenlijk hetzelfde aroma zijn, koppel je ze hier. Dat past de naam in alle recepten en liquids aan.</p>'+L.map(x=>{const u=V70.U.indexOf(x);return'<div class="it" style="flex-direction:column;align-items:stretch;gap:6px"><b style="font-size:.85rem">'+esc(x.n)+'</b>'+x.c.map((c,j)=>'<button class="b2 sm" onclick="v70Map('+u+','+j+')">→ '+esc(c)+'</button>').join('')+'</div>'}).join(''));return r}catch(e){return r}}})();
+
+/* --- nicotinemix: tweede nicotinebase --- */
+(function(){const o=lmRecipe;lmRecipe=function(){const r=o.apply(this,arguments),mx=$('lmMx');if(!mx||!mx.checked||!(r.nic>0))return r;
+ const bm2=Math.max(.1,v6n($('lmBm2').value,20)),bv2=Math.min(100,Math.max(0,v6n($('lmBv2').value,50))),sh=Math.min(100,Math.max(0,v6n($('lmSh').value,50)))/100,n1=r.V*r.nic*(1-sh)/r.bm,n2=r.V*r.nic*sh/bm2;
+ r.nicMl1=n1;r.nicMl2=n2;r.nicMl=n1+n2;r.vgMl=r.V*r.vg/100-(n1*r.bv/100+n2*bv2/100);r.pgMl=r.V-r.nicMl-r.aSum-r.vgMl;r.mix={t2:$('lmNt2').value,bm2,bv2,sh};return r}})();
+(function(){const o=lmCalc;lmCalc=function(){const r=o.apply(this,arguments);try{const mx=$('lmMx');if(!mx||!mx.checked)return r;const q=lmRecipe();if(!q.mix||!(q.V>0))return r;const el=$('lmOut'),rows=[...el.querySelectorAll('.rr')],nr=rows.find(x=>/^Nicotinebase/.test(x.textContent));if(!nr)return r;
+  const dens=v=>(v/100)*D.VG+(1-v/100)*D.PG,row=(n,ml,d)=>'<div class="rr"><span>'+n+'</span><span class="rv">'+Math.max(0,ml).toFixed(2)+' ml · '+(Math.max(0,ml)*d).toFixed(2)+' g</span></div>',tn=t=>t==='salts'?'nic salt':'freebase';
+  nr.outerHTML=row('Nicotinebase 1: '+tn(LM.nt)+' ('+q.bm+' mg/ml)',q.nicMl1,dens(q.bv))+row('Nicotinebase 2: '+tn(q.mix.t2)+' ('+q.mix.bm2+' mg/ml)',q.nicMl2,dens(q.mix.bv2))}catch(e){}return r}})();
+(function(){const o=lmAdd;lmAdd=function(){const mx=$('lmMx'),on=!!(mx&&mx.checked),q=on?lmRecipe():null,n=liquids.length,r=o.apply(this,arguments);
+ if(on&&q&&q.mix&&liquids.length>n){const l=liquids[0];l.nt2=q.mix.t2;l.nb2={mg:q.mix.bm2,vg:q.mix.bv2,share:Math.round(q.mix.sh*100)};if(l.rcp){l.rcp.nicMl1=+q.nicMl1.toFixed(3);l.rcp.nicMl2=+q.nicMl2.toFixed(3)}svLiq();mx.checked=false;try{renderLiquids()}catch{}}return r}})();
+(function(){const o=v69Pass;v69Pass=function(l){if(V69.nt&&l.nt2){const s=V69.nt;V69.nt='';let ok;try{ok=o(l)}finally{V69.nt=s}return ok&&((l.nt==='salts'?'salts':'freebase')===s||l.nt2===s)}return o(l)}})();
+(function(){const o=renderLiquids;renderLiquids=function(){const r=o.apply(this,arguments);try{[...$('liqs').children].forEach(it=>{if(!it.classList.contains('it'))return;const m=(it.innerHTML.match(/v69Upd\((\d+),/)||[])[1],l=m==null?null:liquids[+m];if(l&&l.nt2){const sp=it.querySelector('div>div.sub');if(sp)sp.insertAdjacentHTML('beforeend',' · 🧂 mix: '+(l.nt==='salts'?'salt':'freebase')+' + '+(l.nt2==='salts'?'salt':'freebase')+' ('+l.nb2.share+'% uit base 2)')}})}catch(e){}return r}})();
+function v700Init(){const c=$('lmCard');if(!c||$('lmMx'))return;const g=$('lmBm').closest('.g2');
+ g.insertAdjacentHTML('afterend','<details style="margin:6px 0"><summary class="sub" style="cursor:pointer">🧪 Mix van twee nicotinebases (freebase + nic salt)</summary><label style="display:flex;gap:8px;align-items:center;font-size:.82rem;margin:6px 0"><input type="checkbox" id="lmMx" style="width:auto" onchange="lmCalc()"> Gebruik een tweede nicotinebase</label><div class="g2"><div class="fg"><label>Type base 2</label><select id="lmNt2" onchange="lmCalc()"><option value="salts">Nic salt</option><option value="freebase">Freebase</option></select></div><div class="fg"><label>Sterkte base 2 (mg/ml)</label><input type="number" id="lmBm2" value="20" step="0.5" inputmode="decimal" oninput="lmCalc()"></div><div class="fg"><label>VG % van base 2</label><input type="number" id="lmBv2" value="50" inputmode="decimal" oninput="lmCalc()"></div><div class="fg"><label>Aandeel nicotine uit base 2 (%)</label><input type="number" id="lmSh" value="50" inputmode="decimal" oninput="lmCalc()"></div></div><p class="note">Het type van base 1 kies je met de knoppen Freebase / Nic Salt hierboven.</p></details>')}
+v700Init();
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
