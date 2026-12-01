@@ -50,7 +50,7 @@ function calcNow(){$('vgSlider').value=num('targetVg');
  const c=calc();$('ratio').textContent=`${c.vg}VG / ${c.pg}PG`;
  let cost=c.nicMl*price.nic/10+c.vgMl*price.vg/1000+c.pgMl*price.pg/1000+c.mixMl*(c.mixVgPct/100*price.vg+(1-c.mixVgPct/100)*price.pg)/1000+c.bCost;
  flavors.forEach(f=>{const L=findInv(f.name);cost+=c.ml*Math.max(0,+f.pct||0)/100*(L&&L.price&&L.size?L.price/L.size:P.fl)});
- const it=blend.filter(x=>x.ml>0&&liq(x.id)).map(x=>{const L=liq(x.id),v=L.vg/100;return['var(--pk)',`🍶 ${esc(L.name)}`,x.ml,D.VG*v+D.PG*(1-v)]});if(c.nicMl>0)it.push(['var(--pu)',`Nic ${nicType==='salts'?'Salt':'Freebase'} ${c.bm}mg · ${(c.nicMl/10).toFixed(1)}×10ml`,c.nicMl,D.NIC]);
+ const it=blend.filter(x=>x.ml>0&&liq(x.id)).map(x=>{const L=liq(x.id),v=L.vg/100;return['var(--pk)',`🍶 ${esc(L.name)}`,x.ml,D.VG*v+D.PG*(1-v)]});if(c.nicMl>0){if(c.nm)c.nm.forEach(p=>it.push(['var(--pu)',`Nic ${p.t==='salts'?'Salt':'Freebase'} ${p.mg}mg · ${(p.ml/10).toFixed(1)}×10ml`,p.ml,D.NIC]));else it.push(['var(--pu)',`Nic ${nicType==='salts'?'Salt':'Freebase'} ${c.bm}mg · ${(c.nicMl/10).toFixed(1)}×10ml`,c.nicMl,D.NIC])}
  flavors.forEach(f=>it.push(['var(--am)',`${esc(f.name||'Aroma')} (${f.pct}%${' · '+flDr(f)+' dr'}${aVg(f.name)>=1?' · VG':aVg(f.name)>0?' · '+Math.round(aVg(f.name)*100)+'% VG':''})`,c.ml*Math.max(0,+f.pct||0)/100,(+(findInv(f.name)||{}).dens>0?+findInv(f.name).dens:D.FL)]));
  const base=[...(c.mixMl>0?[['var(--tl)',`Premix ${c.mixVgPct}VG/${100-c.mixVgPct}PG`,c.mixMl,D.VG*c.mixVgPct/100+D.PG*(1-c.mixVgPct/100)]]:[]),['var(--ok)','VG',c.vgMl,D.VG],['var(--ac)','PG',c.pgMl,D.PG]],G=mode==='g',all=it.concat(G?base.slice().sort((a,b)=>rk(a[1])-rk(b[1])):base);let cum=0;
  $('res').innerHTML=(G?'<div class="note" style="padding-top:8px">⚖️ Zet de fles op de weegschaal en vul aan tot het cumulatieve gewicht (niet tarreren). Dikke VG als laatste.</div>':'')+all.map(([col,l,ml,d],n)=>{const g=ml*d;cum+=g;return`<div class="rr"${G?' onclick="this.classList.toggle(\'dn\');chk()" style="cursor:pointer"':''}><span style="color:${col};font-weight:700">${G?(n+1)+'. ':''}${l}</span>${G?`<span class="rv" style="color:${col}">+${gf(g)} g <small style="color:var(--mu)">→ ${gf(cum)} g</small></span>`:`<span class="rv" style="color:${col}">${ml.toFixed(2)} ml / ${g.toFixed(2)} g</span>`}</div>`}).join('');
@@ -69,7 +69,7 @@ function calcNow(){$('vgSlider').value=num('targetVg');
  let rsE=false;{const g=steepGuess();if(g>rs){rs=g;rsE=true}}recSteep=rs;
  if(rs)w.push(['i',`⏳ ${rsE?'Geschatte':'Aanbevolen'} steep: ${rs} dagen${rsE?' (op smaakcategorie)':''} (tik om te gebruiken)`]);
  try{recCheck(curRecipe(),1).forEach(x=>w.push([x.l==='e'?'e':'',x.t]))}catch{}
- const nbS=bases.find(b=>b.kind==='nic'&&String(b.id)===$('nicSel').value);if(nbS&&c.nicMl>nbS.ml)w.push(['e',`${esc(nbS.name)}: voorraad ${nbS.ml} ml, nodig ${c.nicMl.toFixed(1)} ml.`]);
+ const nbS=bases.find(b=>b.kind==='nic'&&String(b.id)===$('nicSel').value);{const n1=c.nm?c.nm[0].ml:c.nicMl;if(nbS&&n1>nbS.ml)w.push(['e',`${esc(nbS.name)}: voorraad ${nbS.ml} ml, nodig ${n1.toFixed(1)} ml.`])}
  [['vg',c.vgMl,'VG'],['pg',c.pgMl,'PG']].forEach(([k,v,l])=>{const t=bases.filter(b=>b.kind===k).reduce((a,b)=>a+b.ml,0);if(bases.some(b=>b.kind===k)&&v>t)w.push(['e',`${l}-voorraad onvoldoende: nodig ${v.toFixed(1)} ml, beschikbaar ${t.toFixed(0)} ml.`])});
  if(c.capped)w.push(['i','ℹ️ De voorgemengde base is op: de rest wordt aangevuld met pure VG/PG.']);try{vgChk(c,w)}catch{}
  blend.forEach(x=>{const L=liq(x.id);if(L&&x.ml>L.ml)w.push(['e',`${esc(L.name)}: voorraad ${L.ml} ml, nodig ${x.ml} ml.`])});
@@ -80,9 +80,9 @@ function calcNow(){$('vgSlider').value=num('targetVg');
  updateLabel();
 }
 function roundShots(){const n=num('targetNic'),bm=num('nicBaseMg',20)||20,ml=num('targetMl',60);if(n<=0)return toast('⚠️ Voer eerst nicotine in');const s=Math.max(1,Math.round(ml*n/bm/10)),m=Math.round(s*10*bm/n);$('targetMl').value=m;calculate();toast(`🎯 ${m} ml = ${s} volle shot(s)`)}
-function copySheet(){const c=calc();let t=`${$('recipeName').value}\n${c.ml}ml · ${c.vg}VG/${c.pg}PG · ${c.nic}mg ${nicType}\n\n`;if(c.nic>0)t+=`Nic: ${c.nicMl.toFixed(2)} ml\n`;flavors.forEach(f=>t+=`${f.name}: ${(c.ml*f.pct/100).toFixed(2)} ml\n`);if(c.mixMl>0)t+=`Premix ${c.mixVgPct}VG/${100-c.mixVgPct}PG: ${c.mixMl.toFixed(2)} ml\n`;t+=`VG: ${c.vgMl.toFixed(2)} ml (${(c.vgMl*D.VG).toFixed(2)} g)\nPG: ${c.pgMl.toFixed(2)} ml (${(c.pgMl*D.PG).toFixed(2)} g)`;copy(t,'📋 Mixlijst gekopieerd')}
+function copySheet(){const c=calc();let t=`${$('recipeName').value}\n${c.ml}ml · ${c.vg}VG/${c.pg}PG · ${c.nic}mg ${nicType}\n\n`;if(c.nic>0){if(c.nm)c.nm.forEach(p=>t+=`Nic ${p.t==='salts'?'salt':'freebase'} ${p.mg} mg/ml: ${p.ml.toFixed(2)} ml\n`);else t+=`Nic: ${c.nicMl.toFixed(2)} ml\n`}flavors.forEach(f=>t+=`${f.name}: ${(c.ml*f.pct/100).toFixed(2)} ml\n`);if(c.mixMl>0)t+=`Premix ${c.mixVgPct}VG/${100-c.mixVgPct}PG: ${c.mixMl.toFixed(2)} ml\n`;t+=`VG: ${c.vgMl.toFixed(2)} ml (${(c.vgMl*D.VG).toFixed(2)} g)\nPG: ${c.pgMl.toFixed(2)} ml (${(c.pgMl*D.PG).toFixed(2)} g)`;copy(t,'📋 Mixlijst gekopieerd')}
 
-const curRecipe=()=>({id:Date.now(),name:$('recipeName').value||'Mijn Recept',targetMl:num('targetMl',60),targetNic:num('targetNic',3),targetVg:num('targetVg',70),nicType,dev:recDev.id,watt:recDev.w,flavors:structuredClone(flavors),blend:structuredClone(blend)});
+const curRecipe=()=>({id:Date.now(),name:$('recipeName').value||'Mijn Recept',targetMl:num('targetMl',60),targetNic:num('targetNic',3),targetVg:num('targetVg',70),nicType,dev:recDev.id,watt:recDev.w,flavors:structuredClone(flavors),blend:structuredClone(blend),...(typeof NB2!=='undefined'&&NB2.on?{nb2:{mg1:NB2.mg1,vg1:NB2.vg1,t2:NB2.t2,mg2:NB2.mg2,vg2:NB2.vg2,share:NB2.share}}:{})});
 const saveRecipe=()=>{const r={...curRecipe(),...(recMeta||{})};saved.push(r);store('vape_saved_recipes',saved);toast(`✅ "${r.name}" opgeslagen`);checkBadges();try{const k=recCheck(r);if(k.length)setTimeout(()=>toast('⚠️ '+k.length+' opmerking(en): '+k[0].t.replace(/<[^>]*>/g,'').slice(0,80)),1900)}catch{}};
 let savedLim=50,invLim=100;
 function renderSaved(){renderRecent();CM=costMap();savedSortInit();
@@ -304,7 +304,7 @@ function showAfter(){
  const c=calc(),p=[];
  [['vg',c.vgMl,'VG'],['pg',c.pgMl,'PG']].forEach(([k,v,l])=>{const s=bases.filter(b=>b.kind===k);if(s.length)p.push(`${l} ${Math.max(0,s.reduce((a,b)=>a+b.ml,0)-v).toFixed(0)} ml`)});
  const px=bases.find(b=>b.kind==='mix'&&String(b.id)===$('mixSel').value);if(px)p.push(`premix ${Math.max(0,px.ml-c.mixMl).toFixed(0)} ml`);
- const nb=bases.find(b=>b.kind==='nic'&&String(b.id)===$('nicSel').value);if(nb)p.push(`nic ${Math.max(0,nb.ml-c.nicMl).toFixed(0)} ml`);
+ const nb=bases.find(b=>b.kind==='nic'&&String(b.id)===$('nicSel').value);if(nb)p.push(`nic ${Math.max(0,nb.ml-(c.nm?c.nm[0].ml:c.nicMl)).toFixed(0)} ml`);
  $('afterMix').innerHTML=p.length?`🧴 Voorraad na dit mengsel: ${p.join(' · ')}`:''}
 function takeKind(kind,ml,label,miss){
  if(!bases.some(x=>x.kind===kind))return;let need=ml;
@@ -312,7 +312,7 @@ function takeKind(kind,ml,label,miss){
  if(need>.05)miss.push(`${label} (${need.toFixed(1)} ml tekort)`)}
 function useBases(miss,ov){blend.forEach(x=>{const L=liq(x.id),q=ov&&ov.liq&&ov.liq[x.id]!=null?ov.liq[x.id]:x.ml;if(!L||!(q>0))return;if(L.ml<q)miss.push(`${L.name} (${(q-L.ml).toFixed(1)} ml tekort)`);L.ml=Math.max(0,+(L.ml-q).toFixed(2))});store('vape_liquids',liquids);
  const c=calc(),nb=bases.find(b=>b.kind==='nic'&&String(b.id)===$('nicSel').value),px=bases.find(b=>b.kind==='mix'&&String(b.id)===$('mixSel').value);if(ov){c.nicMl=ov.nic;c.mixMl=ov.mix;c.vgMl=ov.vg;c.pgMl=ov.pg}
- if(nb&&c.nicMl>0){const t=Math.min(nb.ml,c.nicMl);nb.ml=+(nb.ml-t).toFixed(2);if(c.nicMl-t>.05)miss.push(`${nb.name} (${(c.nicMl-t).toFixed(1)} ml tekort)`)}
+ if(c.nicMl>0){const n1=c.nm?c.nicMl*c.nm[0].ml/(c.nm[0].ml+c.nm[1].ml):c.nicMl,n2=c.nicMl-n1;if(nb&&n1>0){const t=Math.min(nb.ml,n1);nb.ml=+(nb.ml-t).toFixed(2);if(n1-t>.05)miss.push(`${nb.name} (${(n1-t).toFixed(1)} ml tekort)`)}const nb2s=c.nm&&bases.find(b=>b.kind==='nic'&&String(b.id)===($('nicSel2')||{}).value);if(nb2s&&n2>0){const t=Math.min(nb2s.ml,n2);nb2s.ml=+(nb2s.ml-t).toFixed(2);if(n2-t>.05)miss.push(`${nb2s.name} (${(n2-t).toFixed(1)} ml tekort)`)}}
  if(px&&c.mixMl>0)px.ml=Math.max(0,+(px.ml-c.mixMl).toFixed(2));
  takeKind('vg',c.vgMl,'VG',miss);takeKind('pg',c.pgMl,'PG',miss);renderBases()}
 
@@ -602,7 +602,7 @@ const rk=l=>l==='PG'?0:/^Premix/.test(l)?1:2;
 function mixList(){
  const c=calc(),o=[],bv=num('nicBaseVg')/100;
  blend.forEach(x=>{const L=liq(x.id);if(L&&x.ml>0){const v=L.vg/100;o.push({k:'liq',lid:L.id,vgf:v,col:'var(--pk)',name:'🍶 '+L.name,ml:x.ml,d:D.VG*v+D.PG*(1-v)})}});
- if(c.nicMl>0)o.push({k:'nic',vgf:bv,mg:c.bm,col:'var(--pu)',name:`Nicotine ${nicType==='salts'?'Salt':'Freebase'} ${c.bm} mg`,ml:c.nicMl,d:D.NIC});
+ if(c.nicMl>0){if(c.nm)c.nm.forEach(p=>o.push({k:'nic',vgf:p.vg/100,mg:p.mg,col:'var(--pu)',name:`Nicotine ${p.t==='salts'?'Salt':'Freebase'} ${p.mg} mg`,ml:p.ml,d:D.NIC}));else o.push({k:'nic',vgf:bv,mg:c.bm,col:'var(--pu)',name:`Nicotine ${nicType==='salts'?'Salt':'Freebase'} ${c.bm} mg`,ml:c.nicMl,d:D.NIC})}
  flavors.forEach(f=>{const m=c.ml*(+f.pct||0)/100;if(m>0)o.push({k:'aroma',nm:f.name||'',vgf:aVg(f.name),col:'var(--am)',name:f.name||'Aroma',ml:m,d:(+(findInv(f.name)||{}).dens>0?+findInv(f.name).dens:D.FL)})});
  const b=[];if(c.mixMl>0)b.push({k:'mix',vgf:c.mixVgPct/100,col:'var(--tl)',name:`Premix ${c.mixVgPct}VG/${100-c.mixVgPct}PG`,ml:c.mixMl,d:D.VG*c.mixVgPct/100+D.PG*(1-c.mixVgPct/100)});
  b.push({k:'pg',vgf:0,col:'var(--ac)',name:'PG',ml:c.pgMl,d:D.PG},{k:'vg',vgf:1,col:'var(--ok)',name:'VG',ml:c.vgMl,d:D.VG});b.sort((p,q)=>rk(p.name)-rk(q.name));b.forEach(x=>x.f=1);
@@ -4554,6 +4554,27 @@ function v70Map(u,c){const x=V70.U[u];if(!x||!x.c[c])return;undoPush('Aroma-naam
 function v700Init(){const c=$('lmCard');if(!c||$('lmMx'))return;const g=$('lmBm').closest('.g2');
  g.insertAdjacentHTML('afterend','<details style="margin:6px 0"><summary class="sub" style="cursor:pointer">🧪 Mix van twee nicotinebases (freebase + nic salt)</summary><label style="display:flex;gap:8px;align-items:center;font-size:.82rem;margin:6px 0"><input type="checkbox" id="lmMx" style="width:auto" onchange="lmCalc()"> Gebruik een tweede nicotinebase</label><div class="g2"><div class="fg"><label>Type base 2</label><select id="lmNt2" onchange="lmCalc()"><option value="salts">Nic salt</option><option value="freebase">Freebase</option></select></div><div class="fg"><label>Sterkte base 2 (mg/ml)</label><input type="number" id="lmBm2" value="20" step="0.5" inputmode="decimal" oninput="lmCalc()"></div><div class="fg"><label>VG % van base 2</label><input type="number" id="lmBv2" value="50" inputmode="decimal" oninput="lmCalc()"></div><div class="fg"><label>Aandeel nicotine uit base 2 (%)</label><input type="number" id="lmSh" value="50" inputmode="decimal" oninput="lmCalc()"></div></div><p class="note">Het type van base 1 kies je met de knoppen Freebase / Nic Salt hierboven.</p></details>')}
 v700Init();
+
+/* ===== v7.1.0: nicotinemix in de gewone calculator ===== */
+const NB2=Object.assign({on:0,mg1:20,vg1:50,t2:'salts',mg2:20,vg2:50,share:50},load('vape_nb2',{}));
+function nb2Save(){store('vape_nb2',NB2)}
+function nb2Eff(){const s=Math.min(100,Math.max(0,+NB2.share||0))/100,w1=(1-s)/Math.max(.1,+NB2.mg1||20),w2=s/Math.max(.1,+NB2.mg2||20),t=(w1+w2)||1;return{mg:1/t,vg:(w1*(+NB2.vg1||0)+w2*(+NB2.vg2||0))/t}}
+function nb2Fill(){const set=(i,v)=>{const e=$(i);if(e)e.value=v};set('nb2m1',NB2.mg1);set('nb2v1',NB2.vg1);set('nb2t',NB2.t2);set('nb2m2',NB2.mg2);set('nb2v2',NB2.vg2);set('nb2s',NB2.share);if($('nb2On'))$('nb2On').checked=!!NB2.on}
+function nb2Stock(){const s=$('nicSel2');if(!s)return;const cur=s.value,L=bases.filter(b=>b.kind==='nic'),sig=L.map(b=>b.id+':'+b.name).join('|');if(s.dataset.sig===sig)return;s.dataset.sig=sig;s.innerHTML='<option value="">Geen (niet aftrekken)</option>'+L.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+' ('+b.ml+' ml)</option>').join('');s.value=cur}
+function nb2Apply(){const g=$('nicBaseMg').closest('.g2');if(NB2.on){const e=nb2Eff();$('nicBaseMg').value=+e.mg.toFixed(7);$('nicBaseVg').value=+e.vg.toFixed(7);g.style.display='none'}else g.style.display='';
+ $('nb2F').style.display=NB2.on?'':'none';nb2Stock();calculate()}
+function nb2In(){NB2.mg1=v6n($('nb2m1').value,20);NB2.vg1=Math.min(100,Math.max(0,v6n($('nb2v1').value,50)));NB2.t2=$('nb2t').value;NB2.mg2=v6n($('nb2m2').value,20);NB2.vg2=Math.min(100,Math.max(0,v6n($('nb2v2').value,50)));NB2.share=Math.min(100,Math.max(0,v6n($('nb2s').value,50)));nb2Save();nb2Apply()}
+function nb2Toggle(){const on=$('nb2On').checked;if(on){NB2.mg1=num('nicBaseMg',20)||20;NB2.vg1=num('nicBaseVg',50);NB2.t2=nicType==='salts'?'freebase':'salts';NB2.on=1}else{NB2.on=0;$('nicBaseMg').value=NB2.mg1;$('nicBaseVg').value=NB2.vg1}nb2Save();nb2Fill();nb2Apply()}
+(function(){const o=calc;calc=function(){const c=o.apply(this,arguments);if(NB2.on&&c.nicMl>0){const s=Math.min(100,Math.max(0,+NB2.share||0))/100,w1=(1-s)/Math.max(.1,+NB2.mg1||20),w2=s/Math.max(.1,+NB2.mg2||20),t=(w1+w2)||1;c.nm=[{t:nicType,mg:NB2.mg1,vg:NB2.vg1,ml:c.nicMl*w1/t},{t:NB2.t2,mg:NB2.mg2,vg:NB2.vg2,ml:c.nicMl*w2/t}]}return c}})();
+function nb2Out(){const el=$('nb2Out');if(!el)return;if(!NB2.on){el.textContent='';return}const c=calc();el.innerHTML=c.nm?c.nm.map(p=>'• '+(p.t==='salts'?'Nic salt':'Freebase')+' '+p.mg+' mg/ml: <b>'+p.ml.toFixed(2)+' ml</b>').join('<br>'):'Geen nicotine nodig.';nb2Stock()}
+(function(){const o=calcNow;calcNow=function(){const r=o.apply(this,arguments);try{nb2Out()}catch{}return r}})();
+(function(){const o=pickNic;pickNic=function(){const r=o.apply(this,arguments);if(NB2.on){NB2.mg1=num('nicBaseMg',20)||20;NB2.vg1=num('nicBaseVg',50);nb2Save();nb2Fill();nb2Apply()}return r}})();
+(function(){const o=applyR;applyR=function(r){const x=o.apply(this,arguments);try{if(r&&r.nb2){Object.assign(NB2,r.nb2,{on:1})}else if(NB2.on){NB2.on=0;$('nicBaseMg').value=NB2.mg1;$('nicBaseVg').value=NB2.vg1}nb2Save();nb2Fill();nb2Apply()}catch(e){}return x}})();
+(function(){const o=lmFromRecipe;lmFromRecipe=function(){const r=o.apply(this,arguments);try{if(NB2.on){$('lmBm').value=NB2.mg1;$('lmBv').value=NB2.vg1;$('lmMx').checked=true;$('lmNt2').value=NB2.t2;$('lmBm2').value=NB2.mg2;$('lmBv2').value=NB2.vg2;$('lmSh').value=NB2.share}else if($('lmMx'))$('lmMx').checked=false;lmCalc()}catch(e){}return r}})();
+function v710Init(){if($('nb2On'))return;const g=$('nicBaseMg').closest('.g2');
+ g.insertAdjacentHTML('afterend','<div id="nb2Box" style="margin:8px 0"><label style="display:flex;gap:8px;align-items:center;font-size:.85rem"><input type="checkbox" id="nb2On" style="width:auto" onchange="nb2Toggle()"> 🧪 Mix van twee nicotinebases (freebase + nic salt)</label><div id="nb2F" style="display:none;margin-top:8px"><div class="sub"><b>Base 1</b> (het type kies je met de knop Freebase / Nic Salt hierboven)</div><div class="g2"><div class="fg"><label>Sterkte (mg/ml)</label><input type="number" id="nb2m1" step="any" inputmode="decimal" oninput="nb2In()"></div><div class="fg"><label>VG %</label><input type="number" id="nb2v1" step="any" inputmode="decimal" oninput="nb2In()"></div></div><div class="sub"><b>Base 2</b></div><div class="g2"><div class="fg"><label>Type</label><select id="nb2t" onchange="nb2In()"><option value="salts">Nic salt</option><option value="freebase">Freebase</option></select></div><div class="fg"><label>Sterkte (mg/ml)</label><input type="number" id="nb2m2" step="any" inputmode="decimal" oninput="nb2In()"></div><div class="fg"><label>VG %</label><input type="number" id="nb2v2" step="any" inputmode="decimal" oninput="nb2In()"></div><div class="fg"><label>Aandeel nicotine uit base 2 (%)</label><input type="number" id="nb2s" step="any" inputmode="decimal" oninput="nb2In()"></div></div><div class="fg"><label>Voorraad base 2 (aftrekken bij mengen)</label><select id="nicSel2" onchange="calculate()"></select></div><div class="sub">Hoeveel je van elke base nodig hebt:</div><div id="nb2Out" class="sub"></div></div></div>');
+ nb2Fill();nb2Apply()}
+v710Init();
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
