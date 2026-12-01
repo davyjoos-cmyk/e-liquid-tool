@@ -1,0 +1,10 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const pg=await (await b.newContext({viewport:{width:360,height:800}})).newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));
+await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(800);const F=[],T=(c,m)=>{if(!c)F.push(m)};const ev=f=>pg.evaluate(f);
+let r=await ev(()=>{podinv.length=0;podinv.push({id:'a1',name:'M2 pod 0,8 Ω',qty:3},{id:'a2',name:'M2 pod 1,2 Ω',qty:2});devs.length=0;devs.push({id:'d1',name:'Wenax M2',type:'Pod',pods:[{t:Date.now()-5*864e5}]});podRender();const s=$('pt-d1');return{n:s&&s.options.length,txt:s&&[...s.options].map(o=>o.text)}});
+T(r.n===3,'select '+JSON.stringify(r));
+r=await ev(()=>{$('pt-d1').value='a2';podSwap('d1');const d=devs[0];return{pt:d.podType,q1:podinv[0].qty,q2:podinv[1].qty,last:d.pods[d.pods.length-1].type,sel:$('pt-d1').value}});
+T(r.pt==='a2'&&r.q1===3&&r.q2===1&&r.last==='a2'&&r.sel==='a2','kies 1,2 '+JSON.stringify(r));
+r=await ev(()=>{$('pt-d1').value='a1';podSwap('d1');const d=devs[0];return{q1:podinv[0].qty,q2:podinv[1].qty,last:d.pods[d.pods.length-1].type,sel:$('pt-d1').value}});
+T(r.q1===2&&r.q2===1&&r.last==='a1'&&r.sel==='a1','kies 0,8 '+JSON.stringify(r));
+console.log(JSON.stringify(F),e.length?e:'');console.log(F.length||e.length?'FAIL':'NO ERRORS');await b.close()})();
