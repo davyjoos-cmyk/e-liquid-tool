@@ -4907,6 +4907,81 @@ navDraw();
 function bnPodLeft(){const el=$('bnBody');if(!el)return;el.querySelectorAll('.bnt').forEach(t=>{const k=t.querySelector('.k');if(!k)return;const d=devs.find(x=>k.textContent==='🔧 '+x.name);if(!d)return;const l=d.liq?liq(d.liq):null;if(!l)return;
  const s=document.createElement('div');s.className='s';s.textContent='🍶 '+l.name+': nog '+fmtMl(+l.ml||0)+' ml';t.appendChild(s)})}
 (function(){const o=bnRender;bnRender=function(){const r=o.apply(this,arguments);try{bnPodLeft()}catch{}return r}})();
+/* ===== v8.1.0: receptversies, restantenmodus, prijsgeschiedenis, houdbaarheid, aroma-combinaties, afronding ===== */
+const dNL=t=>new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'short',year:'numeric'});
+/* --- 36: receptversies --- */
+let VR=-1;const VF=['targetMl','targetNic','targetVg','nicType','flavors','blend','nb2','dev','watt'];
+function verSnap(r){const s={t:Date.now(),note:r.vnote||''};VF.forEach(k=>{if(r[k]!==undefined)s[k]=structuredClone(r[k])});return s}
+const verKey=a=>JSON.stringify([+a.targetMl||0,+a.targetNic||0,+a.targetVg||0,a.nicType||'',(a.flavors||[]).filter(f=>f.name&&+f.pct>0).map(f=>[String(f.name).toLowerCase(),+f.pct]).sort()]);
+function verDiff(o,c){const m=new Map(),L=[];(o.flavors||[]).forEach(f=>m.set(String(f.name).toLowerCase(),[f.name,+f.pct,0]));
+ (c.flavors||[]).forEach(f=>{const k=String(f.name).toLowerCase(),e=m.get(k);if(e)e[2]=+f.pct;else m.set(k,[f.name,0,+f.pct])});
+ m.forEach(([n,a,b])=>{if(a===b)return;L.push(a===0?'+'+n+' '+b+'%':b===0?'−'+n:n+' '+a+'→'+b+'%')});
+ if(+o.targetNic!==+c.targetNic)L.push(o.targetNic+'→'+c.targetNic+' mg');if(+o.targetVg!==+c.targetVg)L.push('VG '+o.targetVg+'→'+c.targetVg);
+ return L.length?L.slice(0,6).join(' · ')+(L.length>6?' …':''):'zelfde samenstelling'}
+function saveRecipeV(){const r={...curRecipe(),...(recMeta||{})};const j=saved.findIndex(x=>String(x.name).trim().toLowerCase()===String(r.name).trim().toLowerCase());
+ if(j<0)return saveRecipe();const ex=saved[j];
+ if(verKey(ex)===verKey(r))return toast('ℹ️ Dit recept staat al zo opgeslagen');
+ if(!confirm('"'+ex.name+'" bestaat al.\n\nOK = bewaar als nieuwe versie (de vorige blijft terug te vinden onder 🕘).\nAnnuleren = apart recept opslaan.'))return saveRecipe();
+ (ex.ver=ex.ver||[]).push(verSnap(ex));ex.ver=ex.ver.slice(-20);VF.forEach(k=>{if(r[k]!==undefined)ex[k]=structuredClone(r[k]);else delete ex[k]});ex.vnote='';
+ store('vape_saved_recipes',saved);VR=j;renderSaved();toast('🕘 Nieuwe versie van "'+ex.name+'" (v'+(ex.ver.length+1)+')')}
+function verNote(i,k,v){const r=saved[i];if(!r)return;if(k<0)r.vnote=v;else if(r.ver&&r.ver[k])r.ver[k].note=v;store('vape_saved_recipes',saved)}
+function verLoad(i,k){const r=saved[i],s=r&&r.ver&&r.ver[k];if(!s)return;applyR(Object.assign({},r,s,{name:r.name}))}
+function verRestore(i,k){const r=saved[i],s=r&&r.ver&&r.ver[k];if(!s)return;undoPush('Recept: versie hersteld');const cur=verSnap(r);VF.forEach(f=>{if(s[f]!==undefined)r[f]=structuredClone(s[f]);else delete r[f]});r.vnote=s.note||'';r.ver.splice(k,1);r.ver.push(cur);store('vape_saved_recipes',saved);renderSaved();toast('↩️ Versie teruggezet; de vorige is bewaard')}
+function verPanel(r,i){const n=r.ver.length;return`<div class="it" style="display:block"><div class="sub" style="margin-bottom:6px">🕘 Versies van <b>${esc(r.name)}</b> · huidige = v${n+1}</div><div class="fg"><label>Notitie bij huidige versie</label><input value="${esc(r.vnote||'')}" placeholder="bv. te zoet, meer room" onchange="verNote(${i},-1,this.value)"></div>`+
+ r.ver.map((s,k)=>[s,k]).reverse().map(([s,k])=>`<div class="rr" style="flex-wrap:wrap;gap:6px"><span style="flex:1;min-width:150px"><b>v${k+1}</b> · ${dNL(s.t)}<div class="sub">${esc(verDiff(s,r))}</div><input style="margin-top:4px" value="${esc(s.note||'')}" placeholder="notitie" onchange="verNote(${i},${k},this.value)"></span><span style="display:flex;gap:5px"><button class="b2 sm" onclick="verLoad(${i},${k})">Laden</button><button class="b2 sm" onclick="verRestore(${i},${k})" title="Terugzetten">↩️</button></span></div>`).join('')+`</div>`}
+function verDecorate(){const c=$('saved');if(!c)return;[...c.children].forEach(el=>{if(!el.classList||!el.classList.contains('it')||el.dataset.vd)return;const m=(el.innerHTML.match(/loadSaved\((\d+)\)/)||[])[1];if(m==null)return;const i=+m,r=saved[i];if(!r||!(r.ver||[]).length)return;el.dataset.vd=1;
+ const row=el.querySelector('div[style*="display:flex;gap:5px"]');if(row)row.insertAdjacentHTML('afterbegin',`<button class="b2 sm" onclick="VR=VR===${i}?-1:${i};renderSaved()" title="Versies">🕘 ${r.ver.length+1}</button>`);
+ if(VR===i)el.insertAdjacentHTML('afterend',verPanel(r,i))})}
+/* --- 39: restantenmodus --- */
+function remList(){const out=[];const add=(r,k,i)=>{const fl=(r.flavors||[]).filter(f=>f.name&&+f.pct>0);if(!fl.length)return;const miss=fl.filter(f=>{const L=findInv(f.name);return !L||!(+L.ml>0)}).map(f=>f.name);out.push({r,k,i,miss,mx:miss.length?0:(maxBatch(fl)||0)})};
+ saved.forEach((r,i)=>add(r,'s',i));presets.forEach((r,i)=>add(r,'p',i));return out}
+function remRender(){const b=$('remBody');if(!b)return;const L=remList(),can=L.filter(x=>!x.miss.length&&x.mx>=5).sort((a,c)=>(!!c.r.fav-!!a.r.fav)||c.mx-a.mx).slice(0,8),
+ near=L.filter(x=>x.miss.length===1).sort((a,c)=>(!!c.r.fav-!!a.r.fav)).slice(0,6);
+ const go=x=>x.k==='s'?`loadSaved(${x.i})`:`loadPreset(${x.i})`;
+ if(!inventory.length){b.innerHTML='<p class="note">Vul eerst je aroma\'s in bij Voorraad.</p>';return}
+ b.innerHTML=(can.length?can.map(x=>`<div class="rr"><span>${x.r.fav?'⭐ ':''}${esc(x.r.name)}<div class="sub">${x.r.targetVg}VG · ${x.r.targetNic}mg · ${x.r.flavors.length} aroma's</div></div><span><b>tot ${x.mx} ml</b> <button class="b2 sm" onclick="${go(x)}">Laden</button></span></div>`).join(''):'<p class="note">Geen enkel recept is volledig te mixen met je voorraad (minstens 5 ml).</p>')+
+ (near.length?`<div class="sub" style="margin:10px 0 4px">🛒 Bijna: 1 aroma ontbreekt of is op</div>`+near.map(x=>`<div class="rr"><span>${esc(x.r.name)}<div class="sub">mist: ${esc(x.miss[0])}</div></span><button class="b2 sm" onclick="${go(x)}">Laden</button></div>`).join(''):'')}
+function remInit(){if($('remCard'))return;const q=$('q');const host=q&&q.closest('.card');if(!host)return;const c=document.createElement('div');c.className='card';c.id='remCard';c.innerHTML='<div class="ch"><span class="ct">♻️ Wat kan ik nu mixen?</span></div><div id="remBody"></div>';host.parentNode.insertBefore(c,host)}
+/* --- 40 + 41: prijsgeschiedenis en houdbaarheid (Voorraad > Aroma's) --- */
+function phList(it){const o=[];(it.fl||[]).forEach(b=>{if(+b.price>0&&+b.size>0)o.push({t:+b.buy||+b.id||0,ppm:b.price/b.size,size:b.size,price:b.price})});
+ if(!o.length&&+it.price>0&&+it.size>0)o.push({t:+it.buy||0,ppm:it.price/it.size,size:it.size,price:it.price});return o.sort((a,b)=>a.t-b.t)}
+let PHI='';
+function prRender(){const b=$('prBody');if(!b)return;const its=inventory.filter(i=>phList(i).length);
+ if(!its.length){b.innerHTML='<p class="note">Nog geen prijzen. Vul bij een aroma de prijs en inhoud van een fles in; per gekochte fles komt er een regel bij.</p>';return}
+ if(!its.some(i=>String(i.id)===String(PHI)))PHI=String(its[0].id);const it=its.find(i=>String(i.id)===String(PHI)),h=phList(it),min=Math.min(...h.map(x=>x.ppm));
+ b.innerHTML=`<div class="fg"><label>Aroma</label><select onchange="PHI=this.value;prRender()">${its.map(i=>`<option value="${i.id}"${String(i.id)===PHI?' selected':''}>${esc(i.name)} (${phList(i).length})</option>`).join('')}</select></div>`+
+ h.map((x,k)=>{const d=k?(x.ppm-h[k-1].ppm)/h[k-1].ppm*100:null;return`<div class="rr"><span>${x.t>1e11?dNL(x.t):'–'} <span class="sub">${x.size} ml · €${(+x.price).toFixed(2).replace('.',',')}</span></span><span>€${x.ppm.toFixed(3).replace('.',',')}/ml ${d==null?'':`<span class="bg ${d>2?'bw':'bk'}">${d>0?'▲ +':d<0?'▼ ':'= '}${Math.abs(d).toFixed(0)}%</span>`}${x.ppm===min&&h.length>1?' 🏆':''}</span></div>`}).join('')}
+function exDays(it){if(!it.exp)return null;const t=new Date(it.exp+'T12:00:00').getTime();return isNaN(t)?null:Math.ceil((t-Date.now())/864e5)}
+let EXI='';
+function exRender(){const b=$('exBody');if(!b)return;const list=inventory.filter(i=>exDays(i)!=null).sort((a,c)=>exDays(a)-exDays(c));
+ if(!inventory.length){b.innerHTML='<p class="note">Geen aroma\'s.</p>';return}
+ if(!inventory.some(i=>String(i.id)===String(EXI)))EXI=String(inventory[0].id);const cur=inventory.find(i=>String(i.id)===String(EXI));
+ b.innerHTML=`<div class="g2"><div class="fg"><label>Aroma</label><select onchange="EXI=this.value;exRender()">${inventory.map(i=>`<option value="${i.id}"${String(i.id)===EXI?' selected':''}>${esc(i.name)}</option>`).join('')}</select></div><div class="fg"><label>Houdbaar tot</label><input type="date" id="exD" value="${esc(cur.exp||'')}"></div></div><div class="g2"><button class="b2" onclick="exSave()">💾 Bewaren</button><button class="b2" onclick="exSave(1)">Wissen</button></div>`+
+ (list.length?`<div class="sub" style="margin:10px 0 4px">⏳ Eerst gebruiken</div>`+list.slice(0,12).map(i=>{const d=exDays(i);return`<div class="rr"><span>${esc(i.name)}<div class="sub">${new Date(i.exp+'T12:00:00').toLocaleDateString('nl-BE')} · ${+i.ml>0?fmtMl(+i.ml)+' ml over':'leeg'}</div></span><span class="bg ${d<=0?'bw':d<=60?'bw':'bk'}">${d<0?'verlopen ('+(-d)+' d)':d===0?'vandaag':d+' dagen'}</span></div>`}).join(''):'<p class="note">Nog geen houdbaarheidsdata. Kies een aroma en een datum.</p>')}
+function exSave(clear){const it=inventory.find(i=>String(i.id)===String(EXI));if(!it)return;const v=($('exD')||{}).value;if(clear||!v)delete it.exp;else it.exp=v;store('vape_inv_master',inventory);exRender();toast(clear||!v?'Datum gewist':'✅ Houdbaarheid bewaard')}
+function invCardsInit(){const h=$('sec-g-inv-aroma');if(!h)return;if(!$('prCard')){const a=document.createElement('div');a.className='card';a.id='prCard';a.innerHTML='<div class="ch"><span class="ct">💶 Prijsgeschiedenis per aroma</span></div><div id="prBody"></div>';h.appendChild(a)}
+ if(!$('exCard')){const a=document.createElement('div');a.className='card';a.id='exCard';a.innerHTML='<div class="ch"><span class="ct">⏳ Houdbaarheid</span></div><div id="exBody"></div>';h.appendChild(a)}}
+/* --- 49: aroma-combinaties --- */
+function cmbPairs(cur){const names=new Set(cur.map(n=>n.toLowerCase())),cnt=new Map(),pct=new Map();
+ const feed=fl=>{const ns=(fl||[]).filter(f=>f.name&&+f.pct>0);if(!ns.some(f=>names.has(String(f.name).toLowerCase())))return;ns.forEach(f=>{const k=String(f.name).toLowerCase();if(names.has(k))return;cnt.set(k,(cnt.get(k)||0)+1);(pct.get(k)||pct.set(k,[]).get(k)).push(+f.pct);if(!cnt.has('n:'+k))cnt.set('n:'+k,f.name)})};
+ saved.forEach(r=>feed(r.flavors));liquids.forEach(l=>feed(l.flavors));
+ return[...cnt.keys()].filter(k=>!k.startsWith('n:')).map(k=>({name:cnt.get('n:'+k),n:cnt.get(k),pct:Math.round(pct.get(k).reduce((a,b)=>a+b,0)/pct.get(k).length*2)/2||1})).sort((a,b)=>b.n-a.n).slice(0,5)}
+function cmbRender(){const el=$('cmbBox');if(!el)return;const cur=flavors.filter(f=>f.name&&f.name.trim()).map(f=>f.name.trim());if(!cur.length){el.innerHTML='';return}
+ const p=cmbPairs(cur);el.innerHTML=p.length?`<div class="sub" style="margin:6px 0 4px">🔗 Combineer je vaak met (tik om toe te voegen)</div><div class="chips">${p.map((x,i)=>`<span class="chip" onclick="cmbAdd(${i})">${esc(x.name)} · ${x.n}×</span>`).join('')}</div>`:''}
+function cmbAdd(i){const cur=flavors.filter(f=>f.name&&f.name.trim()).map(f=>f.name.trim()),p=cmbPairs(cur)[i];if(!p)return;flavors.push({name:p.name,pct:p.pct});renderFlavors();calculate()}
+function cmbInit(){if($('cmbBox'))return;const f=$('flavors');if(!f)return;const d=document.createElement('div');d.id='cmbBox';f.insertAdjacentElement('afterend',d)}
+/* --- 50: afronden bij schalen --- */
+function scStep(v){store('vape_scstep',v);renderSaved()}
+function scRoundHTML(r){const ml=scMl||0;if(ml<=0)return'';const st=lsNum('vape_scstep',0.1)||0.1,fl=(r.flavors||[]).filter(f=>f.name&&+f.pct>0);if(!fl.length)return'';
+ let tot=0,warn=0;const rows=fl.map(f=>{const raw=ml*f.pct/100,rd=Math.round(raw/st)*st,pc=rd/ml*100,dev=raw>0?Math.abs(rd-raw)/raw*100:0;tot+=rd;if(rd===0||dev>10)warn++;
+  return`<div class="rr"><span>${esc(f.name)} <span class="sub">${f.pct}%</span></span><span class="rv">${rd.toFixed(2)} ml <span class="sub">(${pc.toFixed(2)}%)</span>${rd===0?' ⚠️':dev>10?' ⚠️':''}</span></div>`}).join('');
+ return`<div class="sub" style="margin:10px 0 4px">📏 Afgerond op wat je kunt afmeten</div><div class="chips" style="margin-bottom:6px">${[[0.05,'0,05 ml (druppel)'],[0.1,'0,1 ml'],[0.5,'0,5 ml'],[1,'1 ml']].map(([v,l])=>`<span class="chip${st===v?' on':''}" onclick="scStep(${v})">${l}</span>`).join('')}</div>${rows}<div class="sub">Totaal aroma: ${tot.toFixed(2)} ml${warn?' · ⚠️ '+warn+' aroma(\'s) wijken sterk af of vallen op 0, kies een kleinere stap':''}</div>`}
+/* koppelen */
+(function(){const a=scaleBody;scaleBody=function(r){let h=a.apply(this,arguments);try{h+=scRoundHTML(r)}catch{}return h};
+ const b=renderSaved;renderSaved=function(){const x=b.apply(this,arguments);try{verDecorate();remInit();remRender()}catch{}return x};
+ const c=renderInventory;renderInventory=function(){const x=c.apply(this,arguments);try{invCardsInit();prRender();exRender()}catch{}return x};
+ const d=renderFlavors;renderFlavors=function(){const x=d.apply(this,arguments);try{cmbInit();cmbRender()}catch{}return x}})();
+try{remInit();remRender();invCardsInit();prRender();exRender();cmbInit();cmbRender()}catch{}
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
