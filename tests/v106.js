@@ -2,7 +2,7 @@ const {chromium}=require('/opt/npm-tools/node_modules/playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const pg=await (await b.newContext({viewport:{width:360,height:800}})).newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));pg.on('console',m=>{if(m.type()==='error')e.push('console:'+m.text())});
 await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(800);await pg.addStyleTag({content:'#bkBar,#undoBar{display:none!important}'});const F=[],T=(c,m)=>{if(!c)F.push(m)};
 await pg.evaluate(()=>{inventory.length=0;inventory.push({name:'Capella - Sweet Strawberry',ml:20,size:30,price:6,rec:6,room:'Kelder',case:'A'},{name:'TPA - Bavarian Cream',ml:2,size:10,price:4},{name:'FA - Vanilla',ml:0,size:10,price:3,wish:true,shop:'Foodello'});liquids.length=0;liquids.push({id:1,t:Date.now(),date:'x',name:'Custard 1',ml:30,nic:3,vg:70,nt:'freebase',flavors:[{name:'A',pct:5}],cpm:0});saved.length=0;saved.push({id:5,name:'Mijn recept',targetMl:60,targetNic:3,targetVg:70,nicType:'freebase',flavors:[{name:'A',pct:5}]});devs.length=0;gear.length=0;podinv.length=0;disp.length=0;podinv.push({id:9,name:'Wenax pods',qty:1,min:2,price:8})});
-T(await pg.evaluate(()=>document.querySelectorAll('#nav button').length===5),'5 knoppen (4 vast + Meer)');
+T(await pg.evaluate(()=>document.querySelectorAll('#nav button').length===12),'12 knoppen (11 tabs + volgorde)');
 await pg.evaluate(()=>switchTab('rep'));await pg.waitForTimeout(300);
 T(await pg.evaluate(()=>$('tab-rep').classList.contains('on')&&!!$('repSheet').textContent.includes('Aromavoorraad')),'rapport zichtbaar');
 const t=await pg.evaluate(()=>$('repSheet').textContent);

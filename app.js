@@ -4982,6 +4982,33 @@ function scRoundHTML(r){const ml=scMl||0;if(ml<=0)return'';const st=lsNum('vape_
  const c=renderInventory;renderInventory=function(){const x=c.apply(this,arguments);try{invCardsInit();prRender();exRender()}catch{}return x};
  const d=renderFlavors;renderFlavors=function(){const x=d.apply(this,arguments);try{cmbInit();cmbRender()}catch{}return x}})();
 try{remInit();remRender();invCardsInit();prRender();exRender();cmbInit();cmbRender()}catch{}
+/* ===== v8.2.0: scrollbare tabbalk met aanpasbare volgorde ===== */
+const NAVDEFO=NAVALL.map(t=>t[0]);
+(function(){const s=document.createElement('style');s.textContent='nav{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;justify-content:flex-start;-webkit-overflow-scrolling:touch}nav::-webkit-scrollbar{display:none}nav button{flex:0 0 auto;min-width:64px;padding:7px 9px}'+
+ 'nav.fl{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px);mask-image:linear-gradient(90deg,transparent 0,#000 20px)}nav.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent 100%);mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent 100%)}nav.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%)}';document.head.appendChild(s)})();
+function navOrder(){let o=load('vape_navord',null);if(!Array.isArray(o)){const p=navPins();o=[...p,...NAVDEFO.filter(x=>!p.includes(x))]}
+ o=o.filter((x,i)=>NAVDEFO.includes(x)&&o.indexOf(x)===i);NAVDEFO.forEach(x=>{if(!o.includes(x))o.push(x)});return o}
+function navEdge(){const el=$('nav');if(!el)return;el.classList.toggle('fl',el.scrollLeft>4);el.classList.toggle('fr',el.scrollLeft+el.clientWidth<el.scrollWidth-4)}
+navDraw=function(){const el=$('nav');if(!el)return;const o=navOrder(),act=navActive();
+ el.innerHTML=o.map(id=>{const t=NAVALL.find(x=>x[0]===id);return`<button data-tab="${id}" class="${id===act?'on':''}"><i>${t[1]}</i>${t[2]}</button>`}).join('')+`<button data-tab="more" aria-label="Volgorde beheren"><i>☰</i>Volgorde</button>`;
+ const b=el.querySelector('button.on');if(b)el.scrollLeft=Math.max(0,b.offsetLeft-(el.clientWidth-b.offsetWidth)/2);navEdge()};
+$('nav').addEventListener('scroll',navEdge,{passive:true});
+function navSave(o){store('vape_navord',o);navDraw();navList()}
+function navMove(id,d){const o=navOrder(),i=o.indexOf(id),j=i+d;if(i<0||j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];navSave(o)}
+function navFront(id){const o=navOrder().filter(x=>x!==id);o.unshift(id);navSave(o)}
+function navReset(){try{localStorage.removeItem('vape_navord');localStorage.removeItem('vape_navpin')}catch{}navDraw();navList();toast('↺ Standaardvolgorde')}
+navList=function(){const b=$('nvBody');if(!b)return;const o=navOrder(),act=navActive();b.style.display='block';
+ b.innerHTML=o.map((id,k)=>{const t=NAVALL.find(x=>x[0]===id);return`<div style="display:flex;gap:4px;margin-bottom:6px"><button class="${id===act?'b1':'b2'}" style="flex:1;text-align:left" onclick="navGo('${id}')">${t[1]} ${t[2]}</button><button class="b2 sm" ${k?'':'disabled'} onclick="navMove('${id}',-1)" aria-label="Omhoog">⬆️</button><button class="b2 sm" ${k<o.length-1?'':'disabled'} onclick="navMove('${id}',1)" aria-label="Omlaag">⬇️</button></div>`}).join('')+`<button class="b2" style="width:100%;margin-top:4px" onclick="navReset()">↺ Standaardvolgorde</button>`};
+navMore=function(){navClose();const el=document.createElement('div');el.id='nvDlg';el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:flex-end;justify-content:center';el.onclick=e=>{if(e.target===el)navClose()};
+ el.innerHTML='<div class="card" style="width:min(460px,100%);margin:0;border-radius:16px 16px 0 0;max-height:85vh;overflow:auto"><div class="ch"><span class="ct">☰ Volgorde van de tabs</span></div><div class="sub" style="margin-bottom:8px">Tik op een tab om te openen. Met ⬆️ en ⬇️ verplaats je hem. Lang drukken op een tab in de balk kan ook.</div><div id="nvBody"></div><button class="b2" style="width:100%;margin-top:10px" onclick="navClose()">Sluiten</button></div>';document.body.appendChild(el);navList()};
+function navMenu(id){const t=NAVALL.find(x=>x[0]===id);if(!t)return;navClose();const el=document.createElement('div');el.id='nvDlg';el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:flex-end;justify-content:center';el.onclick=e=>{if(e.target===el)navClose()};
+ el.innerHTML=`<div class="card" style="width:min(420px,100%);margin:0;border-radius:16px 16px 0 0"><div class="ch"><span class="ct">${t[1]} ${esc(t[2])}</span></div><button class="b2" style="width:100%;margin-bottom:6px" onclick="navFront('${id}');navClose()">⏮ Naar voren</button><button class="b2" style="width:100%;margin-bottom:6px" onclick="navMove('${id}',-1);navClose()">◀ Eén plek naar links</button><button class="b2" style="width:100%;margin-bottom:6px" onclick="navMove('${id}',1);navClose()">▶ Eén plek naar rechts</button><button class="b2" style="width:100%;margin-bottom:6px" onclick="navReset();navClose()">↺ Standaardvolgorde</button><button class="b2" style="width:100%" onclick="navClose()">Sluiten</button></div>`;document.body.appendChild(el)}
+(function(){const el=$('nav');let t=null,fired=false;
+ el.addEventListener('touchstart',e=>{const b=e.target.closest('button');if(!b||b.dataset.tab==='more')return;fired=false;const id=b.dataset.tab;t=setTimeout(()=>{fired=true;navMenu(id)},550)},{passive:true});
+ ['touchend','touchmove','touchcancel'].forEach(n=>el.addEventListener(n,()=>clearTimeout(t),{passive:true}));
+ el.addEventListener('contextmenu',e=>{const b=e.target.closest('button');if(!b||b.dataset.tab==='more')return;e.preventDefault();navMenu(b.dataset.tab)});
+ el.addEventListener('click',e=>{if(fired){e.stopImmediatePropagation();e.preventDefault();fired=false}},true)})();
+navDraw();
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}

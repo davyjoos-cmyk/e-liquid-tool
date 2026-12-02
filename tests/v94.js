@@ -2,7 +2,7 @@ const {chromium}=require('/opt/npm-tools/node_modules/playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const pg=await (await b.newContext({viewport:{width:390,height:800}})).newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));pg.on('console',m=>{if(m.type()==='error')e.push('console:'+m.text())});
 await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(600);
 const R=await pg.evaluate(async()=>{const F=[],T=(c,m)=>{if(!c)F.push(m)};
- T(document.querySelectorAll('#nav button').length===5,'5 knoppen');
+ T(document.querySelectorAll('#nav button').length===12,'12 knoppen');
  const al={steep:['liq','steep'],fles:['calc','fles'],label:['saved','label'],correct:['calc','correct'],gear:['inv','gear'],suggest:['insights','ideas'],dash:['insights','stats']};
  for(const k in al){switchTab(k);T($('tab-'+al[k][0]).classList.contains('on')&&GRP[al[k][0]]===al[k][1],'alias '+k)}
  // elke groep zichtbaar bij selectie, rest verborgen
