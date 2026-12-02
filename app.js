@@ -1730,7 +1730,7 @@ function gText(prompt,o={}){return new Promise((res,rej)=>{
  $('gOkB').onclick=()=>{const t=A.value.trim();if(!t){$('gDe').textContent='Plak eerst het antwoord van Gemini.';return}
   const fb=/```[a-z]*\s*\n?([\s\S]*?)```/i.exec(t);if(!o.json){close();return res(fb?fb[1].trim():t)}
   let s=fb?fb[1]:t;const a=s.search(/[{\[]/),z=Math.max(s.lastIndexOf('}'),s.lastIndexOf(']'));if(a>=0&&z>a)s=s.slice(a,z+1);
-  try{const j=JSON.parse(s);close();res(j)}catch{$('gDe').textContent='Dit antwoord kon ik niet lezen. Vraag Gemini om alleen de JSON te geven en plak opnieuw.'}}
+  try{window._gFix=0;const j=gJson(t);close();if(window._gFix)toast('⚠️ Antwoord leek afgekapt: ik heb het hersteld, het laatste onderdeel kan ontbreken');res(j)}catch(x){$('gDe').textContent='Dit antwoord kon ik niet lezen ('+String(x&&x.message||x).slice(0,90)+'). Vraag Gemini om alleen de JSON te geven en plak opnieuw.'}}
 })}
 function gOutSet(h){const o=$('gOut');if(o)o.innerHTML=h}
 function gFoot(){return'<div class="note" style="margin-top:10px">🤖 AI-antwoord: het kan fouten bevatten. Controleer zeker nicotine, percentages en veiligheid zelf.</div>'}
@@ -1792,13 +1792,13 @@ async function gCats(){const unk=[...new Set(curList().filter(f=>f.name&&!catOf(
  try{toast('⏳ Gemini categoriseert…');const keys=CATS.map(c=>c[0]);const j=await gText(`Bepaal van deze e-liquid aroma's het smaakprofiel: ${JSON.stringify(unk)}.\nCategorieën: ${JSON.stringify(CATS.map(c=>({sleutel:c[0],naam:c[1]})))}.\nGeef JSON: een object met per aroma-naam een object met per categoriesleutel een gewicht van 0 tot 1 (alleen categorieën die echt passen, som mag 1 zijn). Als je een aroma niet kent, geef een leeg object.`,{json:true,t:.1});
   let n=0;unk.forEach(name=>{const w=j&&j[name];if(!w||typeof w!=='object')return;const cm={};let t=0;keys.forEach(k=>{const v=gClamp(w[k],0,1);if(v>0){cm[k]=v;t+=v}});if(!t)return;let it=findInv(name);if(!it){it={id:Date.now()+n,name,ml:0,size:0,price:0,wish:true};inventory.push(it)}it.cmix=cm;it.ai=true;n++});
   store('vape_inv_master',inventory);renderInventory();drawRadar();toast(n?'✅ '+n+' aroma\'s gecategoriseerd (AI-schatting)':'Gemini kende deze aroma\'s niet')}catch(e){toast('⚠️ '+e.message)}}
-async function gFill(idx){const items=idx.map(i=>inventory[i]).filter(Boolean).slice(0,25);if(!items.length)return toast('Kies eerst een aroma');
+async function gFill(idx){const items=idx.map(i=>inventory[i]).filter(Boolean).slice(0,GN());if(!items.length)return toast('Kies eerst een aroma');
  try{toast('⏳ Gemini zoekt gegevens…');const names=items.map(x=>x.name),cats=CATS.map(c=>c[0]);
-  const j=await gText(`Geef bekende gegevens over deze e-liquid aroma's: ${JSON.stringify(names)}.\nGeef JSON: een object met per exacte naam een object met (laat een veld weg of null als je het niet zeker weet): "brand" (merk), "recLo" (aanbevolen vanaf %), "rec" (aanbevolen tot %), "max" (maximum %), "steep" (dagen), "use" ("MTL"|"DTL"|"beide"), "carrier" ("PG"|"VG"|"ETOH"|"H2O"|"TRI"|"PUUR"), "dk" ("vrij"|"bevat"), "cat" (een van ${JSON.stringify(cats)}), "desc" (smaakbeschrijving, max 15 woorden), "pair" (past goed bij, kort), "avoid" (liever niet met, kort). Verzin niets: onbekend = weglaten.`,{json:true,t:.1});
-  let n=0,f=0;items.forEach(it=>{const d=j&&j[it.name];if(!d||typeof d!=='object')return;let ch=0;const num=(k,a,b)=>{if(it[k]!=null&&it[k]!==''&&it[k]!==0)return;const v=gClamp(d[k],a,b);if(v!=null&&v>0){it[k]=v;ch++}},txt=(k,ok)=>{if(it[k]!=null&&it[k]!=='')return;const v=String(d[k]==null?'':d[k]).trim();if(v&&(!ok||ok.includes(v))){it[k]=v.slice(0,200);ch++}};
+  const j=await gText(`Geef bekende gegevens over deze e-liquid aroma's: ${JSON.stringify(names)}.\nGeef JSON: een object met per exacte naam een object met (laat een veld weg of null als je het niet zeker weet): "brand" (merk), "recLo" (aanbevolen vanaf %), "rec" (aanbevolen tot %), "max" (maximum %), "steep" (dagen), "use" ("MTL"|"DTL"|"beide"), "carrier" ("PG"|"VG"|"ETOH"|"H2O"|"TRI"|"PUUR"), "dk" ("vrij"|"bevat"), "cat" (een van ${JSON.stringify(cats)}), "desc" (smaakbeschrijving, max 15 woorden), "pair" (past goed bij, kort), "avoid" (liever niet met, kort). Verzin niets: onbekend = weglaten. Geen uitleg, houd elke tekst kort.`,{json:true,t:.1});
+  let n=0,f=0;gTrim(j,items,it=>it.name,it=>gTried.delete(it.id||it.name));items.forEach(it=>{const d=j&&j[it.name];if(!d||typeof d!=='object')return;let ch=0;const num=(k,a,b)=>{if(it[k]!=null&&it[k]!==''&&it[k]!==0)return;const v=gClamp(d[k],a,b);if(v!=null&&v>0){it[k]=v;ch++}},txt=(k,ok)=>{if(it[k]!=null&&it[k]!=='')return;const v=String(d[k]==null?'':d[k]).trim();if(v&&(!ok||ok.includes(v))){it[k]=v.slice(0,200);ch++}};
    num('recLo',0,30);num('rec',0,30);num('max',0,30);num('steep',0,120);txt('use',['MTL','DTL','beide']);txt('carrier',['PG','VG','ETOH','H2O','TRI','PUUR']);txt('dk',['vrij','bevat']);txt('cat',cats);txt('brand');txt('desc');txt('pair');txt('avoid');
    if(ch){it.ai=true;n++;f+=ch}});
-  store('vape_inv_master',inventory);renderInventory();toast(n?'✅ '+f+' lege velden ingevuld bij '+n+' aroma\'s (AI-schatting, controleer)':'Gemini had geen extra gegevens')}catch(e){toast('⚠️ '+e.message)}}
+  store('vape_inv_master',inventory);renderInventory();toast((n?'✅ '+f+' lege velden ingevuld bij '+n+' aroma\'s (AI-schatting, controleer)':'Gemini had geen extra gegevens')+gMissTxt())}catch(e){toast('⚠️ '+e.message)}}
 async function gAlt(i){const it=inventory[i];if(!it)return;const box=$('gAltOut-'+i);if(box)box.innerHTML='<div class="sub">⏳ Gemini zoekt…</div>';
  try{const stock=gStock(200).filter(n=>n!==it.name);const j=await gText(`Ik heb het e-liquid aroma "${it.name}" niet meer. Welke aroma's uit mijn voorraad komen het dichtst in de buurt qua smaak? Voorraad: ${JSON.stringify(stock)}\nGeef JSON: {"alternatieven":[{"naam":"exacte naam uit de lijst","reden":"korte uitleg, ook wat er anders is"}]}. Maximaal 3.`,{json:true,t:.3});
   const A=(Array.isArray(j.alternatieven)?j.alternatieven:[]).map(a=>({r:gResolve(a.naam),why:a.reden})).filter(a=>a.r.ok).slice(0,3);
@@ -4582,6 +4582,50 @@ function podTypeSel(d){if(!podinv.length)return'';const cur=String(d.podType||''
  const L=podinv.filter(x=>gzFits(x,d)||String(x.id)===cur);if(!L.length)return'';
  return`<div style="flex:1 1 100%"><label class="sub" for="pt-${d.id}">Welke pod plaats je?</label><select id="pt-${d.id}" style="width:100%">${L.map(x=>`<option value="${x.id}"${String(x.id)===cur?' selected':''}>${esc(x.name)} · voorraad ${+x.qty||0}</option>`).join('')}<option value=""${cur?'':' selected'}>Geen podtype bijhouden</option></select></div>`}
 (function(){const o=podSwap;podSwap=function(id){const s=$('pt-'+id),d=devOf(id);if(s&&d){if(s.value)d.podType=s.value;else delete d.podType;store('vape_devs',devs)}return o.apply(this,arguments)}})();
+
+/* ===== v7.2.1: Gemini-antwoord tolerant inlezen */
+function gJson(s){let t=String(s).replace(/[\u201C\u201D\u201E\u201F]/g,'"').replace(/[\u2018\u2019]/g,"'").replace(/[\u00a0\u200b\ufeff]/g,' ').trim();
+ const noTr=x=>x.replace(/,(\s*[}\]])/g,'$1'),noCm=x=>x.replace(/(^|[\s,{\[])\/\/[^\n"]*$/gm,'$1').replace(/\/\*[\s\S]*?\*\//g,''),lit=x=>x.replace(/:\s*(NaN|undefined|None|null\.)(?=[\s,}\]])/g,': null').replace(/:\s*True\b/g,': true').replace(/:\s*False\b/g,': false').replace(/([{,]\s*)'([^'"\n]+)'\s*:/g,'$1"$2":'),
+ bal=x=>{const st=[];let ins=false,esc=false;for(const ch of x){if(ins){if(esc)esc=false;else if(ch==='\\')esc=true;else if(ch==='"')ins=false;continue}if(ch==='"')ins=true;else if(ch==='{'||ch==='[')st.push(ch==='{'?'}':']');else if((ch==='}'||ch===']')&&st.length)st.pop()}
+  if(!st.length&&!ins)return x;let r=x;if(ins)r+='"';r=r.replace(/,\s*"[^"]*"\s*:?\s*$/,'').replace(/[,:\s]+$/,'');r=r.replace(/"[^"]*"\s*:\s*$/,'').replace(/[,\s]+$/,'');return r+st.reverse().join('')};
+ let a=t.search(/[{\[]/);if(a>0)t=t.slice(a);
+ const c=[t,noTr(t),noTr(noCm(lit(t)))];c.push(noTr(bal(c[2])));
+ let err;for(let i=0;i<c.length;i++){try{const j=JSON.parse(c[i]);if(i===3)window._gFix=1;return j}catch(e){if(!err)err=e}}
+ for(let e=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));e>0;e=Math.max(t.lastIndexOf('}',e-1),t.lastIndexOf(']',e-1))){try{return JSON.parse(noTr(noCm(lit(t.slice(0,e+1)))))}catch{}if(e<20)break}
+ throw err}
+
+/* ===== v7.3.0: Gemini in kleine groepen (instelbaar) + liquids aanvullen */
+const GN=()=>Math.max(1,Math.min(25,Math.round(lsNum('vape_gn',5))||5));
+function gnSet(v){store('vape_gn',Math.max(1,Math.min(25,Math.round(+v)||5)));gBulkInfo()}
+function gTrim(j,items,keyf,requeue){window._gMiss=0;if(!j||typeof j!=='object')return;if(window._gFix){const ks=Object.keys(j);if(ks.length)delete j[ks[ks.length-1]];items.forEach(it=>{if(!(keyf(it) in j)){window._gMiss++;requeue(it)}})}window._gFix=0}
+const gMissTxt=()=>window._gMiss?' · '+window._gMiss+' ontbraken door een afgekapt antwoord, ze komen bij de volgende ronde terug':'';
+var gTriedL=new Set();
+const gLqKey=l=>String(l.id);
+function gLqMissing(l){const m=[];if(!l.brand)m.push('brand');if(!l.ready&&!l.kind&&!(l.flavors&&l.flavors.length))m.push('soort');if(!(+l.bottle>0))m.push('bottle');if(!(+l.steepDays>0))m.push('steep');if(!l.note&&!l.desc)m.push('desc');if(l.vg==null||l.vg==='')m.push('vg');if(l.nic==null||l.nic==='')m.push('nic');if(!l.nt)m.push('nt');return m}
+const gLqTodo=()=>liquids.filter(l=>gLqMissing(l).length&&!gTriedL.has(gLqKey(l))).sort((a,b)=>(+b.ml>0)-(+a.ml>0));
+async function gFillLq(L){const items=L.slice(0,GN());if(!items.length)return;
+ try{toast('⏳ Gemini zoekt gegevens…');const inp=items.map((l,i)=>({id:String(i+1),naam:l.name,merk:l.brand||undefined,soort:l.ready?'ready':l.kind||undefined,flesgrootte_ml:+l.bottle>0?+l.bottle:undefined}));
+  const j=await gText(`Geef bekende gegevens over deze e-liquids (kant-en-klaar, shortfills, longfills of eigen mixen): ${JSON.stringify(inp)}.\nGeef JSON: een object met per "id" een object met (laat een veld weg of null als je het niet zeker weet): "brand" (merk), "soort" ("ready" = kant-en-klaar met nicotine, "short" = shortfill, "long" = longfill, "mix" = eigen mix of onbekend), "bottle" (inhoud van de standaardfles in ml), "vg" (VG %), "nic" (nicotine mg/ml), "nt" ("freebase"|"salts"), "steep" (aanbevolen steepdagen), "desc" (smaakbeschrijving, max 15 woorden). Verzin niets: onbekend = weglaten. Geen uitleg.`,{json:true,t:.1});
+  gTrim(j,inp,x=>x.id,x=>gTriedL.delete(gLqKey(items[+x.id-1])));let n=0,f=0;
+  items.forEach((l,i)=>{const d=j&&j[String(i+1)];if(!d||typeof d!=='object')return;let ch=0;const M=gLqMissing(l);
+   if(M.includes('brand')){const v=String(d.brand==null?'':d.brand).trim();if(v){l.brand=v.slice(0,60);ch++}}
+   if(M.includes('soort')){const v=String(d.soort||'').trim();if(v==='ready'){l.ready=true;ch++}else if(v==='long'||v==='short'){l.kind=v;ch++}}
+   if(M.includes('bottle')){const v=gClamp(d.bottle,1,1000);if(v>0){l.bottle=v;if(!l.meas)l.meas={cap:v};ch++}}
+   if(M.includes('steep')){const v=gClamp(d.steep,0,120);if(v>0){l.steepDays=Math.round(v);ch++}}
+   if(M.includes('desc')){const v=String(d.desc==null?'':d.desc).trim();if(v){l.note='🤖 '+v.slice(0,160);ch++}}
+   if(M.includes('vg')){const v=gClamp(d.vg,0,100);if(v!=null){l.vg=v;ch++}}
+   if(M.includes('nic')){const v=gClamp(d.nic,0,50);if(v!=null){l.nic=v;ch++}}
+   if(M.includes('nt')){const v=String(d.nt||'').trim();if(v==='freebase'||v==='salts'){l.nt=v;ch++}}
+   if(ch){l.ai=true;n++;f+=ch}});
+  svLiq();renderLiquids();toast((n?'✅ '+f+' lege velden ingevuld bij '+n+' liquids (AI-schatting, controleer)':'Gemini had geen extra gegevens')+gMissTxt())}catch(e){toast('⚠️ '+e.message)}}
+async function gBulkNextL(){const L=gLqTodo().slice(0,GN());if(!L.length)return;L.forEach(l=>gTriedL.add(gLqKey(l)));await gFillLq(L);gBulkInfo()}
+gBulkInfo=function(){const e=$('gBulk');if(!e)return;const n=GN(),all=inventory.filter(gEmpty).length,td=gTodo().length;
+ e.innerHTML=`<div class="fg" style="margin-bottom:8px"><label>Aantal per keer aan Gemini (1 tot 25)</label><input type="number" id="gnIn" min="1" max="25" value="${n}" inputmode="numeric" onchange="gnSet(this.value)"><div class="sub">Kleiner = korter antwoord, minder kans dat Gemini afkapt. Standaard 5.</div></div><p class="note"><b>${all}</b> aroma${all===1?'':"'s"} hebben nog lege velden${td<all?` (${all-td} al gevraagd in deze sessie)`:''}. Alleen lege velden worden ingevuld, beginnend met wat je op voorraad hebt.</p><button class="b2" style="width:100%" ${td?'':'disabled'} onclick="gBulkNext()">🤖 Volgende ${Math.min(n,td)} aroma's aanvullen</button>`;
+ let l=$('gBulkL');if(!l){e.insertAdjacentHTML('afterend','<div id="gBulkL" style="margin-top:12px"></div>');l=$('gBulkL')}
+ const la=liquids.filter(x=>gLqMissing(x).length).length,lt=gLqTodo().length;
+ l.innerHTML=`<p class="note"><b>${la}</b> liquid${la===1?'':'s'} (kant-en-klaar, shortfill, longfill of mix) missen nog gegevens zoals merk, soort, flesgrootte, VG %, nicotine, steeptijd of smaak${lt<la?` (${la-lt} al gevraagd in deze sessie)`:''}. Ingevulde velden blijven ongemoeid.</p><button class="b2" style="width:100%" ${lt?'':'disabled'} onclick="gBulkNextL()">🤖 Volgende ${Math.min(n,lt)} liquids aanvullen</button>`};
+gBulkNext=async function(){const L=gTodo().slice(0,GN());if(!L.length)return;L.forEach(x=>gTried.add(x.it.id||x.it.name));await gFill(L.map(x=>x.i));gBulkInfo()};
+try{const c=$('gBulkCard');if(c){c.querySelector('.ct').textContent='🤖 Lege velden aanvullen (aroma\'s en liquids)'}gBulkInfo()}catch(e){}
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
