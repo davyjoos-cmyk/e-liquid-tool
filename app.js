@@ -4845,6 +4845,40 @@ function podSwapQuick(){try{const D=devs.filter(d=>d&&d.status!=='sold');switchT
  if(D.length===1){const d=D[0];setTimeout(()=>{if(confirm('Pod vervangen bij '+d.name+'?'))podSwap(d.id)},350)}
  else{toast('🔄 Tik op "Pod vervangen" bij je toestel');setTimeout(()=>{const c=$('podCard');if(c)c.scrollIntoView()},400)}}catch(e){toast('⚠️ '+e.message)}}
 (function(){const o=natAct;natAct=function(a){if(a==='podswap'){switchTab('today');setTimeout(podSwapQuick,400);return}return o.apply(this,arguments)}})();
+/* ===== v7.9.0: snelvul met ander liquid, hoeveelheid en favorieten ===== */
+const QF={dev:null,liq:'',ml:''};
+function qfFavs(){const c={};devs.forEach(d=>(d.fills||[]).forEach(f=>{if(f.lq)c[f.lq]=(c[f.lq]||0)+1}));
+ return Object.keys(c).sort((a,b)=>c[b]-c[a]).map(id=>liq(id)).filter(l=>l&&!l.arch).slice(0,3)}
+function qfFill(){const d=devOf(QF.dev);if(!d)return;const ml=parseFloat(String(QF.ml).replace(',','.'));
+ if(QF.ml!==''&&!(ml>0&&ml<=50))return toast('⚠️ Geef een hoeveelheid tussen 0 en 50 ml');
+ const oL=d.liq,oM=d.fillMl,had=Object.prototype.hasOwnProperty.call(d,'fillMl');
+ try{if(QF.liq)d.liq=QF.liq;if(ml>0)d.fillMl=ml;pfAdd(d.id)}finally{d.liq=oL;if(had)d.fillMl=oM;else delete d.fillMl;store('vape_devs',devs)}
+ qfClose()}
+function qfPick(k,v){QF[k]=v;if(k==='dev'){QF.ml=''}qfDraw()}
+function qfFavGo(id){QF.liq=String(id);qfFill()}
+qfOpen=function(force){
+ if(!devs.length){switchTab('today');return toast('Voeg eerst een toestel toe bij Pods en toestellen')}
+ if(devs.length===1&&force!==true&&!lsNum('vape_qfask',0)){pfAdd(devs[0].id);return}
+ qfClose();QF.dev=QF.dev&&devOf(QF.dev)?QF.dev:devs[0].id;QF.liq='';QF.ml='';
+ const el=document.createElement('div');el.id='qfDlg';el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:flex-end;justify-content:center';el.onclick=e=>{if(e.target===el)qfClose()};
+ el.innerHTML='<div class="card" style="width:min(420px,100%);margin:0;border-radius:16px 16px 0 0;max-height:85vh;overflow:auto"><div class="ch"><span class="ct">💧 Opvullen</span></div><div id="qfBody"></div><button class="b2" style="width:100%;margin-top:8px" onclick="qfClose()">Sluiten</button></div>';document.body.appendChild(el);qfDraw()};
+qfDraw=function(){const b=$('qfBody');if(!b)return;const d=devOf(QF.dev)||devs[0];if(!d)return;
+ const def=d.liq?liq(d.liq):null,fav=qfFavs();
+ const devSel=devs.length>1?`<div class="fg"><label>Toestel</label><select onchange="qfPick('dev',this.value)">${devs.map(x=>`<option value="${esc(x.id)}"${String(x.id)===String(d.id)?' selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`:'';
+ const opts=`<option value="">Flesje van toestel${def?': '+esc(def.name):' (geen gekozen)'}</option>`+liquids.filter(l=>!l.arch).map(l=>`<option value="${l.id}"${String(l.id)===String(QF.liq)?' selected':''}>${esc(l.name)}${+l.ml>0?' · '+fmtMl(+l.ml)+' ml':''}</option>`).join('');
+ const n=pfSince(d,pfDay0()).length;
+ b.innerHTML=devSel+(fav.length?`<div class="sub" style="margin:4px 0">⭐ Favorieten (1 tik = vullen)</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${fav.map(l=>`<button class="b2 sm" onclick="qfFavGo('${l.id}')">${esc(l.name)}</button>`).join('')}</div>`:'')+
+ `<div class="fg"><label>Liquid</label><select onchange="qfPick('liq',this.value)">${opts}</select></div>
+ <div class="fg"><label>Hoeveelheid (ml)</label><input type="number" min="0" max="50" step="0.1" inputmode="decimal" placeholder="${fmtMl(fillMl(d))}" value="${esc(QF.ml)}" oninput="QF.ml=this.value"></div>
+ <button class="b1" style="width:100%" onclick="qfFill()">💧 ${esc(d.name)} vullen · vandaag ${n}×</button>
+ <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:.8rem"><input type="checkbox" class="cbx" ${lsNum('vape_qfask',0)?'checked':''} onchange="store('vape_qfask',this.checked?1:0)"> Bij één toestel altijd eerst dit scherm tonen (anders vult 1 tik direct; lang drukken op 💧 opent dit scherm)</label>`};
+(function(){const h=$('qf');if(!h)return;let t=null,long=false;
+ const st=()=>{long=false;t=setTimeout(()=>{long=true;qfOpen(true)},550)},en=()=>{clearTimeout(t)};
+ h.addEventListener('touchstart',st,{passive:true});h.addEventListener('touchend',en);h.addEventListener('touchmove',en);h.addEventListener('touchcancel',en);
+ h.addEventListener('contextmenu',e=>{e.preventDefault();qfOpen(true)});
+ h.addEventListener('click',e=>{if(long){e.stopImmediatePropagation();e.preventDefault();long=false}},true)})();
+/* zoeken in grote lijsten: korte vertraging, kleine lijsten blijven direct */
+let _lqT=null;function lqDeb(){clearTimeout(_lqT);if(liquids.length<150)return renderLiquids();_lqT=setTimeout(renderLiquids,180)}
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
