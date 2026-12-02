@@ -4879,6 +4879,34 @@ qfDraw=function(){const b=$('qfBody');if(!b)return;const d=devOf(QF.dev)||devs[0
  h.addEventListener('click',e=>{if(long){e.stopImmediatePropagation();e.preventDefault();long=false}},true)})();
 /* zoeken in grote lijsten: korte vertraging, kleine lijsten blijven direct */
 let _lqT=null;function lqDeb(){clearTimeout(_lqT);if(liquids.length<150)return renderLiquids();_lqT=setTimeout(renderLiquids,180)}
+/* ===== v8.0.0: meer tabs (Meer-menu met vaste favorieten) en resterende ml op de pod-tegel ===== */
+const NAVALL=[['today','📅','Vandaag'],['calc','🧪','Mixen'],['saved','📖','Recepten'],['label','🏷️','Etiketten'],['inv','📦','Voorraad'],['gear','🧰','Materiaal'],['liq','🍶','Liquids'],['steep','⏳','Steep'],['insights','💡','Inzichten'],['dash','📊','Stats'],['rep','🖨️','Rapport']];
+const NAVDEF=['today','calc','inv','liq'];
+function navPins(){let p=load('vape_navpin',NAVDEF);if(!Array.isArray(p))p=NAVDEF;p=p.filter(x=>NAVALL.some(t=>t[0]===x));return p.length?p.slice(0,4):NAVDEF}
+function navActive(){const pane=((document.querySelector('.pane.on')||{}).id||'').slice(4),g=GRP[pane];if(!pane||pane==='bkp')return null;
+ let hit=NAVALL.find(t=>{const a=TAB_ALIAS[t[0]];return a&&a[0]===pane&&a[1]===g});
+ if(!hit)hit=NAVALL.find(t=>!TAB_ALIAS[t[0]]&&t[0]===pane);
+ if(!hit)hit=NAVALL.find(t=>{const a=TAB_ALIAS[t[0]];return a&&a[0]===pane});
+ return hit?hit[0]:null}
+function navDraw(){const p=navPins(),act=navActive(),el=$('nav');if(!el)return;
+ el.innerHTML=p.map(id=>{const t=NAVALL.find(x=>x[0]===id);return`<button data-tab="${t[0]}" class="${t[0]===act?'on':''}"><i>${t[1]}</i>${t[2]}</button>`}).join('')+
+ `<button data-tab="more" class="${act&&!p.includes(act)?'on':''}" aria-label="Meer tabs"><i>☰</i>Meer</button>`}
+function navSync(){navDraw()}
+function navClose(){const e=$('nvDlg');if(e)e.remove()}
+function navMore(){navClose();const el=document.createElement('div');el.id='nvDlg';el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:flex-end;justify-content:center';el.onclick=e=>{if(e.target===el)navClose()};
+ el.innerHTML='<div class="card" style="width:min(460px,100%);margin:0;border-radius:16px 16px 0 0;max-height:85vh;overflow:auto"><div class="ch"><span class="ct">☰ Alle tabs</span></div><div class="sub" style="margin-bottom:8px">Tik op een tab om te openen. Met ⭐ kies je tot 4 vaste tabs onderaan.</div><div id="nvBody" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div><button class="b2" style="width:100%;margin-top:10px" onclick="navClose()">Sluiten</button></div>';document.body.appendChild(el);navList()}
+function navList(){const b=$('nvBody');if(!b)return;const p=navPins(),act=navActive();
+ b.innerHTML=NAVALL.map(([id,i,l])=>`<div style="display:flex;gap:4px"><button class="${id===act?'b1':'b2'}" style="flex:1;text-align:left" onclick="navGo('${id}')">${i} ${l}</button><button class="b2 sm" aria-label="${p.includes(id)?'Los maken':'Vastzetten'}" onclick="navPin('${id}')">${p.includes(id)?'⭐':'☆'}</button></div>`).join('')}
+function navGo(id){navClose();switchTab(id,1)}
+function navPin(id){let p=navPins();if(p.includes(id)){if(p.length<=1)return toast('Minstens 1 vaste tab');p=p.filter(x=>x!==id)}else{p.push(id);if(p.length>4)p=p.slice(-4)}store('vape_navpin',p);navDraw();navList()}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab==='more')navMore();else switchTab(b.dataset.tab,1)};
+(function(){const a=switchTab;switchTab=function(){const r=a.apply(this,arguments);try{navSync()}catch{}return r};
+ const g=grpSet;grpSet=function(){const r=g.apply(this,arguments);try{navSync()}catch{}return r}})();
+navDraw();
+/* pod-tegel: resterende ml van de gekozen liquid */
+function bnPodLeft(){const el=$('bnBody');if(!el)return;el.querySelectorAll('.bnt').forEach(t=>{const k=t.querySelector('.k');if(!k)return;const d=devs.find(x=>k.textContent==='🔧 '+x.name);if(!d)return;const l=d.liq?liq(d.liq):null;if(!l)return;
+ const s=document.createElement('div');s.className='s';s.textContent='🍶 '+l.name+': nog '+fmtMl(+l.ml||0)+' ml';t.appendChild(s)})}
+(function(){const o=bnRender;bnRender=function(){const r=o.apply(this,arguments);try{bnPodLeft()}catch{}return r}})();
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
