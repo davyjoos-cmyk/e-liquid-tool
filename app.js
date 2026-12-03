@@ -5102,6 +5102,66 @@ function tlDraw(){const o=$('v85Out');if(!o)return;const all=tlEvents(),E=TL.f==
 function tlInit(){if($('v85Tl')){tlDraw();return}const a=$('sec-g-rep-rep');if(!a)return;a.insertAdjacentHTML('afterbegin','<div class="card" id="v85Tl"><div class="ch"><span class="ct">🕒 Tijdlijn</span></div><p class="note" style="margin:0 0 4px">Alles wat je deed, uit je bestaande gegevens: mixen, steep, aankopen, pods en recepten.</p><div id="v85Out"></div></div>');tlDraw()}
 (function(){const o=switchTab;switchTab=function(id){const r=o.apply(this,arguments);if(id==='rep')try{tlInit()}catch{}return r}})();
 setTimeout(()=>{try{tlInit()}catch{}},400);
+/* ===== v8.5.1 — zelfcontrole: klik op een melding en verbeter de items zelf ===== */
+const ZC={open:null};
+const zcUid=()=>Date.now()+Math.floor(Math.random()*1e4);
+function zcChecks(){const C=[],add=(k,t,rows,x)=>{if(rows.length)C.push(Object.assign({k,t,rows},x||{}))},have=n=>{try{return !!findInv(n)}catch{return false}};
+ const miss={};saved.forEach(r=>(r.flavors||[]).forEach(f=>{if(f.name&&!have(f.name))miss[f.name]=1}));liquids.forEach(l=>{if(l.ready)return;(l.flavors||[]).forEach(f=>{if(f.name&&!have(f.name))miss[f.name]=1})});
+ add('miss','Aroma\'s in recepten of liquids die niet in je voorraad staan',Object.keys(miss).map(n=>({id:n,label:n})));
+ add('invbad','Voorraad: aroma zonder naam, negatieve inhoud of meer dan de flesgrootte',inventory.filter(i=>!String(i.name||'').trim()||(+i.ml||0)<0||(+i.size>0&&+i.ml>+i.size*1.05&&!(i.fl&&i.fl.length>1))).map(i=>({id:i.id,label:i.name||'(zonder naam)'})));
+ const G={};inventory.forEach(i=>{const k=akey(i.name);if(k)(G[k]=G[k]||[]).push(i)});add('invdup','Voorraad: aroma\'s met (bijna) dezelfde naam',Object.values(G).filter(a=>a.length>1).flat().map(i=>({id:i.id,label:i.name})));
+ const H={};liquids.forEach(l=>{const k=akey((l.name||'')+'|'+(l.brand||'')+'|'+(l.bottle||0));(H[k]=H[k]||[]).push(l)});add('liqdup','Liquids met dezelfde naam, merk en flesgrootte (kan kloppen bij meerdere flesjes)',Object.values(H).filter(a=>a.length>1).flat().map(l=>({id:l.id,label:l.name})));
+ add('liqbad','Liquids met ongeldige waarden (negatieve inhoud, VG buiten 0-100, nicotine boven 100)',liquids.filter(l=>!String(l.name||'').trim()||(+l.ml||0)<0||l.vg<0||l.vg>100||l.nic>100).map(l=>({id:l.id,label:l.name||'(zonder naam)'})));
+ add('loc','Liquids zonder locatie',liquids.filter(l=>!(l.room||l.case)).map(l=>({id:l.id,label:l.name})));
+ add('noarom','Liquids zonder aroma\'s (niet kant-en-klaar, geen long- of shortfill)',liquids.filter(l=>!l.ready&&!l.kind&&!(l.flavors&&l.flavors.length)).map(l=>({id:l.id,label:l.name})));
+ add('steep','Steepbatches zonder liquid met dezelfde naam',steep.filter(b=>!liquids.some(l=>l.name===b.name)).map(b=>({id:b.id,label:b.name})));
+ add('podlink','Pods gekoppeld aan een toestel dat niet meer bestaat',podinv.filter(x=>(x.dv||[]).some(d=>!devs.some(v=>String(v.id)===String(d)))).map(x=>({id:x.id,label:x.name})));
+ add('devpod','Toestellen met een podtype dat niet meer bestaat',devs.filter(d=>d.podType&&!podinv.some(x=>String(x.id)===String(d.podType))).map(d=>({id:d.id,label:d.name})));
+ return C}
+const zcBy=(a,id)=>a.find(x=>String(x.id)===String(id));
+function zcSave(kind){try{if(kind==='inv'){store('vape_inv_master',inventory);renderInventory();renderFlavors()}else if(kind==='liq'){svLiq();renderLiquids();renderBlend()}else if(kind==='saved'){store('vape_saved_recipes',saved);store('vape_liquids',liquids);renderSaved();renderLiquids()}else if(kind==='steep'){store('vape_steep_master',steep);renderSteep()}else if(kind==='pod'){store('vape_podinv',podinv);store('vape_devs',devs);try{renderDev()}catch{}}}catch(e){}}
+function zcNum(v,d){const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?d:n}
+function zcRow(c,r){const id=esc(String(r.id)),I=(f,v,w,ph,ex)=>'<input data-f="'+f+'" value="'+esc(String(v==null?'':v))+'" '+(ex||'')+' style="flex:'+(w||1)+';min-width:110px;padding:6px" placeholder="'+(ph||'')+'">',B=(a,l,cls)=>'<button class="'+(cls||'b2')+'" data-sa="'+a+'" style="padding:6px 10px;width:auto;margin:0">'+l+'</button>';
+ let h='<div class="it" data-sk="'+c.k+'" data-sid="'+id+'" style="flex-direction:column;align-items:stretch;gap:6px"><div style="font-weight:600;font-size:.85rem">'+esc(r.label)+'</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">';
+ if(c.k==='miss')h+='<input data-f="to" list="zcInv" placeholder="of kies een bestaand aroma" style="flex:1;min-width:140px;padding:6px">'+B('add','➕ Aan voorraad')+B('ren','↪ Hernoem');
+ else if(c.k==='invbad'){const i=zcBy(inventory,r.id)||{};h+=I('name',i.name,2,'naam')+I('ml',i.ml,1,'ml','inputmode="decimal"')+I('size',i.size,1,'fles','inputmode="decimal"')+B('inv','💾')+B('del','🗑️')}
+ else if(c.k==='invdup'){const i=zcBy(inventory,r.id)||{};h+=I('name',i.name,2,'naam')+B('inv','💾')+B('del','🗑️')}
+ else if(c.k==='liqdup'||c.k==='noarom'){h+=B('edit','✏️ Bewerken')+(c.k==='noarom'?B('ready','Kant-en-klaar'):'')+B('del','🗑️')}
+ else if(c.k==='liqbad'){const l=zcBy(liquids,r.id)||{};h+=I('name',l.name,2,'naam')+I('ml',l.ml,1,'ml','inputmode="decimal"')+I('vg',l.vg,1,'VG','inputmode="decimal"')+I('nic',l.nic,1,'nic','inputmode="decimal"')+B('liq','💾')+B('del','🗑️')}
+ else if(c.k==='loc'){h+='<input data-f="room" list="dlRoom" placeholder="kamer" style="flex:1;min-width:90px;padding:6px"><input data-f="case" list="dlCase" placeholder="kast/doos" style="flex:1;min-width:90px;padding:6px">'+B('loc','💾')}
+ else if(c.k==='steep')h+='<input data-f="to" list="zcLiq" placeholder="kies een liquid" style="flex:1;min-width:140px;padding:6px">'+B('ren','↪ Hernoem')+B('del','🗑️')
+ else if(c.k==='podlink')h+=B('clean','🧹 Koppelingen opruimen');
+ else if(c.k==='devpod')h+='<input data-f="to" list="zcPod" placeholder="kies een podtype" style="flex:1;min-width:140px;padding:6px">'+B('setpod','Koppel')+B('clear','Wis podtype');
+ return h+'</div></div>'}
+function zcDraw(){const el=$('zcBox');if(!el)return;const C=zcChecks();store('vape_sclast',Date.now());
+ if(!C.length){el.innerHTML='<p class="note">✅ Alles in orde: geen kapotte verwijzingen of ongeldige waarden gevonden.</p>';return}
+ const dl='<datalist id="zcInv">'+inventory.map(i=>'<option value="'+esc(i.name||'')+'">').join('')+'</datalist><datalist id="zcLiq">'+liquids.map(l=>'<option value="'+esc(l.name||'')+'">').join('')+'</datalist><datalist id="zcPod">'+podinv.map(x=>'<option value="'+esc(x.name||'')+'">').join('')+'</datalist>';
+ if(!C.some(c=>c.k===ZC.open))ZC.open=null;
+ el.innerHTML=dl+C.map(c=>{const o=ZC.open===c.k;return'<div class="it" style="flex-direction:column;align-items:stretch;padding:0"><button class="zcH" data-sh="'+c.k+'" style="all:unset;cursor:pointer;padding:10px 12px;display:block"><b style="font-size:.85rem">'+c.rows.length+'× '+esc(c.t)+'</b> <span style="float:right;opacity:.7;font-size:.8rem">'+(o?'▾':'▸ verbeter')+'</span>'+(o?'':'<div class="sub" style="margin-top:4px">'+c.rows.slice(0,6).map(r=>esc(r.label)).join(', ')+(c.rows.length>6?' …':'')+'</div>')+'</button>'+(o?'<div style="padding:0 8px 8px">'+(c.k==='loc'?'<div style="display:flex;gap:6px;margin:0 0 6px;flex-wrap:wrap"><input id="zcAllRoom" list="dlRoom" placeholder="kamer voor alle" style="flex:1;min-width:100px;padding:6px"><input id="zcAllCase" list="dlCase" placeholder="kast/doos voor alle" style="flex:1;min-width:100px;padding:6px"><button class="b2" data-sa="locall" style="padding:6px 10px;width:auto;margin:0">Toepassen op alle '+c.rows.length+'</button></div>':'')+c.rows.map(r=>zcRow(c,r)).join('')+'</div>':'')+'</div>'}).join('')+'<p class="note">Er wordt niets automatisch aangepast. Tik op een melding om de items zelf te verbeteren.</p>'}
+function zcAct(k,a,id,box){try{zcAct0(k,a,id,box)}finally{zcDraw()}}
+function zcAct0(k,a,id,box){const f=n=>{const e=box&&box.querySelector('[data-f="'+n+'"]');return e?e.value.trim():''};
+ if(k==='miss'){const N=id;if(a==='add'){undoPush('Aroma toevoegen');inventory.push({id:zcUid(),name:N,ml:0,size:10,price:0});zcSave('inv');toast('✅ '+N+' toegevoegd aan voorraad (0 ml)')}
+  else{const to=f('to');if(!to||!have2(to))return toast('⚠️ Kies een aroma dat al in je voorraad staat');undoPush('Aroma hernoemen');let n=0;const fix=a2=>(a2||[]).forEach(x=>{if(x.name===N){x.name=to;n++}});saved.forEach(r=>fix(r.flavors));liquids.forEach(l=>fix(l.flavors));zcSave('saved');toast('✅ '+n+'× hernoemd naar '+to)}}
+ else if(k==='invbad'||k==='invdup'){const i=zcBy(inventory,id);if(!i)return;if(a==='del'){undoPush('Aroma verwijderen');inventory.splice(inventory.indexOf(i),1);zcSave('inv');return toast('🗑️ Verwijderd')}
+  const nm=f('name');if(!nm)return toast('⚠️ Een naam is verplicht');undoPush('Aroma aanpassen');i.name=nm;if(k==='invbad'){i.ml=Math.max(0,zcNum(f('ml'),i.ml||0));const sz=zcNum(f('size'),i.size||0);if(sz>0)i.size=sz;if(i.size>0&&i.ml>i.size*1.05&&!(i.fl&&i.fl.length>1))toast('⚠️ Inhoud is nog groter dan de flesgrootte')}zcSave('inv');toast('✅ Opgeslagen')}
+ else if(k==='liqdup'||k==='liqbad'||k==='loc'||k==='noarom'){const l=zcBy(liquids,id);if(!l)return;
+  if(a==='del'){undoPush('Liquid verwijderen');liquids.splice(liquids.indexOf(l),1);zcSave('liq');return toast('🗑️ Verwijderd')}
+  if(a==='edit'){const i=liquids.indexOf(l);const p=$('lName2')&&$('lName2').closest('.pane');if(p)switchTab(p.id.replace(/^tab-/,''));liqEdit(i);setTimeout(()=>{try{$('lName2').scrollIntoView({block:'center',behavior:'smooth'})}catch{}},200);return}
+  if(a==='ready'){undoPush('Liquid aanpassen');l.ready=true;zcSave('liq');return toast('✅ Gemarkeerd als kant-en-klaar')}
+  undoPush('Liquid aanpassen');if(a==='liq'){const nm=f('name');if(!nm)return toast('⚠️ Een naam is verplicht');l.name=nm;l.ml=Math.max(0,zcNum(f('ml'),l.ml||0));l.vg=Math.max(0,Math.min(100,zcNum(f('vg'),l.vg||0)));l.nic=Math.max(0,Math.min(100,zcNum(f('nic'),l.nic||0)))}
+  else if(a==='loc'){const r=f('room'),c=f('case');if(!r&&!c)return toast('⚠️ Vul een kamer of kast in');if(r)l.room=r;if(c)l.case=c}
+  zcSave('liq');toast('✅ Opgeslagen')}
+ else if(k==='steep'){const b=zcBy(steep,id);if(!b)return;if(a==='del'){undoPush('Steep verwijderen');steep.splice(steep.indexOf(b),1);zcSave('steep');return toast('🗑️ Verwijderd')}
+  const to=f('to');if(!to||!liquids.some(l=>l.name===to))return toast('⚠️ Kies een liquid uit je lijst');undoPush('Steep hernoemen');b.name=to;zcSave('steep');toast('✅ Hernoemd')}
+ else if(k==='podlink'){const x=zcBy(podinv,id);if(!x)return;undoPush('Pod-koppelingen opruimen');x.dv=(x.dv||[]).filter(d=>devs.some(v=>String(v.id)===String(d)));zcSave('pod');toast('🧹 Opgeruimd')}
+ else if(k==='devpod'){const d=zcBy(devs,id);if(!d)return;undoPush('Podtype aanpassen');if(a==='clear')delete d.podType;else{const to=f('to'),x=podinv.find(p=>p.name===to);if(!x)return toast('⚠️ Kies een podtype uit je lijst');d.podType=x.id}zcSave('pod');toast('✅ Aangepast')}
+ zcDraw()}
+function have2(n){try{return !!findInv(n)}catch{return false}}
+function zcBind(){const el=$('zcBox');if(!el||el.dataset.v851)return;el.dataset.v851='1';el.addEventListener('click',e=>{const h=e.target.closest('[data-sh]');if(h){ZC.open=ZC.open===h.dataset.sh?null:h.dataset.sh;return zcDraw()}
+ const b=e.target.closest('[data-sa]');if(!b)return;const row=b.closest('[data-sk]');
+ if(b.dataset.sa==='locall'){const r=($('zcAllRoom').value||'').trim(),c=($('zcAllCase').value||'').trim();if(!r&&!c)return toast('⚠️ Vul een kamer of kast in');const ids=zcChecks().find(x=>x.k==='loc');if(!ids)return;undoPush('Bulk locatie');ids.rows.forEach(x=>{const l=zcBy(liquids,x.id);if(l){if(r)l.room=r;if(c)l.case=c}});zcSave('liq');toast('✅ '+ids.rows.length+' liquids bijgewerkt');return zcDraw()}
+ if(row)zcAct(row.dataset.sk,b.dataset.sa,row.dataset.sid,row)})}
+scShow=function(){const el=$('zcBox');if(!el)return[];zcBind();zcDraw();return scRun()};
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
