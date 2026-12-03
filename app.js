@@ -5162,6 +5162,44 @@ function zcBind(){const el=$('zcBox');if(!el||el.dataset.v851)return;el.dataset.
  if(b.dataset.sa==='locall'){const r=($('zcAllRoom').value||'').trim(),c=($('zcAllCase').value||'').trim();if(!r&&!c)return toast('⚠️ Vul een kamer of kast in');const ids=zcChecks().find(x=>x.k==='loc');if(!ids)return;undoPush('Bulk locatie');ids.rows.forEach(x=>{const l=zcBy(liquids,x.id);if(l){if(r)l.room=r;if(c)l.case=c}});zcSave('liq');toast('✅ '+ids.rows.length+' liquids bijgewerkt');return zcDraw()}
  if(row)zcAct(row.dataset.sk,b.dataset.sa,row.dataset.sid,row)})}
 scShow=function(){const el=$('zcBox');if(!el)return[];zcBind();zcDraw();return scRun()};
+/* ===== v8.6.0 — smaakmodel (idee 98), experiment: voorspelt je score uit je eigen beoordelingen ===== */
+const TM={lam:2,min:8};
+const tmK=n=>String(n||'').toLowerCase();
+function tmKeys(R){const c={};R.forEach(x=>x.fl.forEach(f=>{const k=tmK(f.name);c[k]=(c[k]||0)+1}));return Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,40).map(k=>({k,n:c[k]}))}
+function tmVec(fl,keys){const v=new Array(keys.length).fill(0);(fl||[]).forEach(f=>{const i=keys.findIndex(o=>o.k===tmK(f.name));if(i>=0)v[i]+=(+f.pct||0)/5});return v}
+function tmSolve(A,b){const n=b.length;for(let i=0;i<n;i++){let m=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];[b[i],b[m]]=[b[m],b[i]];const d=A[i][i]||1e-9;for(let r=i+1;r<n;r++){const f=A[r][i]/d;for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}const x=new Array(n).fill(0);for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/(A[i][i]||1e-9)}return x}
+function tmFit(X,y,lam){const n=X.length,p=X[0].length,mu=y.reduce((a,b)=>a+b,0)/n,xm=new Array(p).fill(0);X.forEach(r=>r.forEach((v,j)=>xm[j]+=v/n));
+ const A=Array.from({length:p},()=>new Array(p).fill(0)),b=new Array(p).fill(0);
+ X.forEach((r,i)=>{const c=r.map((v,j)=>v-xm[j]);for(let a=0;a<p;a++){b[a]+=c[a]*(y[i]-mu);for(let d=0;d<p;d++)A[a][d]+=c[a]*c[d]}});
+ for(let a=0;a<p;a++)A[a][a]+=lam;return{w:tmSolve(A,b),mu,xm}}
+const tmPred=(m,v)=>{let s=m.mu;for(let j=0;j<v.length;j++)s+=m.w[j]*(v[j]-m.xm[j]);return Math.max(1,Math.min(5,s))};
+function tmBuild(){const R=spfData();if(!R.length)return{n:0,R};const keys=tmKeys(R),X=R.map(x=>tmVec(x.fl,keys)),y=R.map(x=>+x.r);
+ if(!keys.length)return{n:R.length,R};const m=tmFit(X,y,TM.lam);let eM=0,eB=0;
+ if(R.length>=3)R.forEach((x,i)=>{const Xi=X.filter((_,j)=>j!==i),yi=y.filter((_,j)=>j!==i),mi=tmFit(Xi,yi,TM.lam),mu=yi.reduce((a,b)=>a+b,0)/yi.length;eM+=Math.abs(tmPred(mi,X[i])-y[i]);eB+=Math.abs(mu-y[i])});
+ const n=R.length;eM/=n;eB/=n;const ok=n>=TM.min&&eM<eB*0.95;
+ return{n,R,keys,m,eM,eB,ok}}
+function tmKnown(fl,keys){let t=0,k=0;(fl||[]).forEach(f=>{const p=+f.pct||0;t+=p;const o=keys.find(o=>o.k===tmK(f.name));if(o&&o.n>=2)k+=p});return t>0?k/t:0}
+function tmPredict(B,fl){const share=tmKnown(fl,B.keys);return{v:tmPred(B.m,tmVec(fl,B.keys)),share}}
+const tmF=v=>v.toFixed(1).replace('.',',');
+function tmDraw(){const o=$('v86Out');if(!o)return;let B;try{B=tmBuild()}catch(e){o.innerHTML='<p class="note">Het model kon niet berekend worden.</p>';return}
+ let h='';
+ if(!B.n||!B.keys){o.innerHTML='<p class="note" style="margin:0">Te weinig gegevens: ik heb beoordeelde batches nodig (★ bij Steep, met dezelfde naam als een recept of liquid). Nu: '+B.n+'.</p>';return}
+ h+='<div class="rr"><span>Beoordeelde batches</span><span class="rv">'+B.n+'</span></div>';
+ if(B.n<3){o.innerHTML=h+'<p class="note">Te weinig gegevens om iets te voorspellen. Hoe meer beoordelingen, hoe beter (minstens '+TM.min+').</p>';return}
+ h+='<div class="rr"><span>Gemiddelde afwijking van het model</span><span class="rv">±'+tmF(B.eM)+'★</span></div><div class="rr"><span>Afwijking als ik gewoon je gemiddelde raad</span><span class="rv">±'+tmF(B.eB)+'★</span></div>';
+ const W=B.keys.map((o,i)=>({n:o.n,w:B.m.w[i],k:o.k})).filter(x=>x.n>=2);
+ if(!B.ok){h+='<p class="note">'+(B.n<TM.min?'Te weinig gegevens: ik heb minstens '+TM.min+' beoordeelde batches nodig voor een betrouwbare voorspelling.':'Het model voorspelt nu niet beter dan je gemiddelde. Voorspellingen zouden misleiden, dus ik toon ze niet. Meer beoordelingen of meer verschillende mixen helpen.')+'</p>';o.innerHTML=h;return}
+ const nm=k=>{const R=B.R.find(x=>x.fl.some(f=>tmK(f.name)===k));const f=R&&R.fl.find(f=>tmK(f.name)===k);return f?f.name:k},pos=W.filter(x=>x.w>0.05).sort((a,b)=>b.w-a.w).slice(0,3),neg=W.filter(x=>x.w<-0.05).sort((a,b)=>a.w-b.w).slice(0,3);
+ if(pos.length)h+='<div class="sub" style="margin-top:8px"><b>Verhoogt je score</b> (per +5%)</div>'+pos.map(x=>'<div class="rr"><span>'+esc(nm(x.k))+' <span class="sub">('+x.n+'×)</span></span><span class="rv" style="color:var(--ok)">+'+tmF(x.w)+'★</span></div>').join('');
+ if(neg.length)h+='<div class="sub" style="margin-top:8px"><b>Verlaagt je score</b> (per +5%)</div>'+neg.map(x=>'<div class="rr"><span>'+esc(nm(x.k))+' <span class="sub">('+x.n+'×)</span></span><span class="rv" style="color:#fb7185">'+tmF(x.w).replace(/^/,'')+'★</span></div>').join('');
+ const rated=new Set(B.R.map(x=>spfNorm(x.name))),C=saved.filter(r=>Array.isArray(r.flavors)&&r.flavors.some(f=>f&&+f.pct>0)&&!rated.has(spfNorm(r.name))).map(r=>{const fl=r.flavors.filter(f=>f&&f.name&&+f.pct>0),p=tmPredict(B,fl);return{n:r.name,v:p.v,s:p.share}}).filter(x=>x.s>=0.6).sort((a,b)=>b.v-a.v).slice(0,8);
+ h+='<div class="sub" style="margin-top:10px"><b>Onbeoordeelde recepten: verwachte score</b></div>'+(C.length?C.map(x=>'<div class="rr"><span>'+esc(x.n)+'</span><span class="rv">≈ '+tmF(x.v)+'★ <span class="sub">±'+tmF(B.eM)+'</span></span></div>').join(''):'<p class="note" style="margin:0">Geen onbeoordeeld recept met genoeg bekende aroma\'s (minstens 60% van de smaak moet ik kennen).</p>');
+ h+='<button class="b2" id="v86Cur" style="margin-top:10px;width:100%">🔮 Voorspel mijn huidige mix</button><div id="v86Res"></div>';
+ o.innerHTML=h+'<p class="note">Experiment: een eenvoudig model uit jouw eigen beoordelingen. Het is een schatting, geen garantie.</p>';
+ const b=$('v86Cur');if(b)b.onclick=()=>{let r;try{r=curRecipe()}catch{}const fl=((r&&r.flavors)||[]).filter(f=>f&&f.name&&+f.pct>0),el=$('v86Res');if(!fl.length){el.innerHTML='<p class="note">Zet eerst aroma\'s in de rekenmachine (tab Mixen).</p>';return}const p=tmPredict(B,fl);el.innerHTML=p.share<0.6?'<p class="note">Te weinig gegevens: ik ken maar '+Math.round(p.share*100)+'% van de smaak in deze mix.</p>':'<div class="rr"><span>Verwachte score</span><span class="rv">≈ '+tmF(p.v)+'★ <span class="sub">±'+tmF(B.eM)+'</span></span></div><p class="note">Ik ken '+Math.round(p.share*100)+'% van de smaak in deze mix.</p>'}}
+function tmInit(){if($('v86Tm')){tmDraw();return}const a=$('spfCard');if(!a)return;a.insertAdjacentHTML('afterend','<div class="card" id="v86Tm"><div class="ch"><span class="ct">🔮 Smaakmodel (experiment)</span></div><div id="v86Out"></div></div>');tmDraw()}
+(function(){const o=spfRender;spfRender=function(){const r=o.apply(this,arguments);try{tmInit()}catch{}return r}})();
+setTimeout(()=>{try{tmInit()}catch{}},500);
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
