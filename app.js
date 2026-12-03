@@ -5039,6 +5039,45 @@ function lpSave(k,v){LP[k]=v;try{store('vape_listpref',LP)}catch{}}
 try{const okF=['all','out','min','low5','low15','ok'],okK=(kindChips().match(/setKind\('([^']*)'\)/g)||[]).map(x=>x.slice(9,-2));
  if(okF.includes(LP.invFilter))invFilter=LP.invFilter;if(typeof LP.invKind==='string'&&okK.includes(LP.invKind))invKind=LP.invKind}catch{}
 try{dnInit();clInit();renderInventory()}catch{}
+/* ===== v8.4.0: voorraad uit een bestelmail (via Gemini) ===== */
+const BM={rows:[],shop:'',date:'',skipped:0,busy:false};
+function bmToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function bmMatch(n){const k=akey(n);return k?inventory.findIndex(i=>akey(i.name)===k):-1}
+function bmDup(r){const ix=bmMatch(r.name);if(ix<0)return false;const ex=inventory[ix],t=dqTs(BM.date||bmToday());return(ex.fl||[]).some(b=>+b.buy===t&&+b.size===+r.size&&+b.price===+r.price)}
+async function bmRead(){if(BM.busy)return;const ta=$('v84Txt'),mail=((ta&&ta.value)||'').trim().slice(0,8000),photo=!mail;
+ const known=inventory.filter(i=>i.kind!=='add'||true).map(i=>i.name).slice(0,200);
+ const prompt='Lees deze bestelling bij een webshop voor DIY e-liquid. Geef JSON: {"shop":"naam van de winkel of null","datum":"YYYY-MM-DD of null","items":[{"naam":"Merk - Productnaam","inhoud_ml":getal,"aantal":getal,"prijs_per_stuk":getal of null,"soort":"aroma"|"nicotine"|"base"|"overig"}]}. "naam" heeft de vorm "Merk - Aroma" zonder inhoud of verpakking. prijs_per_stuk is de prijs van één flesje in euro (reken een regeltotaal om). Neem alle producten op, met de juiste soort, maar laat verzendkosten weg. Verzin niets; gebruik null als iets niet vermeld staat.\n\nAroma\'s die ik al heb (gebruik exact dezelfde naam als het hetzelfde product is): '+JSON.stringify(known)+(photo?'':'\n\nBestelling:\n'+mail);
+ BM.busy=true;try{const j=await gText(prompt,{json:true,photo,t:0});bmParse(j)}catch(e){if(!/Geannuleerd|Vervangen/.test(e.message))toast('⚠️ '+e.message)}finally{BM.busy=false}bmDraw()}
+function bmParse(j){const items=Array.isArray(j&&j.items)?j.items:(Array.isArray(j)?j:null);if(!items||!items.length)throw new Error('Ik vond geen producten in dit antwoord.');
+ const dt=String((j&&j.datum)||'').trim(),ok=/^\d{4}-\d{2}-\d{2}$/.test(dt)&&dt<=bmToday();BM.date=ok?dt:bmToday();BM.shop=String((j&&j.shop)||'').trim().slice(0,60);BM.skipped=0;BM.rows=[];
+ items.forEach(x=>{const soort=String((x&&x.soort)||'aroma').toLowerCase();if(soort!=='aroma'){BM.skipped++;return}const name=String((x&&(x.naam||x.name))||'').trim().slice(0,80);if(!name)return;
+  const dc=v=>typeof v==='string'?v.replace(',','.'):v;const size=gClamp(dc(x.inhoud_ml!=null?x.inhoud_ml:x.size),1,1000)||10,qty=Math.round(gClamp(dc(x.aantal!=null?x.aantal:x.qty),1,50)||1),price=gClamp(dc(x.prijs_per_stuk!=null?x.prijs_per_stuk:x.price),0,500)||0;
+  const r={name,size,qty,price,on:true};if(bmDup(r))r.on=false,r.dup=true;BM.rows.push(r)});
+ if(!BM.rows.length)throw new Error('Er zijn geen aroma\'s in deze bestelling gevonden.')}
+function bmSet(i,k,v){const r=BM.rows[i];if(!r)return;if(k==='on')r.on=!!v;else if(k==='name')r.name=String(v).trim().slice(0,80);else{const n=parseFloat(String(v).replace(',','.'));r[k]=k==='qty'?Math.max(1,Math.min(50,Math.round(n)||1)):Math.max(k==='size'?1:0,n||0)}r.dup=bmDup(r);bmDraw()}
+function bmDate(v){BM.date=v||bmToday();BM.rows.forEach(r=>{r.dup=bmDup(r)});bmDraw()}
+function bmDrop(){BM.rows=[];bmDraw()}
+function bmApply(){const on=BM.rows.filter(r=>r.on&&r.name&&r.size>0&&r.qty>=1);if(!on.length)return toast('⚠️ Vink minstens één aroma aan');
+ undoPush('Bestelling importeren');const t=dqTs(BM.date||bmToday());let nw=0,ext=0,btl=0;
+ on.forEach((r,k)=>{const ix=bmMatch(r.name);let it=ix>=0?inventory[ix]:null;const mk=n=>({id:Date.now()+k*100+n,size:r.size,ml:r.size,price:r.price,buy:t});
+  if(it){invToFl(it);for(let n=0;n<r.qty;n++)it.fl.push(mk(n));invSync(it);ext++}
+  else{const g=addGuess(r.name);it={id:Date.now()+k*100+90,name:r.name,ml:r.size,size:r.size,price:r.price,buy:t,...(g?{kind:'add',addType:g}:{})};inventory.push(it);if(r.qty>1){invToFl(it);for(let n=1;n<r.qty;n++)it.fl.push(mk(n));invSync(it)}nw++}
+  if(BM.shop&&!it.shop)it.shop=BM.shop;btl+=r.qty});
+ store('vape_inv_master',inventory);BM.rows=[];BM.skipped=0;try{renderInventory();renderFlavors();checkBadges()}catch{}bmDraw();
+ toast('✅ '+btl+' flesje'+(btl===1?'':'s')+' ingeboekt ('+nw+' nieuw, '+ext+' bijgevuld)')}
+function bmDraw(){const o=$('v84Out');if(!o)return;
+ if(!BM.rows.length){o.innerHTML='';return}
+ o.innerHTML=`<div class="sub" style="margin:8px 0 4px">Controleer wat Gemini las${BM.shop?' (shop: <b>'+esc(BM.shop)+'</b>)':''}. Pas aan wat niet klopt.</div><div class="fg"><label>Koopdatum</label><input type="date" value="${esc(BM.date)}" max="${bmToday()}" onchange="bmDate(this.value)"></div>`+
+ BM.rows.map((r,i)=>{const ex=bmMatch(r.name)>=0;return`<div class="it" style="display:block;margin-bottom:6px"><div style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="cbx" ${r.on?'checked':''} onchange="bmSet(${i},'on',this.checked)" aria-label="Meenemen"><input style="flex:1;min-width:0" value="${esc(r.name)}" onchange="bmSet(${i},'name',this.value)"></div>
+ <div class="g2" style="margin-top:6px"><div class="fg"><label>Inhoud (ml)</label><input type="number" inputmode="decimal" value="${r.size}" onchange="bmSet(${i},'size',this.value)"></div><div class="fg"><label>Aantal</label><input type="number" inputmode="numeric" value="${r.qty}" onchange="bmSet(${i},'qty',this.value)"></div></div>
+ <div class="fg"><label>Prijs per flesje (€)</label><input type="number" inputmode="decimal" step="0.01" value="${r.price}" onchange="bmSet(${i},'price',this.value)"></div>
+ <div class="sub">${ex?'➕ Bestaand aroma: extra flesje(s) erbij':'🆕 Nieuw aroma in je voorraad'}${r.dup?' · <b>⚠️ lijkt al ingeboekt (zelfde datum, inhoud en prijs)</b>':''}</div></div>`}).join('')+
+ (BM.skipped?`<div class="sub">${BM.skipped} product(en) die geen aroma zijn, zijn overgeslagen.</div>`:'')+
+ `<div class="g2" style="margin-top:8px"><button class="b1" onclick="bmApply()">✅ In voorraad boeken</button><button class="b2" onclick="bmDrop()">Verwerpen</button></div>`}
+function bmInit(){const h=$('sec-g-inv-aroma');if(!h||$('v84Mail'))return;const c=document.createElement('div');c.className='card';c.id='v84Mail';
+ c.innerHTML='<div class="ch"><span class="ct">📧 Voorraad uit een bestelmail</span></div><p class="note" style="margin-top:0">Plak de tekst van een bestelbevestiging, of laat het veld leeg en voeg in Gemini een screenshot toe. Gemini haalt de aroma\'s eruit, jij controleert en boekt ze in met koopdatum en prijs.</p><textarea id="v84Txt" rows="4" placeholder="Plak hier je bestelmail of orderpagina…" style="margin-bottom:8px"></textarea><button class="b1" style="width:100%" onclick="bmRead()">🤖 Lees bestelling via Gemini</button><div id="v84Out"></div>';h.appendChild(c)}
+(function(){const o=renderInventory;renderInventory=function(){const r=o.apply(this,arguments);try{bmInit()}catch{}return r}})();
+try{bmInit()}catch{}
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
