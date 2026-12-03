@@ -6,7 +6,7 @@ const today=()=>new Date().toLocaleDateString('nl-BE');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
 let chgT=0;const CHGK=['vape_disp','vape_dispu','vape_setups','vape_gear','vape_inv_master','vape_steep_master','vape_saved_recipes','vape_log','vape_liquids','vape_bases','vape_bottles','vape_devs','vape_prices'];
 let fullT=0;const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(CHGK.includes(k)&&Date.now()-chgT>60000){chgT=Date.now();localStorage.setItem('vape_chg',String((+localStorage.getItem('vape_chg')||0)+1))}}catch{if(Date.now()-fullT>8000){fullT=Date.now();try{toast('⚠️ Opslag vol: wijziging NIET bewaard. Maak een backup en ruim op.')}catch{}}}};
-let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
+let tt;const toast=m=>{if(typeof humErr==='function')m=humErr(m);const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
 const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch{toast('⚠️ Kopiëren niet mogelijk in deze omgeving')}};
 const D={NIC:1.1,FL:1.04,VG:1.26,PG:1.036},P={fl:.25};
 
@@ -5009,6 +5009,36 @@ function navMenu(id){const t=NAVALL.find(x=>x[0]===id);if(!t)return;navClose();c
  el.addEventListener('contextmenu',e=>{const b=e.target.closest('button');if(!b||b.dataset.tab==='more')return;e.preventDefault();navMenu(b.dataset.tab)});
  el.addEventListener('click',e=>{if(fired){e.stopImmediatePropagation();e.preventDefault();fired=false}},true)})();
 navDraw();
+/* ===== v8.3.0: duidelijke foutmeldingen, compacte weergave, alles in-/uitklappen, voorkeuren per lijst ===== */
+/* 86: foutmeldingen in gewone taal (toast roept humErr aan) */
+function humErr(m){try{
+ if(typeof m!=='string'||!/^(❌|⚠️)/.test(m))return m;
+ const T=[[/Failed to fetch|NetworkError|Load failed|network|ERR_/i,'geen internetverbinding'],[/QuotaExceeded|quota/i,'de opslag is vol'],[/NotAllowed|Permission|denied/i,'toestemming geweigerd'],[/Abort|cancel/i,'geannuleerd'],[/SyntaxError|JSON|Unexpected token/i,'het bestand is geen geldige back-up of tekst'],[/timeout|timed out/i,'het duurde te lang']];
+ let o=m;const i=o.indexOf(': ');if(i>0&&/mislukt|Gemini|Agenda|Overhang/.test(o.slice(0,i+1))){const d=o.slice(i+2);const h=T.find(([re])=>re.test(d));if(h)o=o.slice(0,i+2)+h[1]}
+ const H=[[/Afdrukken mislukt|Printen is hier niet beschikbaar/,'Download de afbeelding (PNG) en print die op 100%.'],[/Synchroniseren mislukt|Ophalen mislukt|Meldingen aanzetten mislukt/,'Controleer je internetverbinding en probeer het opnieuw.'],[/Agenda/,'Controleer of je de toestemming voor je agenda hebt gegeven.'],[/Scannen mislukt|Foto lezen mislukt|Foto kon niet gelezen/,'Maak de foto scherper en met meer licht, of voer het handmatig in.'],[/PDF maken mislukt|Afbeelding maken mislukt/,'Probeer het opnieuw. Lukt het niet, herstart dan de app.'],[/Back-up mislukt|Delen mislukt|Map kiezen mislukt/,'Geef de app toestemming voor opslag of delen, of kies een andere plek.'],[/Kopiëren mislukt/,'Selecteer de tekst en kopieer hem zelf.'],[/Opslaan lukt hier niet/,'Maak een back-up en ruim oude gegevens op.'],[/Terugzetten mislukt/,'Kies een andere back-up.'],[/geen geldige JSON|Ongeldig JSON|geen geldig back-up|geen back-up van E-Liquid Lab|Ongeldige deelcode|Bestand lezen mislukt/,'Kies een bestand dat je eerder uit deze app hebt geëxporteerd.'],[/^❌ Gemini/,'Controleer je internet en je API-sleutel, of gebruik "Via Gemini" met kopiëren en plakken.']];
+ const h=H.find(([re])=>re.test(o));if(h&&!o.includes(h[1])&&o.length<110)o=o.replace(/[.\s]+$/,'')+'. '+h[1];return o}catch{return m}}
+/* 87: compacte weergave */
+(function(){const s=document.createElement('style');s.textContent='body.cmp .it{padding:6px 8px}body.cmp #liqs .it .sub,body.cmp #saved .it .sub,body.cmp #inv .it .sub{display:none}.dnc{display:flex;gap:6px;align-items:center;margin:0 0 8px}.dnc .chip{padding:3px 10px}';document.head.appendChild(s)})();
+function dnGet(){return lsNum('vape_dens',0)?1:0}
+function dnApply(){document.body.classList.toggle('cmp',!!dnGet());document.querySelectorAll('.dnc .chip').forEach(c=>c.classList.toggle('on',(+c.dataset.v)===dnGet()))}
+function dnSet(v){store('vape_dens',v?1:0);dnApply()}
+function dnChips(){return'<div class="dnc"><span class="sub">Weergave:</span><span class="chip" data-v="0" onclick="dnSet(0)">Ruim</span><span class="chip" data-v="1" onclick="dnSet(1)">Compact</span></div>'}
+function dnInit(){[['lq','beforebegin'],['q','beforebegin']].forEach(([id,pos])=>{const e=$(id);if(e&&!e.parentNode.querySelector('.dnc'))e.insertAdjacentHTML(pos,dnChips())});
+ if(!$('v83Dens')){const a=$('syCard');if(a)a.insertAdjacentHTML('beforebegin','<div class="card" id="v83Dens"><div class="ch"><span class="ct">🖼️ Weergave van lijsten</span></div>'+dnChips()+'<p class="note" style="margin:0">Compact toont kleinere rijen en verbergt de tweede regel in Liquids, Recepten en Aroma\'s.</p></div>')}
+ dnApply()}
+/* 88: alles in- of uitklappen per tab */
+function clAll(p){const pane=$('tab-'+p);if(!pane)return;const cards=[...pane.querySelectorAll('.grp:not(.off) .card')];if(!cards.length)return;const close=cards.some(c=>!c.classList.contains('cl'));
+ cards.forEach(c=>{c.classList.toggle('cl',close);const k=clKey(c);if(close)CL.add(k);else CL.delete(k)});try{store('vape_cardcl',[...CL])}catch{}toast(close?'▸ Alles ingeklapt':'▾ Alles uitgeklapt')}
+function clInit(){['calc','saved','inv','liq','today','insights'].forEach(p=>{const pane=$('tab-'+p);if(pane&&!pane.querySelector(':scope>.clrow'))pane.insertAdjacentHTML('afterbegin',`<div class="clrow" style="display:flex;justify-content:flex-end;margin:0 0 6px;grid-column:1/-1"><button class="b2 sm" onclick="clAll('${p}')">⇕ Alles in-/uitklappen</button></div>`)})}
+/* 89: sortering en filters per lijst onthouden */
+const LP=(function(){try{const o=JSON.parse(localStorage.getItem('vape_listpref'));return o&&typeof o==='object'?o:{}}catch{return{}}})();
+function lpSave(k,v){LP[k]=v;try{store('vape_listpref',LP)}catch{}}
+(function(){const a=savedSortInit;savedSortInit=function(){a.apply(this,arguments);const s=$('savedSort');if(s&&!s.dataset.lp){s.dataset.lp=1;if(LP.savedSort&&[...s.options].some(o=>o.value===LP.savedSort))s.value=LP.savedSort;s.addEventListener('change',()=>lpSave('savedSort',s.value))}};
+ const b=setInvFilter;setInvFilter=function(v){const r=b.apply(this,arguments);lpSave('invFilter',v);return r};
+ const c=setKind;setKind=function(k){const r=c.apply(this,arguments);lpSave('invKind',k);return r}})();
+try{const okF=['all','out','min','low5','low15','ok'],okK=(kindChips().match(/setKind\('([^']*)'\)/g)||[]).map(x=>x.slice(9,-2));
+ if(okF.includes(LP.invFilter))invFilter=LP.invFilter;if(typeof LP.invKind==='string'&&okK.includes(LP.invKind))invKind=LP.invKind}catch{}
+try{dnInit();clInit();renderInventory()}catch{}
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
