@@ -5078,6 +5078,30 @@ function bmInit(){const h=$('sec-g-inv-aroma');if(!h||$('v84Mail'))return;const 
  c.innerHTML='<div class="ch"><span class="ct">📧 Voorraad uit een bestelmail</span></div><p class="note" style="margin-top:0">Plak de tekst van een bestelbevestiging, of laat het veld leeg en voeg in Gemini een screenshot toe. Gemini haalt de aroma\'s eruit, jij controleert en boekt ze in met koopdatum en prijs.</p><textarea id="v84Txt" rows="4" placeholder="Plak hier je bestelmail of orderpagina…" style="margin-bottom:8px"></textarea><button class="b1" style="width:100%" onclick="bmRead()">🤖 Lees bestelling via Gemini</button><div id="v84Out"></div>';h.appendChild(c)}
 (function(){const o=renderInventory;renderInventory=function(){const r=o.apply(this,arguments);try{bmInit()}catch{}return r}})();
 try{bmInit()}catch{}
+/* ===== v8.5.0 — tijdlijn (idee 95): alles wat je deed, afgeleid uit bestaande gegevens ===== */
+const TL={f:'all',n:40};
+const tlTs=v=>{v=+v;return v>1.2e12&&v<4e12?v:0};
+function tlEvents(){const E=[],add=(t,k,ic,tx)=>{t=tlTs(t);if(t&&t<=Date.now()+864e5*400)E.push({t,k,ic,tx})};
+ try{(log||[]).forEach(l=>{const r=l.r||{};add(l.t,'mix','🧪','Gemengd: '+(r.name||r.recipeName||'liquid')+' · '+(+l.ml||0).toFixed(0)+' ml'+(+l.cost>0?' · €'+(+l.cost).toFixed(2):''))})}catch{}
+ try{(steep||[]).forEach(b=>{add(b.start||b.id,'steep','🧴','Steep gestart: '+(b.name||'batch'));try{const e=steepEnd(b);if(e<=Date.now())add(e,'steep','✅','Steep klaar: '+(b.name||'batch'))}catch{}})}catch{}
+ try{(inventory||[]).forEach(i=>{(i.fl||[]).forEach(f=>{add(f.buy,'inv','🛒','Gekocht: '+i.name+' · '+(+f.size||0)+' ml'+(+f.price>0?' · €'+(+f.price).toFixed(2):''));if(f.open&&f.open!==true)add(f.open,'inv','🔓','Geopend: '+i.name)})})}catch{}
+ try{(devs||[]).forEach(d=>(d.pods||[]).forEach(p=>{add(p.t,'pod','🔄','Pod gevuld: '+(d.name||'device'))}))}catch{}
+ try{(dispu||[]).forEach(x=>add(x.t0,'pod','💨','Wegwerp gestart: '+(x.n||'wegwerp')))}catch{}
+ try{(saved||[]).forEach(r=>{add(r.id,'rec','📖','Recept opgeslagen: '+(r.name||'recept'));(r.ver||[]).forEach(v=>add(v.t,'rec','🧬','Nieuwe versie: '+(r.name||'recept')+(v.note?' ('+v.note+')':'')))})}catch{}
+ E.sort((a,b)=>b.t-a.t);return E}
+const TLF=[['all','Alles'],['mix','🧪 Mixen'],['steep','🧴 Steep'],['inv','🛒 Voorraad'],['pod','🔄 Pods'],['rec','📖 Recepten']];
+function tlDay(t){const d=new Date(t),n=new Date(),y=new Date(Date.now()-864e5),same=(a,b)=>a.toDateString()===b.toDateString();return same(d,n)?'Vandaag':same(d,y)?'Gisteren':d.toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'})}
+function tlDraw(){const o=$('v85Out');if(!o)return;const all=tlEvents(),E=TL.f==='all'?all:all.filter(e=>e.k===TL.f);
+ const chips=TLF.map(([k,l])=>'<button class="chip'+(TL.f===k?' on':'')+'" data-tf="'+k+'" style="margin:0 4px 4px 0">'+l+'</button>').join('');
+ let h='<div style="margin-bottom:6px">'+chips+'</div>';
+ if(!E.length)h+='<p class="note">Nog niets om te tonen.</p>';
+ else{let last='';E.slice(0,TL.n).forEach(e=>{const d=tlDay(e.t);if(d!==last){h+='<div style="font-weight:700;margin:10px 0 2px;text-transform:capitalize">'+esc(d)+'</div>';last=d}
+  h+='<div style="display:flex;gap:8px;padding:3px 0;font-size:.9em"><span>'+e.ic+'</span><span style="flex:1">'+esc(e.tx)+'</span><span style="opacity:.6">'+new Date(e.t).toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})+'</span></div>'});
+  if(E.length>TL.n)h+='<button class="btn" id="v85More" style="margin-top:8px">Meer tonen ('+(E.length-TL.n)+')</button>'}
+ o.innerHTML=h;o.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{TL.f=b.dataset.tf;TL.n=40;tlDraw()});const m=$('v85More');if(m)m.onclick=()=>{TL.n+=60;tlDraw()}}
+function tlInit(){if($('v85Tl')){tlDraw();return}const a=$('sec-g-rep-rep');if(!a)return;a.insertAdjacentHTML('afterbegin','<div class="card" id="v85Tl"><div class="ch"><span class="ct">🕒 Tijdlijn</span></div><p class="note" style="margin:0 0 4px">Alles wat je deed, uit je bestaande gegevens: mixen, steep, aankopen, pods en recepten.</p><div id="v85Out"></div></div>');tlDraw()}
+(function(){const o=switchTab;switchTab=function(id){const r=o.apply(this,arguments);if(id==='rep')try{tlInit()}catch{}return r}})();
+setTimeout(()=>{try{tlInit()}catch{}},400);
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
