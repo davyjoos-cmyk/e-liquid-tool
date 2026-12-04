@@ -1,0 +1,5 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const pg=await (await b.newContext({viewport:{width:360,height:800}})).newPage();
+await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(600);
+console.log(JSON.stringify(await pg.evaluate(()=>{const out=[];for(const p of document.querySelectorAll('.pane[data-grps]')){const id=p.id.slice(4);for(const [g] of JSON.parse(p.dataset.grps)){switchTab(id);grpSet(id,g);const W=document.documentElement.clientWidth;if(document.documentElement.scrollWidth>W){const bad=[...document.querySelectorAll('.pane.on *')].filter(e=>e.getBoundingClientRect().right>W+1&&e.getBoundingClientRect().width).slice(0,6).map(e=>e.tagName+'#'+e.id+'.'+String(e.className).slice(0,30)+':'+Math.round(e.getBoundingClientRect().right));out.push(id+'/'+g+':'+bad.join(' | '))}}}
+$('stBtn').click();if(document.documentElement.scrollWidth>360)out.push('bkp:'+document.documentElement.scrollWidth);return out})));await b.close()})();

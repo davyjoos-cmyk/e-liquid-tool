@@ -1,0 +1,10 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const pg=await (await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2})).newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>m.type()==='error'&&errs.push(m.text()));
+await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(400);
+console.log(await pg.evaluate(()=>{$('targetNic').value=3;$('targetVg').value=70;flavors=[{name:'Capella - Sweet Strawberry',pct:4},{name:'TPA - Bavarian Cream',pct:2}];renderFlavors();calculate();return 0}));
+await pg.waitForTimeout(300);
+console.log(await pg.evaluate(()=>$('mtl').innerText.replace(/\n/g,' | ').slice(0,700)));
+await pg.evaluate(()=>{$('mtl').scrollIntoView()});await pg.screenshot({path:'mtl.png'});
+console.log(await pg.evaluate(()=>{const bt=[...$('mtl').querySelectorAll('button')].find(x=>/^\+ \d/.test(x.textContent));if(bt)bt.click();MT.vg=30;renderMtl();mtlLoad();return $('targetNic').value+' mg '+$('targetVg').value+'VG '+JSON.stringify(flavors.map(f=>f.pct))+' '+$('recipeName').value}));
+console.log(errs.length?errs.join('\n'):'NO ERRORS');await b.close()})();

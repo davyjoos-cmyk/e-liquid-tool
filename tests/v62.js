@@ -1,0 +1,11 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const pg=await (await b.newContext()).newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));
+await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(500);
+const R=await pg.evaluate(async()=>{const out=[];
+ const go=async(o,ans)=>{const p=gText('vraag',o);await new Promise(r=>setTimeout(r,50));out.push(document.getElementById('gP').value.includes('codeblok'));document.getElementById('gA').value=ans;document.getElementById('gOkB').click();return p};
+ out.push(JSON.stringify(await go({json:true},'Hier is het:\n```json\n{"a":1}\n```\nSucces!')));
+ out.push(JSON.stringify(await go({json:true},'{"b":2}')));
+ out.push(JSON.stringify(await go({},'Tekst:\n```\nregel1\nregel2\n```\nklaar')));
+ out.push(JSON.stringify(await go({},'gewone tekst')));return out});
+console.log(JSON.stringify(R));console.log(e.join('|')||'NO ERRORS');await b.close()})();

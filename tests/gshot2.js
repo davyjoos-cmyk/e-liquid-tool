@@ -1,0 +1,12 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const pg=await (await b.newContext({viewport:{width:+process.argv[3]||390,height:800}})).newPage();const er=[];pg.on('pageerror',x=>er.push(x.message));await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(400);
+const o=await pg.evaluate(()=>{const set=(id,v)=>{$(id).value=v};switchTab('gear');devs.length=0;podinv.length=0;gear.length=0;setups.length=0;gzRender();
+const add=(k,f,ms)=>{set('gzK',k);gzFormUI();Object.entries(f).forEach(([i,v])=>set('gzf-'+i,v));Object.entries(ms||{}).forEach(([key,vals])=>document.querySelectorAll('#gzf-ms-'+key+' input').forEach(x=>x.checked=vals.map(String).includes(x.value)));gzAdd()};
+add('fam',{name:'Vaporesso GTX'});const G=gear[0];add('dev',{name:'Aegis Solo 3 met lange naam',brand:'Geekvape',type:'Mod',maxD:'25',bt:'21700',bn:'2',maxW:'200'});add('dev',{name:'Pod X',type:'Pod',bt:'Intern'},{fam:[G.id]});
+add('tank',{name:'Big RDA',at:'RDA',dia:'30',dt:'810'},{deck:['single','dual']});add('coil',{name:'GTX 0.4',fam:G.id,ohm:'0.4',wmin:'40',wmax:'60',qty:'1',min:'2',price:'5',sup:'Vapeshop'});add('rba',{name:'Dual clapton',wire:'Ni80',awg:'26',idm:'3',wraps:'6',ohm:'0.3',deck:'dual'});
+add('bat',{name:'P42A',brand:'Molicel',bt:'21700',cdr:'45',ir:'8',qty:'2'});const[a,b]=gear.filter(x=>x.k==='bat');document.querySelectorAll('#gzPairL input').forEach(x=>x.checked=true);gzPair();
+const A=devs[0],S=gear.find(x=>x.k==='set');gzRender();$('gbs-'+A.id).value=S.id;gzBatIn(A.id);gzSet('d:'+A.id,'w','300','n');
+set('gsb-dev',A.id);gzSbUI();set('gsb-at','g:'+gear.find(x=>x.k==='tank').id);gzSbUI();set('gsb-bat',S.id);set('gsb-w','60');set('gsb-name','Test');gzSbUI();gzSbSave();gzOpen.add('d'+A.id);gzRender();
+const vw=innerWidth,ov=[];document.querySelectorAll('#tab-gear *').forEach(e=>{if(e.closest('#gzMx'))return;const r=e.getBoundingClientRect();if(r.width&&r.right>vw+1)ov.push(e.tagName+'.'+e.className+':'+Math.round(r.right))});return{sw:document.documentElement.scrollWidth,vw,ov:ov.slice(0,8)}});
+console.log(JSON.stringify(o),er.join('|')||'NO ERRORS');await pg.screenshot({path:'/tmp/gear2_'+(process.argv[3]||390)+'.png',fullPage:true});await b.close()})();

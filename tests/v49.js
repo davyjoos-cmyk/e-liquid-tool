@@ -1,0 +1,20 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2});const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push('PAGE '+e.message));pg.on('console',m=>m.type()==='error'&&!/vibrate/.test(m.text())&&errs.push(m.text()));
+const now=Date.now(),D=864e5,mk=(k,pct,name)=>({t:now-k*5*D,ml:60,cost:5,r:{name,targetMl:60,flavors:[{name:'Capella - Sweet Strawberry',pct},{name:'TPA - Bavarian Cream',pct:3}],blend:[]},g:0});
+const log=[mk(0,6,'Rec A'),mk(1,4,'Rec B'),mk(2,5,'Rec C'),mk(3,4.5,'Rec D')];
+await pg.addInitScript(([l])=>{if(!localStorage.getItem('vape_log')){localStorage.setItem('vape_log',JSON.stringify(l));localStorage.setItem('vape_steep_master',JSON.stringify([{id:1,name:'Rec A',start:Date.now()-9*864e5,days:7,rating:2,notes:'',notified:true},{id:2,name:'Rec B',start:Date.now()-9*864e5,days:7,rating:5,notes:'',notified:true},{id:3,name:'Rec C',start:Date.now()-9*864e5,days:7,rating:4,notes:'',notified:true},{id:4,name:'Rec D',start:Date.now()-9*864e5,days:7,rating:5,notes:'',notified:true}]));localStorage.setItem('vape_ntfinit','1')}},[log]);
+await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(400);
+const ev=(n,f,a)=>pg.evaluate(f,a).catch(e=>{errs.push(n+': '+e.message.slice(0,170))});
+await ev('seed',()=>{inventory.push({id:11,name:'FA - Banana',ml:10,size:10,price:4,rec:3,max:0,steep:7,base:'PG',cat:''},{id:12,name:'TPA - Vanilla Swirl',ml:15,size:15,price:5,rec:3,max:0,steep:7,base:'PG',cat:'',note:'roomijs achtig'},{id:13,name:'Flavorah - Caramel',ml:0,size:10,price:5,rec:2,max:0,steep:7,base:'PG',cat:''},{id:14,name:'Cap Dessert Mix',ml:8,size:10,price:5,rec:4,max:0,steep:7,base:'PG',cat:'',brand:'Capella'});renderInventory()});
+console.log('brands',await ev('b',()=>brandSel().match(/<option value="[^"]*"/g).join(' ')));
+await ev('bf',()=>setBrandF('TPA'));console.log('filtered',await ev('f',()=>[...$('inv').querySelectorAll('.it>div>b')].map(x=>x.textContent).join(' ; ')));await ev('bf',()=>setBrandF(''));
+const i=await ev('i',()=>inventory.findIndex(x=>x.name==='Capella - Sweet Strawberry'));
+await ev('ref',(i)=>{refI=i;renderInventory()},i);console.log('ref',await ev('r',()=>$('inv').innerText.replace(/\n/g,' | ').slice(0,700)));
+await pg.evaluate(()=>$('inv').scrollIntoView());await pg.waitForTimeout(300);await pg.screenshot({path:'v49_ref.png'});
+await ev('use',(i)=>refUse(i,4.5),i);console.log('rec now',await ev('x',(i)=>inventory[i].rec,i));
+await ev('tab',()=>switchTab('suggest'));
+for(const q of ['aardbei banaan ijs','tabak met karamel','xyzzy','fruitig en fris']){await ev('rev',(q)=>{$('revIn').value=q;revGo()},q);console.log('REV',q,'=>',await ev('t',()=>$('rev').innerText.replace(/\n/g,' | ').slice(0,420)))}
+await ev('rv',()=>{$('revIn').value='aardbei banaan ijs';revGo();revLoad()});console.log('loaded',await ev('l',()=>$('recipeName').value+' '+JSON.stringify(flavors)));
+await ev('t2',()=>switchTab('suggest'));await ev('s',()=>{$('revIn').value='aardbei banaan ijs';revGo()});await pg.waitForTimeout(800);await pg.evaluate(()=>$('revIn').scrollIntoView({block:'center'}));await pg.waitForTimeout(300);await pg.screenshot({path:'v49_rev.png'});
+console.log(errs.length?errs.join('\n'):'NO ERRORS');await b.close()})();

@@ -1,0 +1,12 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const pg=await (await b.newContext({viewport:{width:360,height:740}})).newPage();
+await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(500);
+await pg.evaluate(()=>{devs.length=0;podinv.length=0;switchTab('today');podRender();$('paName').value='Wenax M2';$('paN').value='2';podAddDev();const A=devs[0],B=devs[1];
+ $('piN').value='M2 pod 0,8 Ω met een lange naam';$('piQ').value='4';$('piM').value='2';$('piP').value='4.5';piAdd();pfSet(A.id,'podType',podinv[0].id);
+ A.pods=[{t:Date.now()-30*864e5,end:Date.now()-20*864e5,reason:'op',type:podinv[0].id},{t:Date.now()-20*864e5,end:Date.now()-10*864e5,reason:'lek',type:podinv[0].id},{t:Date.now()-2*864e5}];
+ for(let d=0;d<30;d++)for(let k=0;k<3;k++)(A.fills=A.fills||[]).push({t:Date.now()-d*864e5-k*36e5,ml:1.5,nc:6});A.fills.sort((x,y)=>x.t-y.t);store('vape_devs',devs);podRender()});
+await pg.waitForTimeout(300);
+const r=await pg.evaluate(()=>{const vw=document.documentElement.clientWidth;return [...document.querySelectorAll('.pane.on *')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.right>vw+1&&getComputedStyle(el).position!=='fixed'&&!el.closest('svg')}).slice(0,6).map(el=>el.tagName+'.'+el.className+' | '+(el.textContent||'').trim().slice(0,60)+' | '+Math.round(el.getBoundingClientRect().right))});
+console.log(JSON.stringify(r,null,1));
+await pg.screenshot({path:'/tmp/t360.png',fullPage:true});await b.close()})();

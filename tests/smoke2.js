@@ -1,0 +1,21 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{
+ const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+ const pg=await b.newPage({viewport:{width:420,height:900}});
+ const errs=[];pg.on('pageerror',e=>errs.push('PAGEERR '+e.message));pg.on('console',m=>{if(m.type()==='error')errs.push('CONSOLE '+m.text().slice(0,100))});
+ await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(400);
+ const step=async(n,f)=>{try{return await pg.evaluate(f)}catch(e){errs.push('STEP '+n+': '+e.message.slice(0,140))}};
+ await step('save2',()=>{saveRecipe();$('recipeName').value='Tweede';flavors[0].pct=4;calculate();saveRecipe()});
+ await step('surprise',()=>{switchTab('suggest');surprise();surprise()});
+ console.log('surprise:',await step('s',()=>lastSur&&lastSur.name+' '+JSON.stringify(lastSur.flavors)));
+ await pg.screenshot({path:'s_ideeen.png'});
+ await step('apply',()=>applyR(lastSur));
+ console.log('load ok:',await step('v',()=>$('recipeName').value===lastSur.name));
+ await step('cmp',()=>{switchTab('saved')});await pg.waitForTimeout(100);await pg.screenshot({path:'s_cmp.png',fullPage:true});
+ await step('dash',()=>{switchTab('dash')});await pg.waitForTimeout(100);console.log('run:',await step('r',()=>$('dRun').textContent));
+ await step('price',()=>{$('pDay').value=10;savePrice()});console.log('run2:',await step('r',()=>$('dRun').textContent));
+ console.log('alerts:',await step('a',()=>$('dAlerts').textContent.slice(0,160)));
+ await pg.screenshot({path:'s_dash.png',fullPage:true});
+ await step('backup',()=>{switchTab('backup');exportBackup()});
+ console.log('lastbackup set:',await step('l',()=>!!localStorage.getItem('vape_lastbackup')));
+ console.log(errs.length?errs.join('\n'):'NO ERRORS');await b.close();})();

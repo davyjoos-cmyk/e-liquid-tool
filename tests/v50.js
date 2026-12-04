@@ -1,0 +1,24 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2});const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push('PAGE '+e.message));pg.on('console',m=>m.type()==='error'&&!/vibrate/.test(m.text())&&errs.push(m.text()));
+await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(400);
+const ev=(n,f,a)=>pg.evaluate(f,a).catch(e=>{errs.push(n+': '+e.message.slice(0,170))});
+const T=['Propylene glycol, diacetyl, ethyl maltol','diacetyl-free, acetoin 0.1%','NO DIACETYL, cinnamaldehyde','zonder diacetyl en pentanedione','benzaldehyde; acetyl propionyl','water, glycerol'];
+for(const t of T)console.log('ING',JSON.stringify(t),'=>',await ev('i',t=>ingrCheck(t).map(x=>x.name+':'+x.lvl).join(', ')||'-',t));
+await ev('t',()=>switchTab('suggest'));
+await ev('g',()=>{$('ingIn').value='PG, VG, diacetyl, cinnamaldehyde';ingGo()});console.log('out',await ev('o',()=>$('ingOut').innerText.replace(/\n/g,' | ').slice(0,260)));
+await ev('s',()=>{const i=inventory.findIndex(x=>/Bavarian/.test(x.name));$('ingSel').value=i;ingSave()});
+console.log('saved ingr',await ev('x',()=>inventory.find(x=>/Bavarian/.test(x.name)).ingr));
+await ev('calc',()=>{switchTab('calc');flavors=[{name:'TPA - Bavarian Cream',pct:4},{name:'Capella - Sweet Strawberry',pct:6}];renderFlavors();calculate()});await pg.waitForTimeout(300);
+console.log('combo',await ev('w',()=>$('radWarn').innerText.replace(/\n/g,' | ')));
+await ev('ref',()=>{refI=inventory.findIndex(x=>/Bavarian/.test(x.name));switchTab('inv');renderInventory()});console.log('ref ingr',await ev('r',()=>$('inv').innerText.replace(/\n/g,' ').match(/Ingrediënten.{0,80}/)?.[0]));
+console.log('rowtag',await ev('r',()=>$('inv').innerText.replace(/\n/g,' ').match(/Bavarian Cream.{0,120}/)?.[0]));
+// kostprijs
+await ev('p',()=>{const a=findInv('Capella - Sweet Strawberry');a.price=12;a.size=10;if(a.fl)a.fl=[];inventory.push({id:99,name:'FA - Strawberry Ripe',ml:30,size:10,price:2,rec:5,max:0,steep:7,base:'PG',cat:''});findInv('TPA - Bavarian Cream').price=5;findInv('TPA - Bavarian Cream').size=10;switchTab('calc');cgSet(0.1)});await pg.waitForTimeout(400);
+console.log('goal',await ev('c',()=>$('costGoal').innerText.replace(/\n/g,' | ')));
+await ev('sub',()=>{const a=$('costGoal').querySelector('a');a&&a.click()});await pg.waitForTimeout(300);
+console.log('after swap',await ev('f',()=>JSON.stringify(flavors)+' '+$('costGoal').innerText.replace(/\n/g,' | ').slice(0,140)));
+await ev('hi',()=>cgSet(5));await pg.waitForTimeout(300);console.log('ok msg',await ev('c',()=>$('costGoal').innerText));
+await ev('lo',()=>cgSet(0.1));await pg.waitForTimeout(300);await pg.evaluate(()=>$('costGoal').scrollIntoView({block:'center'}));await pg.waitForTimeout(300);await pg.screenshot({path:'v50_cost.png'});
+await ev('t2',()=>switchTab('suggest'));await pg.evaluate(()=>$('ingIn').scrollIntoView({block:'center'}));await pg.waitForTimeout(500);await pg.screenshot({path:'v50_ing.png'});
+console.log(errs.length?errs.join('\n'):'NO ERRORS');await b.close()})();

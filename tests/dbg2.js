@@ -1,0 +1,4 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const pg=await b.newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(800);
+const J={shop:'F',datum:'2026-11-20',items:[{naam:'Capella - Sweet Strawberry',inhoud_ml:10,aantal:2,prijs_per_stuk:3.5,soort:'aroma'},{naam:'<b>Inawera - Custard</b>',inhoud_ml:'50',aantal:'3',prijs_per_stuk:'4,5',soort:'aroma'}]};
+console.log(await pg.evaluate(async J=>{inventory.length=0;inventory.push({id:1,name:'Capella - Sweet Strawberry',ml:10,size:10,price:3});window.gText=gText=async()=>J;$('v84Txt').value='x';await bmRead();let err=null;try{bmApply()}catch(x){err=x.message+' @'+(x.stack||'').split('\n')[1]}return{err,rows:BM.rows.length,names:inventory.map(i=>i.name),toast:$('toast').textContent}},J),e);await b.close()})();

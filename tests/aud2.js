@@ -1,0 +1,15 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const pg=await (await b.newContext({viewport:{width:420,height:900}})).newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));
+await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(500);
+const R=await pg.evaluate(async()=>{const out=[];blend.length=0;flavors.length=0;$('mixSel').value='';
+ const T=(name,set)=>{flavors.length=0;$('targetMl').value=60;$('targetNic').value=3;$('targetVg').value=70;$('nicBaseMg').value=20;$('nicBaseVg').value=50;set();calcNow();const c=calc();out.push([name,'tot='+(c.nicMl+c.flMl+c.vgMl+c.pgMl+c.mixMl+c.bMl).toFixed(1),'vgMl='+c.vgMl.toFixed(1),'pgMl='+c.pgMl.toFixed(1),'warn='+($('calcWarn').textContent.length>0),'cost='+$('sCost').textContent,'shot='+$('sNic').textContent])};
+ T('basis',()=>{});
+ T('ml=0',()=>{$('targetMl').value=0});T('ml=-10',()=>{$('targetMl').value=-10});T('ml leeg',()=>{$('targetMl').value=''});
+ T('vg=120',()=>{$('targetVg').value=120});T('vg=-10',()=>{$('targetVg').value=-10});
+ T('nic=-3',()=>{$('targetNic').value=-3});T('nic basis 0',()=>{$('nicBaseMg').value=0});
+ T('aroma -5%',()=>{flavors.push({name:'X',pct:-5})});T('aroma 150%',()=>{flavors.push({name:'X',pct:150})});
+ T('shot-VG 150',()=>{$('nicBaseVg').value=150});T('shot-VG -20',()=>{$('nicBaseVg').value=-20});
+ T('nic 0',()=>{$('targetNic').value=0});
+ return out});
+R.forEach(r=>console.log(r.join(' | ')));console.log(e.join('|')||'NO ERRORS');await b.close()})();

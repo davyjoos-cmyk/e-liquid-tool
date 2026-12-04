@@ -1,0 +1,3 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const pg=await b.newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(900);
+console.log(await pg.evaluate(()=>{liquids.length=0;liquids.push({id:1,name:'A',ml:10,nic:3,vg:70,flavors:[]});renderLiquids();const b=$('liqs').querySelector('button[title="Snel bewerken"]');b.click();return{open:QE.open,html:$('liqs').innerHTML.includes('data-qp'),mode:typeof qePanel,p:qePanel('liq',0).slice(0,80)}}),e);await b.close()})();

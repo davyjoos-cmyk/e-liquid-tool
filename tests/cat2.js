@@ -1,0 +1,16 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const pg=await (await b.newContext({viewport:{width:400,height:900}})).newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));
+await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(500);
+const r=await pg.evaluate(async()=>{switchTab('inv');inventory.push({id:5,name:'Mijn Eigen Aroma',ml:10,size:10,price:3});renderInventory();
+ const w=ms=>new Promise(r=>setTimeout(r,ms));
+ const base=document.querySelectorAll('#inv .it').length,card=!document.body.innerHTML.includes('Aromacatalogus</span>');
+ $('invQ').value='capella';$('invQ').dispatchEvent(new Event('input'));await w(400);
+ const sug=document.querySelectorAll('#inv .it').length,hasCatLabel=$('inv').textContent.includes('Uit de catalogus');
+ const first=$('inv').querySelector('button[onclick^="catAdd"]');first.click();await w(100);
+ const wish=inventory.some(i=>i.wish);
+ setInvFilter('cat');$('invQ').value='';invQ='';renderInventory();const catN=$('inv').textContent.match(/(\d+) catalogus-aroma/)[1],rows=document.querySelectorAll('#inv .it').length;
+ $('inv').querySelector('button[onclick*=catLim]').click();const rows2=document.querySelectorAll('#inv .it').length;
+ setInvFilter('all');const back=document.querySelectorAll('#inv .it').length;
+ return{base,card,sug,hasCatLabel,wish,catN,rows,rows2,back}});
+console.log(JSON.stringify(r),e.join('|')||'NO ERRORS');await pg.screenshot({path:'/tmp/inv.png'});await b.close()})();

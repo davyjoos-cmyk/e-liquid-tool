@@ -1,0 +1,18 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const pg=await (await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true})).newPage();const errs=[];pg.on('pageerror',e=>errs.push('PAGE '+e.message));pg.on('console',m=>m.type()==='error'&&errs.push(m.text()));
+await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(400);
+const ev=(n,f,a)=>pg.evaluate(f,a).catch(e=>{errs.push(n+': '+e.message.slice(0,160))});
+await ev('seed',()=>{inventory.find(i=>/Bavarian/i.test(i.name)).ml=0;inventory.find(i=>/Custard/i.test(i.name)).ml=3;saved.push({id:9,name:'Menthol test',targetMl:60,targetNic:3,targetVg:70,nicType:'freebase',flavors:[{name:'Capella - Sweet Strawberry',pct:5},{name:'Onbekend aroma',pct:2}],blend:[]});renderInventory()});
+await ev('inv',()=>switchTab('inv'));
+console.log('chips',await ev('c',()=>$('invF').innerText.replace(/\n/g,' | ')));
+await ev('f1',()=>setInvFilter('out'));console.log('op:',await ev('o',()=>[...$('inv').querySelectorAll('.it b')].map(x=>x.textContent).join(' ; ')+' || '+($('inv').innerText.includes('Op')?'badge':'')));
+await pg.screenshot({path:'v45_inv.png'});
+await ev('f2',()=>setInvFilter('low5'));console.log('<=5:',await ev('o',()=>$('inv').children.length));
+await ev('f3',()=>setInvFilter('all'));
+await ev('s',()=>switchTab('suggest'));
+console.log('cook',await ev('k',()=>$('cook').innerText.replace(/\n/g,' | ').slice(0,520)));
+await ev('c1',()=>setCook('one'));console.log('mist1',await ev('k',()=>$('cook').innerText.replace(/\n/g,' | ').slice(0,300)));
+await pg.evaluate(()=>$('cook').scrollIntoView());await pg.screenshot({path:'v45_cook.png'});
+await ev('cp',()=>cookCopy());
+console.log(errs.length?errs.join('\n'):'NO ERRORS');await b.close()})();

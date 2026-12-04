@@ -1,0 +1,10 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const pg=await (await b.newContext({viewport:{width:420,height:900}})).newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));
+await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(500);
+await pg.evaluate(()=>{inventory.length=0;flavors=[{name:'Capella - Sweet Strawberry',pct:6},{name:'TPA - Bavarian Cream',pct:3},{name:'Aroma drie',pct:1}];renderFlavors();$('recipeName').value='Aardbei Room';$('targetNic').value='3';calculate();switchTab('saved');$('lblQr').checked=true});await pg.waitForTimeout(700);
+console.log(await pg.evaluate(()=>$('lblInfo').textContent));
+const big=await pg.evaluate(()=>{$('lblQrC').value='full';return drawLabel(2100,1500,$('lblMode').value).toDataURL()+'|'+window._qrNote});
+fs.writeFileSync('/tmp/qr/big.png',Buffer.from(big.split('|')[0].split(',')[1],'base64'));console.log(big.split('|')[1]);
+const off=await pg.evaluate(()=>{$('lblQr').checked=false;const u=drawLabel(591,591,$('lblMode').value).toDataURL();return u});fs.writeFileSync('/tmp/qr/off.png',Buffer.from(off.split(',')[1],'base64'));
+console.log(e.join('|')||'NO ERRORS');await b.close()})();

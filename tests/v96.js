@@ -1,0 +1,10 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const pg=await (await b.newContext({viewport:{width:360,height:800}})).newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));pg.on('console',m=>{if(m.type()==='error')e.push('console:'+m.text())});
+await pg.addInitScript(()=>{window.__calls=[];window.Capacitor={isNativePlatform:()=>true,registerPlugin:n=>new Proxy({},{get:(t,m)=>async a=>{window.__calls.push([n,m,a]);if(n==='BtPrinter'&&m==='list')return{devices:[{name:'Other',address:'AA'},{name:'SK58',address:'11:22:33'}]};return{}}})}});
+await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(700);await pg.addStyleTag({content:'#bkBar,#undoBar{display:none!important}'});
+const R=await pg.evaluate(async()=>{const F=[],T=(c,m)=>{if(!c)F.push(m)};NAT.ok=true;btpInit();switchTab('label');
+ await btpScan();T($('btpSel').value==='11:22:33','SK58 automatisch gekozen');T(BTP.addr==='11:22:33','opgeslagen');
+ $('btpRot').checked=true;btpSave();T(JSON.parse(localStorage.getItem('vape_btp')).rot===1,'rot bewaard');
+ await btpPrint();const c=__calls.filter(x=>x[0]==='BtPrinter'&&x[1]==='print');T(c.length===1&&c[0][2].address==='11:22:33'&&c[0][2].dots===384&&c[0][2].data.length>500,'print aangeroepen '+JSON.stringify(c.map(x=>[x[2].address,x[2].dots,(x[2].data||'').length])));
+ T(/Verstuurd/.test($('btpInfo').textContent),'melding');return F});
+console.log(JSON.stringify(R),e.length?e:'NO ERRORS');await b.close()})();

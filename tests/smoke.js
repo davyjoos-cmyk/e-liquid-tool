@@ -1,0 +1,27 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{
+ const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+ const pg=await b.newPage({viewport:{width:420,height:900}});
+ const errs=[];pg.on('pageerror',e=>errs.push('PAGEERR '+e.message));pg.on('console',m=>{if(m.type()==='error')errs.push('CONSOLE '+m.text().slice(0,100))});
+ await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(400);
+ const step=async(n,f)=>{try{await pg.evaluate(f);await pg.waitForTimeout(80)}catch(e){errs.push('STEP '+n+': '+e.message.slice(0,120))}};
+ for(const t of ['calc','dash','suggest','saved','liq','fles','inv','steep','correct','label','backup'])await step('tab '+t,`switchTab('${t}')`);
+ await step('addFlavor',()=>{addFlavor();updFlavor(2,'name','TPA - Peppermint')});
+ await step('weight mode',()=>setMode('g'));await step('ml mode',()=>setMode('ml'));
+ await step('premix',()=>{const o=[...$('mixSel').options];if(o[1])$('mixSel').value=o[1].value;calculate()});
+ await step('nic stock',()=>{const o=[...$('nicSel').options];if(o[1]){$('nicSel').value=o[1].value;pickNic()}});
+ await step('addBlend',()=>{addBlend();});
+ await step('save recipe',()=>saveRecipe());
+ await step('liqFromRecipe',()=>{liqFromRecipe();addLiquid()});
+ await step('liqToRecipe',()=>liqToRecipe(0));
+ await step('bottle calc',()=>{$('fC').value=95;$('fH').value=60;$('fG').value=95;$('fT').value=40;fCalc()});
+ await step('correction',()=>calcCorrection());
+ await step('shareRecipe',()=>{shareRecipe(0);importCode()});
+ await step('deduct',()=>deductInventory());
+ await step('dash',()=>renderDash());
+ await step('roundShots',()=>roundShots());
+ await step('label themes',async()=>{switchTab('label');for(const th of ['art','tech','vintage','inverted','grid','standard'])for(const m of ['gray','bw','color']){$('bgTheme').value=th;$('lblMode').value=m;renderLabel()}});
+ await step('custom size',()=>{$('lblSize').value='custom';$('lblW').value=80;$('lblH').value=30;renderLabel()});
+ await step('export png',()=>downloadPNG());
+ await step('prompt',()=>{if(!gemPrompt().includes('mg/ml'))throw new Error('prompt mist nicotine')});
+ console.log(errs.length?errs.join('\n'):'SMOKE OK');await b.close();})();

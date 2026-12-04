@@ -1,0 +1,10 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const pg=await (await b.newContext()).newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+await pg.addInitScript(()=>{const B=window.Blob;window.__last='';window.Blob=function(p,o){try{window.__last=p.join('')}catch{}return new B(p,o)};window.Blob.prototype=B.prototype});
+await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(400);
+const txt=await pg.evaluate(()=>{localStorage.setItem('vape_cfg',JSON.stringify({key:'SECRETKEY',model:'m1',style:'neon',auto:true}));localStorage.setItem('vape_taste',JSON.stringify(['fruit']));localStorage.setItem('vape_cig',JSON.stringify({pack:9,day:10}));localStorage.setItem('vape_res','0.1');localStorage.setItem('vape_dpm','30');localStorage.setItem('vape_radT',JSON.stringify([1,0,1,0,1,0,1]));exportBackup();return window.__last});
+const d=JSON.parse(txt);console.log('settings keys',Object.keys(d.settings||{}).join(','),'| cfg key exported:',JSON.stringify(d.settings.vape_cfg),'| secret in file:',txt.includes('SECRETKEY'));
+await pg.evaluate(()=>{['vape_taste','vape_cig','vape_res','vape_dpm','vape_radT'].forEach(k=>localStorage.removeItem(k));localStorage.setItem('vape_cfg',JSON.stringify({key:'MYKEY',model:'x',style:'y',auto:false}))});
+await pg.evaluate(t=>{importBackup({target:{files:[new File([t],'b.json')]}})},txt);await pg.waitForTimeout(2800);
+console.log(JSON.stringify(await pg.evaluate(()=>({taste:localStorage.vape_taste,cig:localStorage.vape_cig,res:localStorage.vape_res,dpm:localStorage.vape_dpm,rad:localStorage.vape_radT,cfg:localStorage.vape_cfg}))),errs.join('|')||'NO ERRORS');await b.close()})();

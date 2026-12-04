@@ -1,0 +1,12 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const pg=await (await b.newContext({viewport:{width:390,height:800}})).newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));
+await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(800);const F=[];
+await pg.evaluate(()=>{localStorage.setItem('vape_alarms','[{"x":1}]');localStorage.setItem('vape_dens','{"a":1.1}');localStorage.setItem('vape_ach_xyz','["abc"]');localStorage.setItem('vape_devid','DEV1');localStorage.setItem('vape_cfg',JSON.stringify({key:'SECRET',ok:true}))});
+const o=await pg.evaluate(()=>JSON.parse(JSON.stringify(rpObj())));
+if(!o.ls||o.ls.vape_alarms!=='[{"x":1}]'||o.ls.vape_ach_xyz!=='["abc"]'||!o.ls.vape_dens)F.push('ls mist sleutels');
+if('vape_devid' in o.ls)F.push('devid mag niet mee');if(/SECRET/.test(JSON.stringify(o)))F.push('API-sleutel zit in backup');
+await pg.evaluate(()=>{localStorage.removeItem('vape_alarms');localStorage.removeItem('vape_ach_xyz');localStorage.removeItem('vape_dens')});
+await pg.evaluate(o=>{importBackup({target:{files:[new File([JSON.stringify(o)],'b.json')]}})},o);await pg.waitForTimeout(300);
+const r=await pg.evaluate(()=>({a:localStorage.getItem('vape_alarms'),x:localStorage.getItem('vape_ach_xyz'),d:localStorage.getItem('vape_dens'),id:localStorage.getItem('vape_devid')}));
+if(r.a!=='[{"x":1}]'||r.x!=='["abc"]'||!r.d)F.push('restore ls mislukt '+JSON.stringify(r));if(r.id!=='DEV1')F.push('devid gewijzigd');
+console.log(JSON.stringify(F),e.length?e:'NO ERRORS');await b.close()})();

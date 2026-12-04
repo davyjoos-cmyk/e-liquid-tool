@@ -4,7 +4,7 @@ await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(800);await pg.a
 // 1 nicotinemix rekenen
 let r=await ev(()=>{liquids.length=0;$('lmMl').value=100;$('lmV').value=100;$('lmNic').value=6;$('lmVg').value=70;$('lmBm').value=20;$('lmBv').value=50;$('lmMx').checked=true;$('lmBm2').value=20;$('lmBv2').value=100;$('lmSh').value=50;LM.rows=[{name:'X',pct:'10'}];lmRowsRender();lmCalc();
  const q=lmRecipe(),t=$('lmOut').textContent;return{n1:q.nicMl1,n2:q.nicMl2,vg:q.vgMl,pg:q.pgMl,t}});
-T(Math.abs(r.n1-15)<1e-6&&Math.abs(r.n2-15)<1e-6&&Math.abs(r.vg-(70-7.5-15))<1e-6&&Math.abs(r.pg-(100-30-10-47.5))<1e-6&&/Nicotinebase 1/.test(r.t)&&/Nicotinebase 2/.test(r.t),'nicmix rekenen '+JSON.stringify(r));
+T(Math.abs(r.n1-15)<1e-6&&Math.abs(r.n2-15)<1e-6&&Math.abs(r.vg-(70-7.5-15))<1e-6&&Math.abs(r.pg-(100-30-10-47.5))<1e-6&&/Nicotineshot 1/.test(r.t)&&/Nicotineshot 2/.test(r.t),'nicmix rekenen '+JSON.stringify(r));
 // 2 opslaan en tonen en filteren
 r=await ev(()=>{$('lmName').value='Mix';$('lmRoom').value='Z';$('lmB').value=100;lmNt('freebase');$('lmNt2').value='salts';lmAdd();const l=liquids[0];const a={nt:l.nt,nt2:l.nt2,sh:l.nb2&&l.nb2.share,m2:l.rcp&&l.rcp.nicMl2,off:!$('lmMx').checked,txt:$('liqs').textContent.includes('mix: freebase + salt')};
  V69.nt='salts';renderLiquids();a.fs=[...$('liqs').children].filter(x=>x.classList.contains('it')&&x.style.display!=='none').length;V69.nt='freebase';renderLiquids();a.ff=[...$('liqs').children].filter(x=>x.classList.contains('it')&&x.style.display!=='none').length;V69.nt='';renderLiquids();return a});

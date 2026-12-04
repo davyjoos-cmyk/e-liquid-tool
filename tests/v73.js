@@ -1,0 +1,13 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const pg=await (await b.newContext({viewport:{width:390,height:844}})).newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));
+await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(500);
+const R=await pg.evaluate(async()=>{const o={};devs.length=0;podinv.length=0;liquids.length=0;switchTab('today');podRender();
+ o.empty=document.querySelectorAll('#bnBody .bnt').length;
+ $('paName').value='W';$('paN').value='2';podAddDev();$('piN').value='T';$('piQ').value='1';$('piM').value='2';$('piP').value='3';piAdd();
+ o.withDevs=document.querySelectorAll('#bnBody .bnt').length;o.txt=$('bnBody').textContent.replace(/\s+/g,' ').slice(0,160);
+ o.lowStock=$('bnBody').textContent.includes('bijna op');
+ document.querySelector('#bnBody .bnt:nth-child(2)').click();document.querySelector('#bnBody .bnt button').click();o.dlg=!!$('qfDlg');qfClose();
+ pfAdd(devs[0].id,true);o.after=$('bnBody').textContent.includes('1×');
+ o.headerOk=getComputedStyle(document.querySelector('header .bt')).webkitTextFillColor!=='';return o});
+console.log(JSON.stringify(R));console.log(e.join('|')||'NO ERRORS');await b.close()})();

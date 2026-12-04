@@ -1,0 +1,3 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const pg=await (await b.newContext()).newPage();await pg.goto('file:///mnt/user-data/outputs/eliquid-lab-v3.html');await pg.waitForTimeout(400);
+console.log(await pg.evaluate(()=>{switchTab('gear');const r={};for(const k of ['dev','tank','coil','rba','fam','bat','acc','pod']){$('gzK').value=k;gzFormUI();r[k]=[...document.querySelectorAll('#gzFormBody [id]')].map(x=>x.id.replace('gzf-',''))}return JSON.stringify(r)}));await b.close()})()

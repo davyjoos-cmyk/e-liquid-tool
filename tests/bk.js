@@ -1,0 +1,10 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const pg=await (await b.newContext()).newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(400);
+const r=await pg.evaluate(async()=>{devs.push({id:1,name:'Pod X',type:'MTL',w:12,ohm:0.8});store('vape_devs',devs);
+ let blobTxt='';window.outFile=(n,bl)=>{window.__bl=bl};exportBackup();const txt=await window.__bl.text();const d=JSON.parse(txt);
+ devs=[];store('vape_devs',devs);
+ const file=new File([txt],'b.json',{type:'application/json'});importBackup({target:{files:[file]}});await new Promise(r=>setTimeout(r,300));
+ return JSON.stringify({exported:d.devices,after:devs,ver:d.version,inv:d.inventory.length})});
+console.log(r,errs.join('|')||'NO ERRORS');await b.close()})();
