@@ -5408,6 +5408,14 @@ setTimeout(()=>{try{coApply();coBtns()}catch{}},600);setTimeout(()=>{try{coApply
 '@media(max-width:480px){header>button{width:40px!important;height:40px!important;font-size:17px!important}}'+
 'body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}';
 document.head.appendChild(s)})();
+
+/* ===== v8.14.1: bij openen van de app alle lijsten ingeklapt ===== */
+var STCL={on:lsNum('vape_startcl',1)?1:0};
+try{SETK.push('vape_startcl')}catch{}
+function stclApply(){if(!STCL.on)return;['saved','inv','liq','today','insights'].forEach(p=>{const pane=$('tab-'+p);if(pane)pane.querySelectorAll('.card').forEach(c=>c.classList.add('cl'))})}
+function stclSet(v){STCL.on=v?1:0;store('vape_startcl',STCL.on);toast(v?'▸ Lijsten starten ingeklapt':'▾ Lijsten starten zoals je ze achterliet')}
+function stclBox(){const a=$('v83Dens');if(!a||$('stclRow'))return;a.insertAdjacentHTML('beforeend','<label id="stclRow" style="display:flex;gap:10px;align-items:center;margin-top:10px;min-height:40px"><input type="checkbox" id="stclCb" '+(STCL.on?'checked':'')+' onchange="stclSet(this.checked)"><span>Bij het openen alle lijsten ingeklapt (behalve Mixen)</span></label>')}
+stclApply();stclBox();
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}

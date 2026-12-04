@@ -13,7 +13,7 @@ await pg.reload();await pg.waitForTimeout(900);
 r=await ev(()=>({cmp:document.body.classList.contains('cmp')}));T(r.cmp,'compact blijft na herladen');
 r=await ev(()=>{dnSet(0);return document.body.classList.contains('cmp')});T(!r,'terug naar ruim');
 // 88
-r=await ev(()=>{switchTab('saved');const pane=$('tab-saved'),btn=pane.querySelector('.clrow button');const cards=()=>[...pane.querySelectorAll('.grp:not(.off) .card')];const n=cards().length;const o={n,btn:!!btn};btn.click();o.closed=cards().filter(c=>c.classList.contains('cl')).length;btn.click();o.open=cards().filter(c=>c.classList.contains('cl')).length;btn.click();o.closed2=cards().filter(c=>c.classList.contains('cl')).length;o.st=JSON.parse(localStorage.getItem('vape_cardcl')||'[]').length;return o});
+r=await ev(()=>{switchTab('saved');const pane=$('tab-saved'),btn=pane.querySelector('.clrow button');const cards=()=>[...pane.querySelectorAll('.grp:not(.off) .card')];const n=cards().length;const o={n,btn:!!btn};pane.querySelectorAll('.card').forEach(c=>c.classList.remove('cl'));btn.click();o.closed=cards().filter(c=>c.classList.contains('cl')).length;btn.click();o.open=cards().filter(c=>c.classList.contains('cl')).length;btn.click();o.closed2=cards().filter(c=>c.classList.contains('cl')).length;o.st=JSON.parse(localStorage.getItem('vape_cardcl')||'[]').length;return o});
 T(r.btn&&r.n>=2&&r.closed===r.n&&r.open===0&&r.closed2===r.n&&r.st>=r.n,'alles inklappen '+JSON.stringify(r));
 r=await ev(()=>{const n=[...document.querySelectorAll('.clrow')].length;const p=['calc','saved','inv','liq','today','insights'].every(x=>$('tab-'+x).querySelector(':scope>.clrow'));return{n,p}});T(r.n===6&&r.p,'knop in 6 tabs '+JSON.stringify(r));
 // 89
