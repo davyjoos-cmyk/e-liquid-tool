@@ -5366,6 +5366,34 @@ if(NAT.ok){
   const t=[...el.querySelectorAll('.sub')].find(x=>/Automatische back-up/.test(x.textContent)&&x.querySelector('b'));if(t)t.insertAdjacentHTML('beforebegin',h);else el.insertAdjacentHTML('afterbegin',h)}catch(e){}}})();
  try{apkRender()}catch{}
 }
+
+/* ===== v8.13.0 vensters verplaatsen ===== */
+var CO={on:0,ord:load('vape_cardord',{})};if(!CO.ord||typeof CO.ord!=='object'||Array.isArray(CO.ord))CO.ord={};
+try{SETK.push('vape_cardord')}catch{}
+function coCont(c){return c.parentElement}
+function coCid(el){const p=el;return p.id||(p.closest('[id]')||{}).id||''}
+function coCards(cont){return[...cont.children].filter(x=>x.classList&&x.classList.contains('card')&&x.querySelector('.ch .ct'))}
+function coKeyOf(c,list){const base=(typeof clKey==='function'?clKey(c):'')||c.id||(c.querySelector('.ct')||{}).textContent||'';let k=base,n=0;list.forEach(x=>{if(x===c)return;const b=(typeof clKey==='function'?clKey(x):'')||x.id||(x.querySelector('.ct')||{}).textContent||'';if(b===base&&list.indexOf(x)<list.indexOf(c))n++});return n?k+'#'+n:k}
+function coPlace(cont,ordered){const slots=[];const cards=coCards(cont);cards.forEach(c=>{const m=document.createComment('s');c.parentNode.insertBefore(m,c);slots.push(m)});ordered.forEach((c,i)=>{slots[i].parentNode.insertBefore(c,slots[i])});slots.forEach(m=>m.remove())}
+function coApply(root){try{(root||document).querySelectorAll('.grp,.pane').forEach(cont=>{const id=coCid(cont),saved=CO.ord[id];if(!saved||!saved.length)return;const cards=coCards(cont);if(cards.length<2)return;
+  const keys=new Map(cards.map(c=>[coKeyOf(c,cards),c]));const first=saved.filter(k=>keys.has(k)).map(k=>keys.get(k)),rest=cards.filter(c=>!first.includes(c));const ordered=first.concat(rest);if(ordered.every((c,i)=>c===cards[i]))return;coPlace(cont,ordered)})}catch(e){}}
+function coSave(cont){const cards=coCards(cont);CO.ord[coCid(cont)]=cards.map(c=>coKeyOf(c,cards));store('vape_cardord',CO.ord)}
+function coMove(btn,mode){const c=btn.closest('.card');if(!c)return;const cont=c.parentElement,cards=coCards(cont),i=cards.indexOf(c);if(i<0)return;
+ let j=mode==='top'?0:mode==='up'?i-1:i+1;if(j<0||j>=cards.length||j===i)return;const arr=cards.slice();arr.splice(i,1);arr.splice(j,0,c);coPlace(cont,arr);coSave(cont);coMark();try{c.scrollIntoView({block:'nearest',behavior:'smooth'})}catch{}}
+function coMark(){document.querySelectorAll('.coBar').forEach(x=>x.remove());document.body.classList.toggle('coOn',!!CO.on);if(!CO.on){const t=$('coTop');if(t)t.style.display='none';return}
+ document.querySelectorAll('.grp:not(.off) .card, .pane.on > .card').forEach(c=>{const ch=c.querySelector(':scope>.ch');if(!ch||!ch.querySelector('.ct'))return;const cont=c.parentElement,cards=coCards(cont);if(cards.length<2||!cards.includes(c))return;const i=cards.indexOf(c);
+  const b=document.createElement('span');b.className='coBar';b.style.cssText='display:inline-flex;gap:4px;flex:none';
+  b.innerHTML='<button class="b2 sm" title="Bovenaan" onclick="event.stopPropagation();coMove(this,\'top\')"'+(i===0?' disabled':'')+'>📌</button><button class="b2 sm" title="Omhoog" onclick="event.stopPropagation();coMove(this,\'up\')"'+(i===0?' disabled':'')+'>▲</button><button class="b2 sm" title="Omlaag" onclick="event.stopPropagation();coMove(this,\'down\')"'+(i===cards.length-1?' disabled':'')+'>▼</button>';
+  ch.appendChild(b)});
+ let bar=$('coTop');if(!bar){bar=document.createElement('div');bar.id='coTop';bar.style.cssText='position:fixed;left:8px;right:8px;bottom:84px;z-index:60;padding:8px 10px;background:var(--bg);border:1px solid var(--ac);border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.35);display:none;gap:6px;align-items:center;flex-wrap:wrap;font-size:.8rem';document.body.appendChild(bar)}
+ bar.style.display=CO.on?'flex':'none';bar.innerHTML='<span style="flex:1;min-width:140px">✥ <b>Indelen</b>: 📌 zet een venster bovenaan, ▲ ▼ verschuiven</span><button class="b1 sm" onclick="coToggle(0)">Klaar</button><button class="b2 sm" onclick="coReset()">Standaard</button>'}
+function coToggle(v){CO.on=v===undefined?!CO.on:!!v;coMark();if(CO.on)toast('✥ Indelen aan: gebruik 📌 ▲ ▼ bij elk venster');}
+function coReset(){const p=document.querySelector('.pane.on');if(!p)return;if(!confirm('De volgorde van de vensters in dit tabblad terugzetten naar de standaard?'))return;const ids=new Set();p.querySelectorAll('.grp,.pane').forEach(x=>ids.add(coCid(x)));ids.add(coCid(p));ids.forEach(id=>delete CO.ord[id]);store('vape_cardord',CO.ord);toast('↩ Standaardvolgorde komt terug na het opnieuw laden');setTimeout(()=>location.reload(),800)}
+(function(){const st=document.createElement('style');st.textContent='body.coOn .card .ch{flex-wrap:wrap}';document.head.appendChild(st)})();
+function coBtns(){['calc','saved','inv','liq','today','insights'].forEach(p=>{const row=document.querySelector('#tab-'+p+'>.clrow');if(row&&!row.querySelector('.coBtn')){const b=document.createElement('button');b.className='b2 sm coBtn';b.style.marginLeft='6px';b.textContent='✥ Indelen';b.onclick=()=>coToggle();row.appendChild(b)}})}
+(function(){const o=switchTab;switchTab=function(){const r=o.apply(this,arguments);try{coApply();coBtns();setTimeout(()=>{coApply();coMark()},120)}catch{}return r}})();
+(function(){const o=grpSet;grpSet=function(){const r=o.apply(this,arguments);try{coApply();setTimeout(()=>{coApply();coMark()},120)}catch{}return r}})();
+setTimeout(()=>{try{coApply();coBtns()}catch{}},600);setTimeout(()=>{try{coApply()}catch{}},2500);
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
