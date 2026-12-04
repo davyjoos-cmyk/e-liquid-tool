@@ -1,0 +1,14 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const pg=await b.newPage({viewport:{width:360,height:800}});const e=[];pg.on('pageerror',x=>e.push(x.message));await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(1000);const F=[],T=(c,m)=>{if(!c)F.push(m)};const ev=(f,a)=>pg.evaluate(f,a);const w=()=>pg.waitForTimeout(400);
+await ev(()=>{$('targetMl').value='60';$('targetNic').value='6';$('targetVg').value='70';flavors.length=0;flavors.push({name:'A',pct:5});renderFlavors();$('nb2On').checked=true;nb2Toggle();$('nb2m1').value='20';$('nb2v1').value='50';$('nb2t').value='salts';$('nb2m2').value='20';$('nb2v2').value='100';$('nb2s').value='50';nb2In()});await w();
+let r=await ev(()=>{const c=calc();return{nm:c.nm.map(p=>p.ml),n1:$('nb2n1').value,n2:$('nb2n2').value,t:$('nb2Out').textContent}});
+T(r.nm[0]===9&&/Geen hele/.test(r.t)&&r.n1==='0.9','niet hele '+JSON.stringify(r));
+r=await ev(()=>{roundShots();return new Promise(res=>setTimeout(()=>{const c=calc();res({V:$('targetMl').value,nm:c.nm.map(p=>+p.ml.toFixed(3)),t:$('nb2Out').textContent,share:NB2.share,n:[$('nb2n1').value,$('nb2n2').value]})},500))});
+T(r.nm[0]===10&&r.nm[1]===10&&r.V==='66.667'&&/Hele flesjes/.test(r.t)&&r.n[0]==='1'&&r.n[1]==='1','afronden '+JSON.stringify(r));
+r=await ev(()=>{$('nb2n1').value='2';$('nb2n2').value='1';nb2Bot();return new Promise(res=>setTimeout(()=>{const c=calc();res({V:$('targetMl').value,nm:c.nm.map(p=>+p.ml.toFixed(3)),sh:+NB2.share.toFixed(2)})},500))});
+T(r.nm[0]===20&&r.nm[1]===10&&r.V==='100'&&r.sh===33.33,'handmatig '+JSON.stringify(r));
+r=await ev(()=>{$('nb2n1').value='0';$('nb2n2').value='0';nb2Bot();return $('toast').textContent});T(/minstens 1/.test(r),'nul '+r);
+r=await ev(()=>{$('nb2On').checked=false;nb2Toggle();$('targetMl').value='60';$('targetNic').value='6';$('nicBaseMg').value='20';roundShots();return[$('targetMl').value,/volle shot/.test($('toast').textContent)]});T(r[0]==='67'&&r[1],'enkel '+r);
+r=await ev(()=>{$('nb2On').checked=true;nb2Toggle();$('targetNic').value='0';roundShots();return $('toast').textContent});T(/eerst nicotine/.test(r),'geen nic '+r);
+await ev(()=>{$('targetNic').value='6';$('targetMl').value='60';nb2In()});await pg.screenshot({path:'/tmp/nb.png'});
+console.log(JSON.stringify(F),e.length?e:'');console.log(F.length||e.length?'FAIL':'NO ERRORS');await b.close()})();

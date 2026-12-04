@@ -1,0 +1,3 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const pg=await b.newPage({viewport:{width:360,height:900}});await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(1000);
+await pg.evaluate(()=>{$('targetNic').value='6';$('nb2On').checked=true;nb2Toggle();$('nb2m2').value='20';$('nb2v2').value='100';nb2In();roundShots();document.querySelector('#nb2Box').scrollIntoView()});await pg.waitForTimeout(900);await pg.addStyleTag({content:'#bkBar,.toast,#toast{display:none!important}'});await pg.screenshot({path:'/tmp/nb.png'});await b.close()})();

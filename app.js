@@ -5329,6 +5329,20 @@ function fmSet(i,v){const f=flavors[i];if(!f)return;const ml=parseFloat(String(v
  if(sp)sp.insertAdjacentHTML('afterend',h)})}catch(e){}return r}})();
 (function(){const o=calcNow;calcNow=function(){const r=o.apply(this,arguments);try{flavors.forEach((f,i)=>fmSync(i))}catch(e){}return r}})();
 try{renderFlavors()}catch{}
+
+/* ===== v8.11.0 hele nicotineflesjes van 10 ml, ook bij een mix van twee shots ===== */
+var NB2B=10;
+function nb2Best(){const n=num('targetNic'),V=num('targetMl',60),m1=+NB2.mg1||20,m2=+NB2.mg2||20,sh=Math.min(100,Math.max(0,+NB2.share||0))/100;let b=null;
+ for(let s1=0;s1<=15;s1++)for(let s2=0;s2<=15;s2++){if(s1+s2<1)continue;const mg=NB2B*(s1*m1+s2*m2),V2=mg/n,sh2=s2*m2/(s1*m1+s2*m2),sc=Math.abs(V2-V)/Math.max(1,V)+Math.abs(sh2-sh);if(!b||sc<b.sc-1e-9)b={s1,s2,V2,sh2,sc}}return b}
+function nb2Apply2(V2,sh2){$('targetMl').value=Math.round(V2*1000)/1000;NB2.share=+(sh2*100).toFixed(6);nb2Save();nb2Fill();nb2Apply()}
+function nb2Bot(){const s1=Math.max(0,Math.round(parseFloat($('nb2n1').value)||0)),s2=Math.max(0,Math.round(parseFloat($('nb2n2').value)||0)),n=num('targetNic');if(s1+s2<1)return toast('⚠️ Kies minstens 1 flesje');if(!(n>0))return toast('⚠️ Voer eerst nicotine in');
+ const m1=+NB2.mg1||20,m2=+NB2.mg2||20;nb2Apply2(NB2B*(s1*m1+s2*m2)/n,s2*m2/(s1*m1+s2*m2));toast('🍼 '+s1+' + '+s2+' flesje(s) van '+NB2B+' ml')}
+(function(){const o=roundShots;roundShots=function(){if(typeof NB2==='undefined'||!NB2.on)return o.apply(this,arguments);const n=num('targetNic');if(n<=0)return toast('⚠️ Voer eerst nicotine in');
+ const b=nb2Best();if(!b)return;nb2Apply2(b.V2,b.sh2);toast('🎯 '+Math.round(b.V2*100)/100+' ml met '+b.s1+' + '+b.s2+' volle flesjes ('+(b.s1*NB2B)+' + '+(b.s2*NB2B)+' ml)')}})();
+(function(){const o=nb2Out;nb2Out=function(){o.apply(this,arguments);try{const el=$('nb2Out');if(!el||!NB2.on)return;const c=calc();if(!c.nm)return;const f=(id,ml)=>{const e=$(id);if(e&&document.activeElement!==e)e.value=Math.round(ml/NB2B*100)/100};f('nb2n1',c.nm[0].ml);f('nb2n2',c.nm[1].ml);
+ const whole=c.nm.every(p=>Math.abs(p.ml/NB2B-Math.round(p.ml/NB2B))<.005);el.insertAdjacentHTML('beforeend','<br>'+(whole?'✅ Hele flesjes van '+NB2B+' ml':'⚠️ Geen hele flesjes. Tik op 🎯 Rond af op volle '+NB2B+'ml shots.'))}catch(e){}}})();
+function nb2BotInit(){const o=$('nb2Out');if(!o||$('nb2n1'))return;o.insertAdjacentHTML('afterend','<div class="sub" style="margin-top:8px"><b>🍼 Hele flesjes van '+NB2B+' ml</b> (vul in, dan past het volume zich aan)</div><div class="g2"><div class="fg"><label>Flesjes shot 1</label><input type="number" id="nb2n1" min="0" step="1" inputmode="numeric" onchange="nb2Bot()"></div><div class="fg"><label>Flesjes shot 2</label><input type="number" id="nb2n2" min="0" step="1" inputmode="numeric" onchange="nb2Bot()"></div></div>');try{calculate()}catch{}}
+nb2BotInit();
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
