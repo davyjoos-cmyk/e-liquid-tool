@@ -1,0 +1,13 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const pg=await b.newPage({viewport:{width:360,height:800}});const e=[];pg.on('pageerror',x=>e.push(x.message));await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(1000);const F=[],T=(c,m)=>{if(!c)F.push(m)};const ev=(f,a)=>pg.evaluate(f,a);
+let r=await ev(()=>{const c=[...$('mlChips').children].map(x=>x.textContent);[...$('mlChips').children].find(x=>/250/.test(x.textContent)).click();return{c,v:$('targetMl').value}});
+T(r.c.includes('200 ml')&&r.c.includes('250 ml')&&r.v==='250','chips '+JSON.stringify(r));
+r=await ev(()=>{$('targetMl').value='60';flavors.length=0;flavors.push({name:'A',pct:5},{name:'B',pct:2});renderFlavors();calculate();return new Promise(res=>setTimeout(()=>{const a=$('fm-0').value,b=$('fm-1').value;
+ const m=$('fm-0');m.focus();m.value='1.5';m.dispatchEvent(new Event('input',{bubbles:true}));const p0=flavors[0].pct,pin=$('fp-0').value;
+ m.blur();$('targetMl').value='100';calculate();setTimeout(()=>{res({a,b,p0,pin,after:$('fm-0').value,pct:flavors[0].pct,ml2:$('fm-1').value})},300)}, 300))});
+T(r.a==='3'&&r.b==='1.2'&&r.p0===2.5&&r.pin==='2.5'&&r.pct===2.5&&r.after==='2.5','ml->% '+JSON.stringify(r));
+r=await ev(()=>{const p=$('fp-1');p.value='10';p.dispatchEvent(new Event('input',{bubbles:true}));return new Promise(res=>setTimeout(()=>res([$('fm-1').value,flavors[1].pct]),300))});T(r[0]==='10'&&r[1]===10,'%->ml '+r);
+r=await ev(()=>{$('targetMl').value='0';flavors[0].pct=5;fmSet(0,'3');const a=flavors[0].pct;$('targetMl').value='60';renderFlavors();const m=$('fm-0');m.value='-2';m.dispatchEvent(new Event('input',{bubbles:true}));return[a,flavors[0].pct,document.querySelectorAll('#flavors .fr').length,document.querySelectorAll('#flavors input[id^=fm-]').length]});T(r[0]===5&&r[1]===5&&r[2]===r[3],'randgevallen '+r);
+r=await ev(()=>{addFlavor();rmFlavor(0);return[flavors.length,document.querySelectorAll('#flavors input[id^=fm-]').length]});T(r[0]===r[1],'toevoegen/verwijderen '+r);
+await pg.screenshot({path:'/tmp/fm.png',clip:{x:0,y:0,width:360,height:800}});
+console.log(JSON.stringify(F),e.length?e:'');console.log(F.length||e.length?'FAIL':'NO ERRORS');await b.close()})();

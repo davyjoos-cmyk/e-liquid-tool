@@ -27,7 +27,7 @@ function toggleTheme(){const d=document.documentElement,l=d.dataset.theme==='dar
 ['cMl','cNic','tNic','cRatio'].forEach(id=>$(id).addEventListener('input',calcCorrection));
 ['bgTheme','lblSize','lblW','lblH','lblMode','lblWarn','lblOwner','lblBatch','lblSteep','gMode','gArt'].forEach(id=>$(id).addEventListener('input',updateLabel));
 let qTm=0;$('q').addEventListener('input',()=>{clearTimeout(qTm);qTm=setTimeout(()=>{savedLim=50;renderSaved()},200)});
-$('mlChips').innerHTML=[10,30,60,100,120].map(v=>`<span class="chip" onclick="$('targetMl').value=${v};calculate()">${v} ml</span>`).join('');
+$('mlChips').innerHTML=[10,30,60,100,120,200,250].map(v=>`<span class="chip" onclick="$('targetMl').value=${v};calculate()">${v} ml</span>`).join('');
 
 function setNicType(t){nicType=t;$('btn-fb').className=t==='freebase'?'fb':'';$('btn-salt').className=t==='salts'?'salt':'';calculate()}
 function renderFlavors(){$('flavors').innerHTML=flavors.map((f,i)=>`<div class="fr"><input type="text" value="${esc(f.name)}" autocomplete="off" list="aromaDL" placeholder="Aroma" oninput="updFlavor(${i},'name',this.value)"><input type="number" value="${f.pct}" step="0.5" min="0" oninput="updFlavor(${i},'pct',parseFloat(this.value)||0)"><span class="sub">%</span><button class="x" onclick="rmFlavor(${i})">✕</button></div>`).join('')}
@@ -5318,6 +5318,17 @@ function sfFrom(i,kind){const it=inventory[i];if(!it)return;elClose();
 function sfPick(i){const it=inventory[i];if(!it)return;const d=$('elDlg'),b=$('elBody');if(!d||!b)return;
  b.innerHTML='<h3 style="margin:0 0 8px">🧴 Mengen met '+esc(it.name||'aroma')+'</h3><p class="sub" style="line-height:1.45">Kies hoe je dit product wilt mengen. De gegevens gaan naar de Short-/longfill-mixer en je kunt ze daar nog aanpassen.</p><button class="b1" style="width:100%;margin-top:8px" onclick="sfFrom('+i+',\'short\')">Shortfill (nicshots toevoegen)</button><button class="b1" style="width:100%;margin-top:6px" onclick="sfFrom('+i+',\'long\')">Longfill (aanvullen met base en nic)</button><button class="b2" style="width:100%;margin-top:6px" onclick="elClose()">Annuleren</button>';d.style.display='flex'}
 (function(){const o=refPanel;refPanel=function(it,i){let h=o.apply(this,arguments);try{if(typeof h==='string'&&h.endsWith('</div>'))h=h.slice(0,-6)+'<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="b2 sm" onclick="sfFrom('+i+',\'short\')">🧴 Als shortfill mengen</button><button class="b2 sm" onclick="sfFrom('+i+',\'long\')">🧴 Als longfill mengen</button></div></div>'}catch{}return h}})();
+
+/* ===== v8.10.2 aroma in ml invoeren (percentage volgt) ===== */
+(function(){const s=document.createElement('style');s.textContent='#flavors .fr{flex-wrap:wrap}#flavors .fr>input[type=text]{flex:1 1 100%}#flavors .fr>input[type=number]{flex:1 1 50px;min-width:46px;padding-left:6px;padding-right:6px}#flavors .fr>.x{flex:none}';document.head.appendChild(s)})();
+function fmRaw(f){const V=num('targetMl',0);return V>0?String(Math.round(V*(+f.pct||0))/100):''}
+function fmSync(i){const f=flavors[i],e=$('fm-'+i);if(f&&e&&document.activeElement!==e)e.value=fmRaw(f)}
+function fmSet(i,v){const f=flavors[i];if(!f)return;const ml=parseFloat(String(v).replace(',','.')),V=num('targetMl',0);if(!(ml>=0)||!(V>0))return;f.pct=Math.round(ml/V*100*1000)/1000;const e=$('fp-'+i);if(e)e.value=f.pct;try{fdSync(i)}catch{}calculate()}
+(function(){const o=renderFlavors;renderFlavors=function(){const r=o.apply(this,arguments);try{flavors.forEach((f,i)=>{const p=$('fp-'+i);if(!p||$('fm-'+i))return;const sp=p.nextElementSibling;
+ const h='<input type="number" id="fm-'+i+'" value="'+fmRaw(f)+'" step="0.1" min="0" inputmode="decimal" placeholder="ml" title="Hoeveelheid aroma in ml" oninput="fmSet('+i+',this.value)" style="flex:0 0 58px"><span class="sub">ml</span>';
+ if(sp)sp.insertAdjacentHTML('afterend',h)})}catch(e){}return r}})();
+(function(){const o=calcNow;calcNow=function(){const r=o.apply(this,arguments);try{flavors.forEach((f,i)=>fmSync(i))}catch(e){}return r}})();
+try{renderFlavors()}catch{}
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
