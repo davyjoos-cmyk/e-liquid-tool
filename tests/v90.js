@@ -1,13 +1,13 @@
 const {chromium}=require('/opt/npm-tools/node_modules/playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const pg=await (await b.newContext({viewport:{width:360,height:800}})).newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));pg.on('console',m=>{if(m.type()==='error')e.push('console:'+m.text())});
-await pg.addInitScript(()=>{window.__v='8.14.1';window.__fail=false;const of=window.fetch;window.fetch=async(u,o)=>{if(String(u).includes('raw.githubusercontent')){if(window.__fail)throw new Error('net');return new Response('const V="eliquid-lab-v'+window.__v+'"')}return of(u,o)}});
+await pg.addInitScript(()=>{window.__v='8.15.0';window.__fail=false;const of=window.fetch;window.fetch=async(u,o)=>{if(String(u).includes('raw.githubusercontent')){if(window.__fail)throw new Error('net');return new Response('const V="eliquid-lab-v'+window.__v+'"')}return of(u,o)}});
 await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(800);
 const R=await pg.evaluate(async()=>{const F=[],T=(c,m)=>{if(!c)F.push(m)},tx=()=>$('toast')?$('toast').textContent:document.body.innerText;
  T($('tab-bkp')&&$('tab-bkp').contains($('sec-backup')),'sec-backup in tab-bkp');T(!$('tab-insights').contains($('sec-backup')),'niet in inzichten');
  T(!!$('stBtn')&&/Instellingen/.test($('stBtn').title),'instellingenknop');
  $('stBtn').click();T($('tab-bkp').classList.contains('on')&&!$('tab-insights').classList.contains('on'),'tab zichtbaar');T(/back-?up/i.test($('tab-bkp').textContent)&&$('bkInfo').textContent.length>0,'inhoud+bkInfo');
  switchTab('backup');T($('tab-bkp').classList.contains('on'),'alias backup');
- T(updCur()==='8.14.1','versie '+updCur());T(updNewer('9.6.0','8.14.1')&&!updNewer('8.14.1','8.14.1')&&!updNewer('5.27.9','8.14.1')&&updNewer('5.28.10','5.28.9'),'vergelijken');
+ T(updCur()==='8.15.0','versie '+updCur());T(updNewer('9.6.0','8.15.0')&&!updNewer('8.15.0','8.15.0')&&!updNewer('5.27.9','8.15.0')&&updNewer('5.28.10','5.28.9'),'vergelijken');
  let ts=[];const ob=new MutationObserver(()=>ts.push($('toast').textContent));ob.observe($('toast'),{childList:true,characterData:true,subtree:true});const w=()=>new Promise(r=>setTimeout(r,50));
  await updManual();await w();T(ts.some(m=>/nieuwste versie \(v8\.13\.0\)/.test(m)),'gelijk '+ts);T($('upd').textContent==='🔄','knop terug');
  window.__v='9.6.0';ts=[];await updManual();await w();T($('elDlg').style.display==='flex'&&/8\.13\.0/.test($('elBody').textContent),'nieuwere versie dialoog');elClose();

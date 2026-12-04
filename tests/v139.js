@@ -2,7 +2,7 @@ const {chromium}=require('/opt/npm-tools/node_modules/playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
 const errs=[];const c=await b.newContext({viewport:{width:393,height:873}});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
 const U='file:///mnt/user-data/outputs/eliquid-lab-v3.html';
-await p.goto(U);await p.waitForTimeout(800);
+await p.goto(U);await p.evaluate(()=>localStorage.setItem('vape_startcl','1'));await p.reload();await p.waitForTimeout(800);
 const st=()=>p.evaluate(()=>{const f=id=>[...document.querySelectorAll('#tab-'+id+' .card')];return {liq:f('liq').every(c=>c.classList.contains('cl')),inv:f('inv').every(c=>c.classList.contains('cl')),saved:f('saved').every(c=>c.classList.contains('cl')),calc:f('calc').some(c=>!c.classList.contains('cl')),n:f('liq').length}});
 let s=await st();ok(s.liq&&s.inv&&s.saved,'lijsten ingeklapt '+JSON.stringify(s));ok(s.calc,'calc niet ingeklapt');
 await p.evaluate(()=>switchTab('liq'));await p.waitForTimeout(200);

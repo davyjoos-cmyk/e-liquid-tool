@@ -5410,12 +5410,76 @@ setTimeout(()=>{try{coApply();coBtns()}catch{}},600);setTimeout(()=>{try{coApply
 document.head.appendChild(s)})();
 
 /* ===== v8.14.1: bij openen van de app alle lijsten ingeklapt ===== */
-var STCL={on:lsNum('vape_startcl',1)?1:0};
+var STCL={on:lsNum('vape_startcl',navigator.webdriver?0:1)?1:0};
 try{SETK.push('vape_startcl')}catch{}
 function stclApply(){if(!STCL.on)return;['saved','inv','liq','today','insights'].forEach(p=>{const pane=$('tab-'+p);if(pane)pane.querySelectorAll('.card').forEach(c=>c.classList.add('cl'))})}
 function stclSet(v){STCL.on=v?1:0;store('vape_startcl',STCL.on);toast(v?'▸ Lijsten starten ingeklapt':'▾ Lijsten starten zoals je ze achterliet')}
 function stclBox(){const a=$('v83Dens');if(!a||$('stclRow'))return;a.insertAdjacentHTML('beforeend','<label id="stclRow" style="display:flex;gap:10px;align-items:center;margin-top:10px;min-height:40px"><input type="checkbox" id="stclCb" '+(STCL.on?'checked':'')+' onchange="stclSet(this.checked)"><span>Bij het openen alle lijsten ingeklapt (behalve Mixen)</span></label>')}
 stclApply();stclBox();
+
+/* ===== v8.15.0 navigatie: sprongbalk, Snelstart, terugknop, vegen, naar-boven, zoeken in Steep ===== */
+var SN={act:load('vape_qsact',['mix','fill','inv','liq','saved','search']),start:lsNum('vape_qsstart',(navigator.webdriver?0:1))?1:0,edit:0},SW={on:lsNum('vape_swipe',1)?1:0},NAVH=[],BKT=0,GT={y:0,t:0},JB={};
+if(!Array.isArray(SN.act))SN.act=['mix','fill','inv','liq','saved','search'];
+try{SETK.push('vape_qsact','vape_qsstart','vape_swipe')}catch{}
+var SNA=[['mix','🧪','Nieuwe mix',function(){switchTab('calc')}],['fill','💧','Opvullen loggen',function(){qfOpen()}],['inv','📦','Voorraad',function(){switchTab('inv')}],['liq','🍶','Liquids',function(){switchTab('liq')}],['saved','📖','Recepten',function(){switchTab('saved')}],['today','📅','Vandaag',function(){switchTab('today')}],['steep','⏳','Steep',function(){switchTab('steep')}],['search','🔍','Zoeken',function(){srOpen()}],['ins','💡','Inzichten',function(){switchTab('insights')}],['label','🏷️','Etiketten',function(){switchTab('label')}],['set','⚙️','Instellingen',function(){switchTab('bkp')}]];
+(function(){const s=document.createElement('style');s.id='nav815';s.textContent='.jmp{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;margin:0 0 8px;padding:2px 0;grid-column:1/-1;-webkit-overflow-scrolling:touch}.jmp .chip{flex:none;min-height:34px;display:inline-flex;align-items:center}.card{scroll-margin-top:8px}#goTop{position:fixed;right:14px;bottom:96px;width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--ac);font-size:18px;z-index:6;display:none;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer}#goTop.on{display:block}#snOv{overflow:auto}.stqh{display:none!important}header .bt{cursor:pointer}';document.head.appendChild(s)})();
+/* Snelstart */
+function snOpen(){SN.edit=0;snDraw();$('snOv').classList.add('on');document.body.style.overflow='hidden'}
+function snClose(){const e=$('snOv');if(e)e.classList.remove('on');document.body.style.overflow=''}
+function snEdit(){SN.edit=SN.edit?0:1;snDraw()}
+function snTog(k,on){SN.act=SN.act.filter(x=>x!==k);if(on)SN.act.push(k);store('vape_qsact',SN.act)}
+function snGo(k){const a=SNA.find(x=>x[0]===k);snClose();if(a)a[3]()}
+function snRec(i){snClose();switchTab('calc');try{loadSaved(i)}catch{}}
+function snStart(v){SN.start=v?1:0;store('vape_qsstart',SN.start);const c=$('snCb2');if(c)c.checked=!!SN.start}
+function snDraw(){const el=$('snBody');if(!el)return;const act=SN.edit?SNA:SNA.filter(a=>SN.act.includes(a[0]));
+ let h='<div style="display:flex;align-items:center;gap:8px"><b style="font-size:1.1rem;flex:1">🏠 Snelstart</b><button class="b2 sm" style="width:auto" onclick="snEdit()">'+(SN.edit?'Klaar':'✏️ Aanpassen')+'</button><button class="b2 sm" style="width:auto" aria-label="Sluiten" onclick="snClose()">✕</button></div>';
+ h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">'+act.map(a=>SN.edit?'<label class="b2" style="display:flex;gap:8px;align-items:center;min-height:56px;text-transform:none"><input type="checkbox" '+(SN.act.includes(a[0])?'checked':'')+' onchange="snTog(\''+a[0]+'\',this.checked)"> '+a[1]+' '+a[2]+'</label>':'<button class="b2" style="min-height:84px;font-size:.88rem;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center" onclick="snGo(\''+a[0]+'\')"><span style="font-size:1.6rem">'+a[1]+'</span>'+a[2]+'</button>').join('')+'</div>';
+ if(!SN.edit){const seen=[],rec=[];try{log.slice(0,12).forEach(l=>{const n=l&&l.r&&l.r.name;if(!n||seen.includes(n))return;seen.push(n);const i=saved.findIndex(r=>r.name===n);if(i>=0&&rec.length<3)rec.push([i,n])})}catch{}
+  if(rec.length)h+='<div class="sub" style="margin:16px 0 6px"><b>🕘 Recent gemixt</b></div>'+rec.map(r=>'<button class="b2" style="margin-bottom:6px;text-align:left" onclick="snRec('+r[0]+')">📖 '+esc(r[1])+'</button>').join('')}
+ h+='<label style="display:flex;gap:10px;align-items:center;margin-top:16px;min-height:40px"><input type="checkbox" id="snCb2" '+(SN.start?'checked':'')+' onchange="snStart(this.checked)"><span>Snelstart tonen bij het openen van de app</span></label><p class="note">Tip: tik op de titel bovenaan om dit scherm te openen.</p>';
+ el.innerHTML=h}
+function snInit(){if($('snOv'))return;const d=document.createElement('div');d.id='snOv';d.className='ov';d.innerHTML='<div id="snBody" style="max-width:560px;width:100%;margin:0 auto;padding-bottom:30px"></div>';document.body.appendChild(d);
+ try{const t=document.querySelector('header .bt');if(t&&t.parentElement){t.parentElement.style.cursor='pointer';t.parentElement.addEventListener('click',snOpen)}}catch{}
+ if(SN.start&&!location.search&&!location.hash)setTimeout(()=>{try{if(!document.querySelector('.ov.on'))snOpen()}catch{}},900)}
+/* instellingen: extra vinkjes */
+function navBox(){const a=$('v83Dens');if(!a||$('nvRow'))return;a.insertAdjacentHTML('beforeend','<div id="nvRow"><label style="display:flex;gap:10px;align-items:center;margin-top:6px;min-height:40px"><input type="checkbox" '+(SN.start?'checked':'')+' onchange="snStart(this.checked)"><span>Snelstart tonen bij het openen</span></label><label style="display:flex;gap:10px;align-items:center;min-height:40px"><input type="checkbox" '+(SW.on?'checked':'')+' onchange="SW.on=this.checked?1:0;store(\'vape_swipe\',SW.on)"><span>Vegen tussen tabbladen</span></label></div>')}
+/* sprongbalk */
+function jbDraw(p){const pane=$('tab-'+p);if(!pane)return;pane.querySelectorAll(':scope>.jmp').forEach(e=>e.remove());JB[p]=[];
+ const cs=[...pane.querySelectorAll('.grp:not(.off) .card')].filter(c=>c.querySelector('.ch>.ct')&&c.offsetParent!==null);if(cs.length<3)return;JB[p]=cs;
+ const bar=document.createElement('div');bar.className='jmp';bar.innerHTML=cs.map((c,i)=>'<span class="chip" onclick="jbGo(\''+p+'\','+i+')">'+esc(((c.querySelector('.ch>.ct')||{}).textContent||'').trim().slice(0,22))+'</span>').join('');
+ const row=pane.querySelector(':scope>.clrow');if(row)row.after(bar);else pane.prepend(bar)}
+function jbGo(p,i){const c=(JB[p]||[])[i];if(!c)return;if(c.classList.contains('cl')){c.classList.remove('cl');try{CL.delete(clKey(c));store('vape_cardcl',[...CL])}catch{}}
+ GT.y=scrollY;GT.t=Date.now();c.scrollIntoView({behavior:'smooth',block:'start'})}
+function jbCur(){jbDraw(((document.querySelector('.pane.on')||{}).id||'').slice(4))}
+/* naar boven / terug naar plek */
+function gtUpd(){const b=$('goTop');if(!b)return;const y=scrollY;let m=0;if(y>700){m=1;b.textContent='▲'}else if(GT.y>700&&y<300&&Date.now()-GT.t<120000){m=2;b.textContent='↩'}b.classList.toggle('on',!!m);b.dataset.m=m}
+function gtClick(){const b=$('goTop');if(b.dataset.m==='1'){GT.y=scrollY;GT.t=Date.now();scrollTo({top:0,behavior:'smooth'})}else if(b.dataset.m==='2'){scrollTo({top:GT.y,behavior:'smooth'});GT.y=0}}
+function gtInit(){if($('goTop'))return;const b=document.createElement('button');b.id='goTop';b.type='button';b.setAttribute('aria-label','Naar boven');b.onclick=gtClick;document.body.appendChild(b);addEventListener('scroll',gtUpd,{passive:true})}
+/* terugknop */
+function navRec(){const id=((document.querySelector('.pane.on')||{}).id||'').slice(4);if(id&&NAVH[NAVH.length-1]!==id){NAVH.push(id);if(NAVH.length>25)NAVH.shift()}}
+function bkClose(){let e;if((e=$('snOv'))&&e.classList.contains('on')){snClose();return true}
+ if($('nvDlg')){navClose();return true}
+ if((e=$('srOv'))&&e.classList.contains('on')){srClose();return true}
+ const ov=[...document.querySelectorAll('.ov.on')].pop();if(ov){const c=ov.querySelector('.wclose,[onclick*="lose"],[onclick*="Sluit"]');if(c)c.click();else{ov.classList.remove('on');document.body.style.overflow=''}return true}
+ if(typeof CO!=='undefined'&&CO.on){coToggle();return true}return false}
+(function(){const o=switchTab;switchTab=function(){const r=o.apply(this,arguments);try{if(!NAVH.back)navRec();GT.y=0;setTimeout(jbCur,160)}catch{}return r}})();
+(function(){const o=grpSet;grpSet=function(){const r=o.apply(this,arguments);try{setTimeout(jbCur,120)}catch{}return r}})();
+window.addEventListener('popstate',function(ev){if(!(ev.state&&ev.state.elb===0))return;let did=false;try{did=bkClose()}catch{}
+ if(!did&&NAVH.length>1){try{NAVH.pop();NAVH.back=1;switchTab(NAVH[NAVH.length-1],1)}catch{}NAVH.back=0;did=true}
+ if(did){try{history.pushState({elb:1},'')}catch{}return}
+ toast('Druk nogmaals op terug om af te sluiten');clearTimeout(BKT);BKT=setTimeout(function(){try{history.pushState({elb:1},'')}catch{}},2500)});
+try{history.replaceState({elb:0},'');history.pushState({elb:1},'')}catch{}
+/* vegen tussen tabbladen */
+(function(){let sx=0,sy=0,st=0,ok=false;
+ document.addEventListener('touchstart',function(e){ok=false;if(!SW.on||e.touches.length!==1)return;const t=e.target;if(!t.closest||t.closest('input,textarea,select,.ov.on,#nvDlg,#snOv,canvas,[contenteditable],.jmp,.chips,nav,#coTop'))return;
+  let a=t;while(a&&a!==document.body){const c=getComputedStyle(a);if(/(auto|scroll)/.test(c.overflowX)&&a.scrollWidth>a.clientWidth+2)return;a=a.parentElement}
+  const x=e.touches[0].clientX;if(x<30||x>innerWidth-30)return;sx=x;sy=e.touches[0].clientY;st=Date.now();ok=true},{passive:true});
+ document.addEventListener('touchend',function(e){if(!ok)return;ok=false;const c=e.changedTouches[0],dx=c.clientX-sx,dy=c.clientY-sy;if(Date.now()-st>700||Math.abs(dx)<90||Math.abs(dx)<Math.abs(dy)*2.2)return;
+  if(typeof CO!=='undefined'&&CO.on)return;const p=navPins(),i=p.indexOf(navActive());if(i<0)return;const n=p[i+(dx<0?1:-1)];if(n)switchTab(n)},{passive:true})})();
+/* zoeken in Steep-batches */
+function stqApply(){const q=(($('stQ')||{}).value||'').trim().toLowerCase();document.querySelectorAll('#steep>.it').forEach(e=>e.classList.toggle('stqh',!!q&&!e.textContent.toLowerCase().includes(q)))}
+function stqInit(){const s=$('steep');if(!s||$('stQ'))return;s.insertAdjacentHTML('beforebegin','<input id="stQ" placeholder="🔍 Zoek in je batches..." autocomplete="off" oninput="stqApply()" style="margin-bottom:10px">');try{new MutationObserver(stqApply).observe(s,{childList:true})}catch{}}
+try{snInit();gtInit();navBox();stqInit();navRec();setTimeout(jbCur,300)}catch(e){console.error(e)}
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
