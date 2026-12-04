@@ -5480,6 +5480,43 @@ try{history.replaceState({elb:0},'');history.pushState({elb:1},'')}catch{}
 function stqApply(){const q=(($('stQ')||{}).value||'').trim().toLowerCase();document.querySelectorAll('#steep>.it').forEach(e=>e.classList.toggle('stqh',!!q&&!e.textContent.toLowerCase().includes(q)))}
 function stqInit(){const s=$('steep');if(!s||$('stQ'))return;s.insertAdjacentHTML('beforebegin','<input id="stQ" placeholder="🔍 Zoek in je batches..." autocomplete="off" oninput="stqApply()" style="margin-bottom:10px">');try{new MutationObserver(stqApply).observe(s,{childList:true})}catch{}}
 try{snInit();gtInit();navBox();stqInit();navRec();setTimeout(jbCur,300)}catch(e){console.error(e)}
+
+/* ===== v8.16.0: back-up controleren ===== */
+var BVK=[['savedRecipes','recepten'],['liquids','liquids'],['inventory',"aroma's in voorraad"],['steepBatches','steep-batches'],['mixLog','mixlog-regels'],['devices','apparaten'],['gear','hardware'],['bottles','flessen'],['podinv','pods'],['setups','setups']];
+function bvCnt(o,k){const v=o&&o[k];return Array.isArray(v)?v.length:0}
+function bvAgo(t){const d=(Date.now()-t)/864e5;return d<1?'vandaag':d<2?'gisteren':Math.floor(d)+' dagen geleden'}
+function bvCheck(d,isFile){const bad=[],w=[],rows=[];
+ if(!d||typeof d!=='object'||Array.isArray(d))return{v:'bad',bad:['Dit lijkt geen back-up van deze app.'],w,rows};
+ const cur=rpObj();
+ if(!BVK.some(([k])=>k in d)&&!('settings' in d))bad.push('Er staan geen herkenbare gegevens in: geen recepten, liquids of voorraad.');
+ BVK.forEach(([k,l])=>{const a=bvCnt(d,k),b=bvCnt(cur,k);if(!a&&!b)return;rows.push([l,a,b]);
+  if(a<b)w.push((b-a)+' '+l+' minder dan nu: bij herstellen raak je die kwijt.');
+  else if(a>b&&!isFile)bad.push(l+': back-up bevat '+(a-b)+' meer dan de app, dat hoort niet.')});
+ if(isFile){const t=Date.parse(d.exportDate||'');if(!t)w.push('Er staat geen datum in het bestand.');else{const dd=(Date.now()-t)/864e5;if(dd>7)w.push('Deze back-up is '+Math.floor(dd)+' dagen oud.')}}
+ if(!rows.length&&!bad.length)w.push('De back-up bevat nog geen lijsten (leeg of nieuw).');
+ return{v:bad.length?'bad':w.length?'warn':'ok',bad,w,rows,date:d.exportDate||''}}
+function bvShow(r,title,kb){const el=$('bvOut');if(!el)return;
+ const ic={ok:'✅',warn:'⚠️',bad:'❌'}[r.v],tx={ok:'In orde: alles uit de app staat erin.',warn:'Bruikbaar, maar let op:',bad:'Niet in orde:'}[r.v];
+ el.innerHTML='<div class="it" style="display:block"><b>'+ic+' '+esc(title)+'</b><div class="sub" style="margin:4px 0 6px">'+tx+(kb?' · '+kb+' KB':'')+'</div>'+
+  r.bad.concat(r.w).map(x=>'<div class="sub">• '+esc(x)+'</div>').join('')+
+  (r.rows.length?'<div style="margin-top:8px">'+r.rows.map(x=>'<div class="rr"><span>'+esc(x[0])+'</span><span class="rv">'+x[1]+' in back-up · '+x[2]+' nu</span></div>').join('')+'</div>':'')+'</div>'}
+async function bvSelf(){const el=$('bvOut');if(el)el.innerHTML='<p class="note">Bezig met controleren…</p>';
+ try{let txt;if(typeof NAT!=='undefined'&&NAT.ok){try{txt=await natBackupText()}catch{}}
+  if(typeof txt!=='string')txt=JSON.stringify({...rpObj(),exportDate:new Date().toISOString()});
+  const d=JSON.parse(txt);const r=bvCheck(d,false);bvShow(r,'Test van je huidige gegevens',Math.round(txt.length/1024));return r}
+ catch(e){bvShow({v:'bad',bad:['De back-up kon niet worden gemaakt of gelezen: '+String(e&&e.message||e).slice(0,80)],w:[],rows:[]},'Test van je huidige gegevens');return null}}
+function bvFile(inp){const f=inp.files&&inp.files[0];if(!f)return;const rd=new FileReader();
+ rd.onload=()=>{let r;try{r=bvCheck(JSON.parse(rd.result),true)}catch{r={v:'bad',bad:['Dit bestand is geen geldige back-up (het is geen JSON).'],w:[],rows:[]}}bvShow(r,f.name,Math.round(f.size/1024))};
+ rd.onerror=()=>bvShow({v:'bad',bad:['Het bestand kon niet worden gelezen.'],w:[],rows:[]},f.name);rd.readAsText(f);inp.value=''}
+function bvStatus(){const el=$('bvSt');if(!el)return;const L=[];const m=load('vape_lastbackup',0);
+ L.push(m?'Laatste handmatige back-up: '+bvAgo(m)+(Date.now()-m>14*864e5?' ⚠️':''):'Nog geen handmatige back-up gemaakt ⚠️');
+ try{const n=load('vape_natdl',{});if(n&&n.on){L.push(n.err?'Back-up naar Downloads: fout ⚠️ '+esc(n.err):n.t?'Back-up naar Downloads: '+bvAgo(n.t):'Back-up naar Downloads: staat aan, nog niets gemaakt')}}catch{}
+ try{const k=load('vape_natbk',{});if(k&&k.on&&k.t)L.push('Automatische back-up naar je map: '+bvAgo(k.t))}catch{}
+ el.innerHTML=L.map(x=>'<div class="sub">'+x+'</div>').join('')}
+function bvInit(){if($('bvCard'))return;const g=$('sec-backup');if(!g)return;
+ g.insertAdjacentHTML('afterbegin','<div class="card" id="bvCard"><div class="ch"><span class="ct">🔍 Back-up controleren</span></div><div id="bvSt" style="margin-bottom:8px"></div><p class="note" style="margin-top:0">Controleer of een back-up compleet is, voordat je hem nodig hebt. Er wordt niets hersteld of veranderd.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b2" style="flex:1" onclick="bvSelf()">🧪 Test mijn huidige gegevens</button><button class="b2" style="flex:1" onclick="$(\'bvFile\').click()">📂 Controleer een bestand</button></div><input type="file" id="bvFile" accept=".json,application/json" style="display:none" onchange="bvFile(this)"><div id="bvOut" style="margin-top:10px"></div></div>');bvStatus()}
+(function(){const o=switchTab;switchTab=function(id){const r=o.apply(this,arguments);try{if(id==='bkp'||id==='backup'||id==='settings'){bvInit();bvStatus()}}catch{}return r}})();
+try{bvInit()}catch(e){console.error(e)}
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
