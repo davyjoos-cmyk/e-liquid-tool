@@ -4612,7 +4612,7 @@ async function gFillLq(L){const items=L.slice(0,GN());if(!items.length)return;
    if(M.includes('soort')){const v=String(d.soort||'').trim();if(v==='ready'){l.ready=true;ch++}else if(v==='long'||v==='short'){l.kind=v;ch++}}
    if(M.includes('bottle')){const v=gClamp(d.bottle,1,1000);if(v>0){l.bottle=v;if(!l.meas)l.meas={cap:v};ch++}}
    if(M.includes('steep')){const v=gClamp(d.steep,0,120);if(v>0){l.steepDays=Math.round(v);ch++}}
-   if(M.includes('desc')){const v=lqNote(d);if(v){l.note=v;l.ai2=1;ch++}}
+   if(M.includes('desc')){const v=lqNote(d);if(v){if(!l.note||v.length>String(l.note).length)l.note=v;l.ai2=1;ch++}}
    if(M.includes('vg')){const v=gClamp(d.vg,0,100);if(v!=null){l.vg=v;ch++}}
    if(M.includes('nic')){const v=gClamp(d.nic,0,50);if(v!=null){l.nic=v;ch++}}
    if(M.includes('nt')){const v=String(d.nt||'').trim();if(v==='freebase'||v==='salts'){l.nt=v;ch++}}
@@ -4820,7 +4820,7 @@ function lqApplyD(l,d){let ch=0;const M=gLqMissing(l),s=x=>String(x==null?'':x).
  if(M.includes('soort')){const v=s(d.soort);if(v==='ready'){l.ready=true;ch++}else if(v==='long'||v==='short'){l.kind=v;ch++}}
  if(M.includes('bottle')){const v=gClamp(d.bottle,1,1000);if(v>0){l.bottle=v;if(!l.meas)l.meas={cap:v};ch++}}
  if(M.includes('steep')){const v=gClamp(d.steep,0,120);if(v>0){l.steepDays=Math.round(v);ch++}}
- if(M.includes('desc')){const v=lqNote(d);if(v){l.note=v;l.ai2=1;ch++}}
+ if(M.includes('desc')){const v=lqNote(d);if(v){if(!l.note||v.length>String(l.note).length)l.note=v;l.ai2=1;ch++}}
  if(M.includes('vg')){const v=gClamp(d.vg,0,100);if(v!=null){l.vg=v;ch++}}
  if(M.includes('nic')){const v=gClamp(d.nic,0,50);if(v!=null){l.nic=v;ch++}}
  if(M.includes('nt')){const v=s(d.nt);if(v==='freebase'||v==='salts'){l.nt=v;ch++}}
