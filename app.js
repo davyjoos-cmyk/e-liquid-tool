@@ -5333,16 +5333,39 @@ try{renderFlavors()}catch{}
 /* ===== v8.11.0 hele nicotineflesjes van 10 ml, ook bij een mix van twee shots ===== */
 var NB2B=10;
 function nb2Best(){const n=num('targetNic'),V=num('targetMl',60),m1=+NB2.mg1||20,m2=+NB2.mg2||20,sh=Math.min(100,Math.max(0,+NB2.share||0))/100;let b=null;
- for(let s1=0;s1<=15;s1++)for(let s2=0;s2<=15;s2++){if(s1+s2<1)continue;const mg=NB2B*(s1*m1+s2*m2),V2=mg/n,sh2=s2*m2/(s1*m1+s2*m2),sc=Math.abs(V2-V)/Math.max(1,V)+Math.abs(sh2-sh);if(!b||sc<b.sc-1e-9)b={s1,s2,V2,sh2,sc}}return b}
-function nb2Apply2(V2,sh2){$('targetMl').value=Math.round(V2*1000)/1000;NB2.share=+(sh2*100).toFixed(6);nb2Save();nb2Fill();nb2Apply()}
-function nb2Bot(){const s1=Math.max(0,Math.round(parseFloat($('nb2n1').value)||0)),s2=Math.max(0,Math.round(parseFloat($('nb2n2').value)||0)),n=num('targetNic');if(s1+s2<1)return toast('⚠️ Kies minstens 1 flesje');if(!(n>0))return toast('⚠️ Voer eerst nicotine in');
- const m1=+NB2.mg1||20,m2=+NB2.mg2||20;nb2Apply2(NB2B*(s1*m1+s2*m2)/n,s2*m2/(s1*m1+s2*m2));toast('🍼 '+s1+' + '+s2+' flesje(s) van '+NB2B+' ml')}
-(function(){const o=roundShots;roundShots=function(){if(typeof NB2==='undefined'||!NB2.on)return o.apply(this,arguments);const n=num('targetNic');if(n<=0)return toast('⚠️ Voer eerst nicotine in');
- const b=nb2Best();if(!b)return;nb2Apply2(b.V2,b.sh2);toast('🎯 '+Math.round(b.V2*100)/100+' ml met '+b.s1+' + '+b.s2+' volle flesjes ('+(b.s1*NB2B)+' + '+(b.s2*NB2B)+' ml)')}})();
+ for(let s1=0;s1<=15;s1++)for(let s2=0;s2<=15;s2++){if(s1+s2<1)continue;const nic2=NB2B*(s1*m1+s2*m2)/V,sh2=s2*m2/(s1*m1+s2*m2),sc=Math.abs(nic2-n)/Math.max(.5,n)+.5*Math.abs(sh2-sh);if(!b||sc<b.sc-1e-9)b={s1,s2,nic2,sh2,sc}}return b}
+function nb2Apply2(nic2,sh2){$('targetNic').value=Math.round(nic2*1000)/1000;NB2.share=+(sh2*100).toFixed(6);nb2Save();nb2Fill();nb2Apply()}
+function nb2Bot(){const s1=Math.max(0,Math.round(parseFloat($('nb2n1').value)||0)),s2=Math.max(0,Math.round(parseFloat($('nb2n2').value)||0)),V=num('targetMl',0);if(s1+s2<1)return toast('⚠️ Kies minstens 1 flesje');if(!(V>0))return toast('⚠️ Vul eerst het volume in');
+ const m1=+NB2.mg1||20,m2=+NB2.mg2||20,nic2=NB2B*(s1*m1+s2*m2)/V;nb2Apply2(nic2,s2*m2/(s1*m1+s2*m2));toast('🍼 '+s1+' + '+s2+' flesje(s): sterkte wordt '+Math.round(nic2*100)/100+' mg/ml')}
+(function(){const o=roundShots;roundShots=function(){const n=num('targetNic'),V=num('targetMl',60);if(n<=0)return toast('⚠️ Voer eerst nicotine in');if(!(V>0))return toast('⚠️ Vul eerst het volume in');
+ if(typeof NB2==='undefined'||!NB2.on){const bm=num('nicBaseMg',20)||20,s=Math.max(1,Math.round(V*n/bm/NB2B)),nic2=s*NB2B*bm/V;$('targetNic').value=Math.round(nic2*1000)/1000;calculate();return toast('🎯 '+s+' volle shot(s) van '+NB2B+' ml: sterkte wordt '+Math.round(nic2*100)/100+' mg/ml bij '+V+' ml')}
+ const b=nb2Best();if(!b)return;nb2Apply2(b.nic2,b.sh2);toast('🎯 '+b.s1+' + '+b.s2+' volle flesjes ('+(b.s1*NB2B)+' + '+(b.s2*NB2B)+' ml): sterkte wordt '+Math.round(b.nic2*100)/100+' mg/ml')}})();
 (function(){const o=nb2Out;nb2Out=function(){o.apply(this,arguments);try{const el=$('nb2Out');if(!el||!NB2.on)return;const c=calc();if(!c.nm)return;const f=(id,ml)=>{const e=$(id);if(e&&document.activeElement!==e)e.value=Math.round(ml/NB2B*100)/100};f('nb2n1',c.nm[0].ml);f('nb2n2',c.nm[1].ml);
  const whole=c.nm.every(p=>Math.abs(p.ml/NB2B-Math.round(p.ml/NB2B))<.005);el.insertAdjacentHTML('beforeend','<br>'+(whole?'✅ Hele flesjes van '+NB2B+' ml':'⚠️ Geen hele flesjes. Tik op 🎯 Rond af op volle '+NB2B+'ml shots.'))}catch(e){}}})();
-function nb2BotInit(){const o=$('nb2Out');if(!o||$('nb2n1'))return;o.insertAdjacentHTML('afterend','<div class="sub" style="margin-top:8px"><b>🍼 Hele flesjes van '+NB2B+' ml</b> (vul in, dan past het volume zich aan)</div><div class="g2"><div class="fg"><label>Flesjes shot 1</label><input type="number" id="nb2n1" min="0" step="1" inputmode="numeric" onchange="nb2Bot()"></div><div class="fg"><label>Flesjes shot 2</label><input type="number" id="nb2n2" min="0" step="1" inputmode="numeric" onchange="nb2Bot()"></div></div>');try{calculate()}catch{}}
+function nb2BotInit(){const o=$('nb2Out');if(!o||$('nb2n1'))return;o.insertAdjacentHTML('afterend','<div class="sub" style="margin-top:8px"><b>🍼 Hele flesjes van '+NB2B+' ml</b> (vul in, dan past de sterkte zich aan)</div><div class="g2"><div class="fg"><label>Flesjes shot 1</label><input type="number" id="nb2n1" min="0" step="1" inputmode="numeric" onchange="nb2Bot()"></div><div class="fg"><label>Flesjes shot 2</label><input type="number" id="nb2n2" min="0" step="1" inputmode="numeric" onchange="nb2Bot()"></div></div>');try{calculate()}catch{}}
 nb2BotInit();
+
+/* ===== v8.12.0 back-up in Downloads (APK) ===== */
+var NDL={busy:0,h:'',t:0};
+function natDlStamp(){return(typeof bkStamp==='function'?bkStamp():String(Date.now()))}
+async function natDlSave(text,name,quiet){if(!NAT.ok)throw new Error('alleen in de apk');const keep=30;const r=await natP('FolderBackup').saveDownload({name,data:text,keep});const s=load('vape_natdl',{on:1});s.t=Date.now();s.err='';s.name=name;store('vape_natdl',s);try{apkRender()}catch{}if(!quiet)toast('✅ Back-up opgeslagen in '+(r&&r.path?String(r.path).replace(/^Download\//,'Downloads/'):'Downloads/E-Liquid Lab'));return r}
+async function natDlRun(force){if(!NAT.ok||NDL.busy)return;const s=load('vape_natdl',{on:1});if(s.on===0&&!force)return;if(!force&&Date.now()-(s.t||0)<20*36e5)return;NDL.busy=1;
+ try{const txt=await natBackupText();await natDlSave(txt,'eliquid-backup-'+natDlStamp()+'.json',!force)}catch(e){const s2=load('vape_natdl',{on:1});s2.err=natMsg(e).slice(0,80);store('vape_natdl',s2);if(force)toast('❌ Opslaan in Downloads mislukt: '+natMsg(e).slice(0,70));try{apkRender()}catch{}}finally{NDL.busy=0}}
+function natDlToggle(on){const s=load('vape_natdl',{on:1});s.on=on?1:0;store('vape_natdl',s);if(on)natDlRun(true);else try{apkRender()}catch{}}
+function natDlChange(){try{if(!NAT.ok)return;const s=load('vape_natdl',{on:1});if(s.on===0)return;const h=bkaState();if(!NDL.h){NDL.h=h;return}if(h===NDL.h)return;if(Date.now()-NDL.t<3e5)return;NDL.h=h;NDL.t=Date.now();natDlRun(true)}catch(e){}}
+if(NAT.ok){
+ const oo=window.outFile;
+ window.outFile=async function(n,b){if(/backup/i.test(String(n))&&/\.json$/i.test(String(n))){try{const t=typeof b==='string'?b:await b.text();await natDlSave(t,String(n),false);return}catch(e){toast('⚠️ Opslaan in Downloads mislukt ('+natMsg(e).slice(0,50)+'). Je krijgt het deelmenu.')}}return oo.apply(this,arguments)};
+ setTimeout(()=>{NDL.h=bkaState()},7000);setInterval(()=>{if(!document.hidden)natDlChange()},120000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){NDL.t=0;natDlChange()}});
+ setTimeout(()=>{try{natDlRun(false)}catch{}},12000);
+ (function(){const o=apkRender;apkRender=function(){o.apply(this,arguments);try{const el=$('apkBody');if(!el||$('natDlBox'))return;const s=load('vape_natdl',{on:1}),on=s.on!==0;
+  const h='<div id="natDlBox" style="margin-top:12px;padding:10px;border:1px solid var(--ok);border-radius:12px"><div class="sub"><b>📥 Back-up in Downloads (aanbevolen)</b></div><div class="sub" style="margin:4px 0">Bewaart een bestand in <b>Downloads/E-Liquid Lab</b> op je toestel, buiten de app, dus ook veilig als de app of de browsergegevens verdwijnen. Automatisch dagelijks en na wijzigingen (hoogstens om de 5 minuten). De laatste 30 blijven staan. Kopieer die map af en toe naar je computer of Drive.</div>'
+   +'<label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin:6px 0"><input type="checkbox" class="cbx" style="width:auto" '+(on?'checked ':'')+'onchange="natDlToggle(this.checked)"> Automatisch bewaren in Downloads</label>'
+   +'<div class="sub">'+(s.t?'Laatste: <b>'+esc(new Date(s.t).toLocaleString('nl-BE'))+'</b>'+(s.name?' · '+esc(s.name):''):'Nog niet gemaakt.')+(s.err?'<br><span style="color:var(--no)">⚠️ '+esc(s.err)+'</span>':'')+'</div><button class="b1" style="width:100%;margin-top:8px" onclick="natDlRun(true)">📥 Nu opslaan in Downloads</button></div>';
+  const t=[...el.querySelectorAll('.sub')].find(x=>/Automatische back-up/.test(x.textContent)&&x.querySelector('b'));if(t)t.insertAdjacentHTML('beforebegin',h);else el.insertAdjacentHTML('afterbegin',h)}catch(e){}}})();
+ try{apkRender()}catch{}
+}
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}

@@ -2,10 +2,14 @@ package be.eliquidlab.app;
 
 import android.app.Activity;
 import android.content.ContentResolver;
+import android.content.ContentUris;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
+import android.provider.MediaStore;
 import android.provider.DocumentsContract;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSArray;
@@ -168,6 +172,60 @@ public class FolderBackupPlugin extends Plugin {
       call.resolve();
     } catch (Exception e) {
       call.reject("back-up mislukt: " + e.getMessage());
+    }
+  }
+
+  /** Slaat een back-up op in Downloads/E-Liquid Lab (MediaStore, geen extra toestemming nodig, Android 10+). */
+  @PluginMethod
+  public void saveDownload(PluginCall call) {
+    String name = call.getString("name");
+    String data = call.getString("data");
+    int keep = call.getInt("keep", 30);
+    if (name == null || data == null) { call.reject("naam of gegevens ontbreken"); return; }
+    if (Build.VERSION.SDK_INT < 29) { call.reject("Opslaan in Downloads vraagt Android 10 of nieuwer"); return; }
+    try {
+      ContentResolver cr = getContext().getContentResolver();
+      Uri coll = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+      String rel = "Download/E-Liquid Lab/";
+      List<Object[]> mine = new ArrayList<>();
+      Cursor c = cr.query(coll, new String[]{MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME},
+          MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?",
+          new String[]{rel, "eliquid-backup-%"}, null);
+      if (c != null) {
+        try {
+          while (c.moveToNext()) mine.add(new Object[]{c.getString(1), c.getLong(0)});
+        } finally { c.close(); }
+      }
+      for (Object[] m : mine) {
+        if (name.equals(m[0])) {
+          try { cr.delete(ContentUris.withAppendedId(coll, (Long) m[1]), null, null); } catch (Exception ignored) { }
+        }
+      }
+      ContentValues v = new ContentValues();
+      v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+      v.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
+      v.put(MediaStore.MediaColumns.RELATIVE_PATH, rel);
+      v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+      Uri u = cr.insert(coll, v);
+      if (u == null) { call.reject("bestand maken mislukt"); return; }
+      OutputStream os = cr.openOutputStream(u, "wt");
+      if (os == null) { call.reject("schrijven mislukt"); return; }
+      try { os.write(data.getBytes(StandardCharsets.UTF_8)); } finally { os.close(); }
+      ContentValues done = new ContentValues();
+      done.put(MediaStore.MediaColumns.IS_PENDING, 0);
+      cr.update(u, done, null, null);
+      List<Object[]> old = new ArrayList<>();
+      for (Object[] m : mine) if (!name.equals(m[0])) old.add(m);
+      Collections.sort(old, (a, b) -> ((String) b[0]).compareTo((String) a[0]));
+      for (int k = Math.max(0, keep - 1); k < old.size(); k++) {
+        try { cr.delete(ContentUris.withAppendedId(coll, (Long) old.get(k)[1]), null, null); }
+        catch (Exception ignored) { }
+      }
+      JSObject o = new JSObject();
+      o.put("path", rel + name);
+      call.resolve(o);
+    } catch (Exception e) {
+      call.reject("opslaan in Downloads mislukt: " + e.getMessage());
     }
   }
 }
