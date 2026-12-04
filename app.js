@@ -5248,6 +5248,21 @@ function qeDel(k){const L=qePick(k);if(!L.length)return toast('⚠️ Kies eerst
  if(k==='liq')blend=blend.filter(b=>!ids.has(String(b.id)));QE.sel[k].clear();QEK[k].save();toast('🗑️ '+L.length+' verwijderd')}
 function qeInit(){['liq','rec','st'].forEach(k=>{const box=$(QEK[k].box);if(!box)return;if(!$('qeBar-'+k)){box.insertAdjacentHTML('beforebegin','<div id="qeBar-'+k+'"></div>');qeBar(k)}})}
 setTimeout(()=>{try{qeInit()}catch{}},300);(function(){const o=switchTab;switchTab=function(){const r=o.apply(this,arguments);try{qeInit()}catch{}return r}})();
+/* ===== v8.9.1 snel bewerken apparaten ===== */
+var DQE=-1;
+function dqeTog(i){DQE=DQE===i?-1:i;renderDev()}
+function dqeSave(i){const x=devs[i],p=document.querySelector('[data-dq="'+i+'"]');if(!x||!p)return;
+ const g=f=>p.querySelector('[data-f='+f+']').value,nm=g('name').trim();if(!nm)return toast('⚠️ Naam is verplicht');
+ const n=(v,m)=>{const t=parseFloat(String(v).replace(',','.'));return isFinite(t)&&t>=0?Math.min(m,t):null};
+ undoPush('Snel bewerken');x.name=nm;x.type=g('type')||x.type;const w=n(g('w'),2000),o=n(g('ohm'),100);if(w!==null)x.w=w;if(o!==null)x.ohm=o;
+ DQE=-1;store('vape_devs',devs);renderDev();toast('✅ Apparaat bijgewerkt')}
+(function(){const o=renderDev;renderDev=function(){o.apply(this,arguments);const el=$('devBox');if(!el)return;
+ el.querySelectorAll('button.x[onclick^="devDel("]').forEach(b=>{const i=parseInt(b.getAttribute('onclick').replace(/\D/g,'')),x=devs[i];if(!x)return;
+  const e=document.createElement('button');e.className='x';e.title='Snel bewerken';e.textContent='✏️';e.setAttribute('onclick','dqeTog('+i+')');b.parentNode.insertBefore(e,b);
+  if(DQE===i){const p=document.createElement('div');p.dataset.dq=i;p.style.cssText='flex-basis:100%;margin-top:8px';
+   p.innerHTML='<div class="g2"><div class="fg"><label>Naam</label><input data-f="name" value="'+esc(x.name)+'"></div><div class="fg"><label>Type</label><select data-f="type">'+['MTL','RDL','DTL','Pod'].map(t=>'<option'+(t===x.type?' selected':'')+'>'+t+'</option>').join('')+'</select></div></div><div class="g2" style="margin-top:6px"><div class="fg"><label>Standaard W</label><input data-f="w" inputmode="decimal" value="'+(x.w||'')+'"></div><div class="fg"><label>Weerstand Ω</label><input data-f="ohm" inputmode="decimal" value="'+(x.ohm||'')+'"></div></div><div style="display:flex;gap:8px;margin-top:8px"><button class="b1 sm" onclick="dqeSave('+i+')">Opslaan</button><button class="b2 sm" onclick="dqeTog('+i+')">Annuleren</button></div>';
+   b.parentNode.style.flexWrap='wrap';b.parentNode.appendChild(p)}})};
+ try{renderDev()}catch{}})();
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
