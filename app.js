@@ -5263,6 +5263,45 @@ function dqeSave(i){const x=devs[i],p=document.querySelector('[data-dq="'+i+'"]'
    p.innerHTML='<div class="g2"><div class="fg"><label>Naam</label><input data-f="name" value="'+esc(x.name)+'"></div><div class="fg"><label>Type</label><select data-f="type">'+['MTL','RDL','DTL','Pod'].map(t=>'<option'+(t===x.type?' selected':'')+'>'+t+'</option>').join('')+'</select></div></div><div class="g2" style="margin-top:6px"><div class="fg"><label>Standaard W</label><input data-f="w" inputmode="decimal" value="'+(x.w||'')+'"></div><div class="fg"><label>Weerstand Ω</label><input data-f="ohm" inputmode="decimal" value="'+(x.ohm||'')+'"></div></div><div style="display:flex;gap:8px;margin-top:8px"><button class="b1 sm" onclick="dqeSave('+i+')">Opslaan</button><button class="b2 sm" onclick="dqeTog('+i+')">Annuleren</button></div>';
    b.parentNode.style.flexWrap='wrap';b.parentNode.appendChild(p)}})};
  try{renderDev()}catch{}})();
+
+/* ===== v8.10.0 woordenlijst en uitleg per veld ===== */
+var GLS=[
+['VG (plantaardige glycerine)','Dikke, zoete basis. Meer VG geeft meer damp en een zachtere hit, maar een dikkere vloeistof (niet voor kleine pods en coils met fijne wick). Het percentage is het aandeel VG in de hele liquid.'],
+['PG (propyleenglycol)','Dunne basis die smaak goed draagt en meer keelkick geeft. Meer PG past bij MTL en kleine pods.'],
+['Nicotine (mg/ml)','Sterkte van de liquid. 3 mg/ml is 0,3%. Hogere sterkte betekent meer keelkick. Bij mengen telt nicotine uit je basis of shot mee.'],
+['Freebase nicotine','Klassieke nicotine, bedoeld voor lagere sterktes (tot ± 6 mg/ml) en voor meer vermogen. Ruwer in de keel bij hoge sterkte.'],
+['Nic salt','Nicotinezout: zachter bij hoge sterktes (meestal 10 tot 20 mg/ml), bedoeld voor pods en MTL met laag vermogen.'],
+['Nicotinebasis / shot','Voorgemengde basis of shot met een vaste nicotinesterkte, bijvoorbeeld 20 mg/ml, waarmee je je eigen sterkte bijmengt.'],
+['Aroma','Geconcentreerde smaakstof. Je gebruikt meestal 2 tot 20% van de liquid, afhankelijk van het aroma.'],
+['Aroma % (solo of in mix)','Een aroma dat je alleen gebruikt, heeft vaak een ander ideaal percentage dan hetzelfde aroma in een recept met meerdere aroma\'s. In een mix is het aandeel meestal lager.'],
+['Steep / rijpen','Een gemengde liquid laten rusten (dop open of dicht) zodat de smaak zich zet. Fruit weinig dagen, room en tabak vaak langer.'],
+['Shake & vape','Meteen gebruiken zonder te steepen. Kan kloppen voor lichte fruitsmaken.'],
+['Shortfill','Fles met aroma en base en extra ruimte: je voegt zelf een nicotineshot toe. De verhouding op de fles is de samenstelling zonder die shot.'],
+['Longfill','Geconcentreerd aroma in een grote fles: je vult zelf aan met base en nicotine tot het gewenste volume.'],
+['Verhouding (ratio)','PG/VG, bijvoorbeeld 30/70. De eerste waarde is PG, de tweede VG.'],
+['MTL (mouth to lung)','Eerst in de mond en dan inhaleren, zoals bij een sigaret. Past bij hoger nicotine, laag vermogen en meer PG.'],
+['DTL / RDL','Rechtstreeks in de longen (direct to lung). Past bij laag nicotine, hoog vermogen en meer VG. RDL zit tussen MTL en DTL.'],
+['Weerstand (Ω)','Weerstand van de coil. Lagere weerstand betekent meer vermogen en meer damp.'],
+['Vermogen (W)','Wattage dat het toestel naar de coil stuurt. Hoger is warmer en meer damp, ook meer verbruik.'],
+['Coil','Het verwarmingselement met watten (wick) dat de liquid verdampt.'],
+['Pod','Navulbaar of voorgevuld reservoir met coil voor pod-toestellen.'],
+['Wegwerpvape','Voorgevuld toestel voor eenmalig gebruik, ook als oplaadbare variant.'],
+['Kamer / kast / koffer','Je eigen opslaglocatie voor flessen en liquids, zodat je ze snel terugvindt.'],
+['Over (ml)','Wat er nu nog in de fles zit.'],
+['Dichtheid','Gewicht per ml. Nodig voor mengen op de weegschaal in plaats van op volume.'],
+['Gram-modus','Mengen op gewicht via dichtheden. Nauwkeuriger dan ml, op voorwaarde dat de dichtheden kloppen.'],
+['Max. prijs per ml','Drempel voor de inkooplijst: dure aroma\'s boven deze prijs worden gemarkeerd.'],
+['Wick','Het katoen in de coil dat de liquid opzuigt.']];
+var QIH=[[/^nicotine \(mg|^sterkte \(mg/i,2],[/^vg\b|^vg %|^vg \(%/i,0],[/^steep/i,8],[/^kamer|^koffer|^kast/i,20],[/^nicotinebasis/i,5],[/^over \(ml\)|^inhoud nu/i,21],[/^max\. prijs per ml/i,24],[/^weegschaal/i,23]];
+function qiShow(i){const g=GLS[i];if(!g)return;const d=$('elDlg'),b=$('elBody');if(!d||!b)return;b.innerHTML='<h3 style="margin:0 0 8px">ℹ️ '+esc(g[0])+'</h3><p style="line-height:1.5">'+esc(g[1])+'</p><button class="b1" style="width:100%;margin-top:10px" onclick="elClose()">Sluiten</button><button class="b2" style="width:100%;margin-top:6px" onclick="elClose();qiWl()">📖 Hele woordenlijst</button>';d.style.display='flex'}
+function qiWl(){try{switchTab('rep')}catch{}setTimeout(()=>{const e=$('v86Wl');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},200)}
+function qiScan(){document.querySelectorAll('.fg>label:not([data-qi])').forEach(l=>{l.setAttribute('data-qi','1');const t=(l.textContent||'').replace(/^[^\wÀ-ž]+/,'').trim();for(const [re,ix] of QIH){if(re.test(t)){const p=l.parentNode;if(getComputedStyle(p).position==='static')p.style.position='relative';const sel=p.querySelector('select');const s=document.createElement('span');s.className='qiB';s.textContent='ℹ️';s.title='Uitleg';s.setAttribute('role','button');s.style.cssText='position:absolute;right:'+(sel?'34px':'8px')+';bottom:12px;cursor:pointer;font-size:.8rem;padding:3px;line-height:1;opacity:.75';s.onclick=ev=>{ev.preventDefault();ev.stopPropagation();qiShow(ix)};p.appendChild(s);break}}})}
+var qiT=0;function qiSoon(){clearTimeout(qiT);qiT=setTimeout(()=>{try{qiScan()}catch{}},250)}
+function wlInit(){if($('v86Wl')){return}const a=$('sec-g-rep-rep');if(!a)return;a.insertAdjacentHTML('afterbegin','<div class="card" id="v86Wl"><div class="ch"><span class="ct">📖 Woordenlijst</span></div><input id="wlQ" placeholder="Zoek een term..." oninput="wlDraw()" autocomplete="off"><div id="wlList" style="margin-top:8px"></div></div>');wlDraw()}
+function wlDraw(){const q=(($('wlQ')||{}).value||'').trim().toLowerCase(),el=$('wlList');if(!el)return;const L=GLS.map((g,i)=>[g,i]).filter(([g])=>!q||(g[0]+' '+g[1]).toLowerCase().includes(q));el.innerHTML=L.map(([g])=>'<details style="border-bottom:1px solid var(--bd);padding:6px 0"><summary style="cursor:pointer;font-weight:600;font-size:.88rem">'+esc(g[0])+'</summary><p class="sub" style="margin:6px 0 2px;line-height:1.45">'+esc(g[1])+'</p></details>').join('')||'<p class="note">Niets gevonden.</p>'}
+(function(){const o=switchTab;switchTab=function(id){const r=o.apply(this,arguments);try{if(id==='rep')wlInit();qiSoon()}catch{}return r}})();
+try{new MutationObserver(qiSoon).observe(document.body,{childList:true,subtree:true})}catch{}
+setTimeout(()=>{try{wlInit();qiScan()}catch{}},500);
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
