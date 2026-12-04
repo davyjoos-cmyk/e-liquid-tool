@@ -5394,6 +5394,20 @@ function coBtns(){['calc','saved','inv','liq','today','insights'].forEach(p=>{co
 (function(){const o=switchTab;switchTab=function(){const r=o.apply(this,arguments);try{coApply();coBtns();setTimeout(()=>{coApply();coMark()},120)}catch{}return r}})();
 (function(){const o=grpSet;grpSet=function(){const r=o.apply(this,arguments);try{coApply();setTimeout(()=>{coApply();coMark()},120)}catch{}return r}})();
 setTimeout(()=>{try{coApply();coBtns()}catch{}},600);setTimeout(()=>{try{coApply()}catch{}},2500);
+
+
+/* ===== v8.14.0 telefoon: tikdoelen, overbreedte, veilige marges ===== */
+(function(){const s=document.createElement('style');s.id='ph814';s.textContent='@media(max-width:700px),(pointer:coarse){'+
+'.b2.sm,.b1.sm{min-height:40px;min-width:40px}.b1,.b2{min-height:42px}'+
+'.x{width:40px;height:40px}'+
+'button.fb,.tg button{min-height:38px}'+
+'.inf{min-width:40px;min-height:40px;padding:8px 10px}'+
+'summary.sub{padding:10px 0;min-height:38px;display:block}'+
+'.it>div[style*="flex-basis:100%"]{flex-wrap:wrap;min-width:0;max-width:100%}.it>div[style*="flex-basis:100%"]>button{flex:1 1 auto}'+
+'}'+
+'@media(max-width:480px){header>button{width:40px!important;height:40px!important;font-size:17px!important}}'+
+'body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}';
+document.head.appendChild(s)})();
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
