@@ -1,0 +1,28 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const pg=await (await b.newContext({viewport:{width:360,height:800}})).newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));
+await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(800);await pg.addStyleTag({content:'#bkBar,#undoBar{display:none!important}'});const F=[],T=(c,m)=>{if(!c)F.push(m)};const ev=(f,a)=>pg.evaluate(f,a);
+// aroma's
+let r=await ev(async()=>{inventory.length=0;inventory.push({id:1,name:'TPA - Test Aroma',ml:10,size:10,price:2,rec:4},{id:2,name:'Inawera - Ander',ml:5,size:10,price:2});
+ let seen='';window.gText=gText=async(p)=>{seen=p;return{'TPA - Test Aroma':{brand:'TPA',rec:9,recLo:2,max:10,steep:7,use:'MTL',carrier:'PG',dk:'vrij',cat:'fruit',desc:'Zoete aardbei met room',pair:'room',avoid:'menthol',ingr:'PG, natuurlijke aroma\'s',dens:1.04,tips:'Begin laag, wordt sterker na steep',like:'Capella Sweet Strawberry',extra:'<b>Batchcode</b> 123'},'Inawera - Ander':{desc:'Tabak',dens:9,tips:'x'.repeat(900)}}};
+ const undo0=typeof undoSt!=='undefined'?undoSt.length:-1;await gFill([0,1]);const a=inventory[0],c=inventory[1];
+ return{p:/"ingr"/.test(seen)&&/"tips"/.test(seen)&&/"like"/.test(seen)&&/"extra"/.test(seen)&&/"dens"/.test(seen)&&/max 30 woorden/.test(seen),rec:a.rec,ingr:a.ingr,dens:a.dens,tips:a.tips,like:a.like,extra:a.extra,desc:a.desc,brand:a.brand,use:a.use,c:{dens:c.dens,tips:c.tips&&c.tips.length,desc:c.desc},undo:typeof undoSt!=='undefined'?undoSt.length-undo0:null}});
+T(r.p&&r.rec===4&&r.ingr&&r.dens===1.04&&r.tips&&r.like&&/Batchcode/.test(r.extra)&&r.desc==='Zoete aardbei met room'&&r.brand==='TPA'&&r.use==='MTL','aroma velden '+JSON.stringify(r));
+T(r.c.dens===undefined&&r.c.tips===400&&r.c.desc==='Tabak','begrenzing '+JSON.stringify(r.c));
+r=await ev(()=>{const h=refPanel(inventory[0],0);return{t:/Mengtips/.test(h)&&/Begin laag/.test(h)&&/Lijkt op/.test(h)&&/Overig/.test(h),esc:!/<b>Batchcode<\/b>/.test(h)&&/&lt;b&gt;Batchcode/.test(h),leeg:!/Mengtips/.test(refPanel({id:9,name:'X',ml:1,size:1,price:1},0))}});T(r.t&&r.esc&&r.leeg,'naslag '+JSON.stringify(r));
+r=await ev(()=>({e1:gEmpty({id:5,name:'Z',rec:1,max:1,steep:1,use:'MTL',carrier:'PG',cat:'fruit',desc:'x'}),e2:gEmpty({id:5,name:'Z',rec:1,max:1,steep:1,use:'MTL',carrier:'PG',cat:'fruit',desc:'x',tips:'t'})}));T(r.e1===true&&r.e2===false,'oude aroma\'s opnieuw '+JSON.stringify(r));
+// liquids
+r=await ev(async()=>{liquids.length=0;liquids.push({id:11,name:'Liq Een',ml:10,nic:3,vg:50,flavors:[],note:'🤖 oude korte tekst'},{id:12,name:'Liq Twee',ml:10,nic:3,vg:50,flavors:[],note:'mijn eigen notitie'},{id:13,name:'Liq Drie',ml:10,nic:3,vg:50,flavors:[]});
+ const m1=gLqMissing(liquids[0]).includes('desc'),m2=gLqMissing(liquids[1]).includes('desc'),m3=gLqMissing(liquids[2]).includes('desc');
+ window.gText=gText=async(p)=>{window._p=p;return{'1':{desc:'Fris en fruitig',noten:'top: munt, afdronk: citrus',use:'MTL',like:'Polar Blast',ingr:'PG, VG',extra:'Batch 7 <i>x</i>'},'2':{desc:'nieuw'},'3':{desc:'Romig'}}};
+ await gFillLq([liquids[0],liquids[1],liquids[2]]);
+ return{m:[m1,m2,m3],p:/"noten"/.test(window._p)&&/"use"/.test(window._p)&&/"extra"/.test(window._p),n1:liquids[0].note,ai2:liquids[0].ai2,n2:liquids[1].note,n3:liquids[2].note}});
+T(r.m[0]&&!r.m[1]&&r.m[2]&&r.p&&/Fris en fruitig · Noten: top: munt, afdronk: citrus · Gebruik: MTL · Lijkt op: Polar Blast · Ingrediënten: PG, VG · Overig: Batch 7/.test(r.n1)&&r.ai2===1&&r.n2==='mijn eigen notitie'&&/Romig/.test(r.n3),'liquids '+JSON.stringify(r).slice(0,700));
+r=await ev(()=>{const long=lqNote({desc:'a'.repeat(300),extra:'b'.repeat(300)});return[lqNote({}),long.length,lqNote({desc:'x',noten:['a','b']})]});T(r[0]===''&&r[1]===450&&r[2]==='🤖 x · Noten: a, b','lqNote '+JSON.stringify(r));
+r=await ev(()=>{renderLiquids();return document.getElementById('liqs').innerHTML.includes('&lt;i&gt;x&lt;/i&gt;')&&!document.getElementById('liqs').innerHTML.includes('<i>x</i>')});T(r,'liquid-lijst escaped');
+// etiketfoto aroma
+r=await ev(async()=>{inventory.length=0;window.gText=gText=async(p,o)=>{window._lp=p;return{merk:'Capella',naam:'Sweet Strawberry',inhoud_ml:13,aanbevolen_pct:5,max_pct:8,steep_dagen:3,drager:'PG',aanbevolen_van_pct:2,gebruik:'DTL',diacetyl:'vrij',ingredienten:'PG, aroma',barcode:'EAN 12345-678',notities:'aardbei',overig:'THT 2028'}};await gLabel();const a=inventory.find(i=>/Sweet Strawberry/.test(i.name));return{p:/ingredienten/.test(window._lp)&&/barcode/.test(window._lp)&&/overig/.test(window._lp),a:a&&{recLo:a.recLo,use:a.use,dk:a.dk,ingr:a.ingr,bc:a.barcode,extra:a.extra,size:a.size}}});
+T(r.p&&r.a&&r.a.recLo===2&&r.a.use==='DTL'&&r.a.dk==='vrij'&&r.a.ingr==='PG, aroma'&&r.a.bc==='12345678'&&r.a.extra==='THT 2028'&&r.a.size===13,'aroma-label '+JSON.stringify(r));
+// etiketfoto liquid
+r=await ev(async()=>{liquids.length=0;window.gText=gText=async(p,o)=>{window._lq=p;return{merk:'Dinner Lady',naam:'Lemon Tart',soort:'short',inhoud_ml:50,flesgrootte_ml:60,nicotine_mg_ml:0,vg_procent:70,steep_dagen:2,notities:'citroentaart',smaaknoten:'citroen, koekje',gebruik:'DTL',ingredienten:'PG, VG, aroma',overig:'TPD-gemeld'}};await lqLabel();const l=liquids.find(x=>x.name==='Lemon Tart');return{p:/smaaknoten/.test(window._lq)&&/overig/.test(window._lq),note:l&&l.note}});
+T(r.p&&/citroentaart · Noten: citroen, koekje · Gebruik: DTL · Ingrediënten: PG, VG, aroma · Overig: TPD-gemeld/.test(r.note),'liquid-label '+JSON.stringify(r));
+console.log(JSON.stringify(F),e.length?e:'');console.log(F.length||e.length?'FAIL':'NO ERRORS');await b.close()})();
