@@ -153,3 +153,17 @@ header>div:nth-child(2){min-width:0;flex:1 1 auto}header .bt,header .bs{overflow
 
 /* samengevoegde kaarten */
 .mgbar{margin-bottom:10px}.mgin{margin:0;padding:0}.mgin>.ch>.ct{display:none}.mgin>.ch:not(:has(>:not(.ct))){display:none}.mgh{height:0!important;overflow:hidden!important;visibility:hidden!important;margin:0!important;padding:0!important;pointer-events:none;border:0!important}
+
+/* v8.21.0 grafische verfijningen */
+@keyframes tabIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.tabIn{animation:tabIn .22s ease-out}
+.it{transition:transform .15s ease,box-shadow .15s ease}.it:active{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.b1:active,.b2:active{transform:translateY(1px) scale(.98)}
+.card{box-shadow:0 10px 36px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.14)}
+.cfW{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}.cfW span{position:absolute;top:-30px;animation:cfF 1.5s ease-in forwards}
+@keyframes cfF{to{transform:translate(var(--dx),105vh) rotate(360deg);opacity:.2}}
+#ptr{position:fixed;left:50%;top:0;z-index:150;width:34px;height:34px;border-radius:50%;background:var(--card);border:1px solid var(--ac);color:var(--ac);display:flex;align-items:center;justify-content:center;font-size:1.1rem;pointer-events:none;opacity:0}
+#splash{position:fixed;inset:0;z-index:999;background:#0b1020;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--ac);font-weight:800;letter-spacing:.14em;transition:opacity .45s}#splash.out{opacity:0;pointer-events:none}
+.spL{animation:spFill .95s ease-out forwards}@keyframes spFill{from{transform:translateY(0)}to{transform:translateY(-44px)}}
+.spB{animation:spUp 1s ease-in infinite}.spB2{animation-delay:.35s}@keyframes spUp{from{transform:translateY(0);opacity:.7}to{transform:translateY(-34px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tabIn,.spL,.spB{animation:none}}
