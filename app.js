@@ -5369,21 +5369,27 @@ nb2BotInit();
 /* ===== v8.12.0 back-up in Downloads (APK) ===== */
 var NDL={busy:0,h:'',t:0};
 function natDlStamp(){return(typeof bkStamp==='function'?bkStamp():String(Date.now()))}
-async function natDlSave(text,name,quiet){if(!NAT.ok)throw new Error('alleen in de apk');const keep=30;const r=await natP('FolderBackup').saveDownload({name,data:text,keep});const s=load('vape_natdl',{on:1});s.t=Date.now();s.err='';s.name=name;store('vape_natdl',s);try{apkRender()}catch{}if(!quiet)toast('✅ Back-up opgeslagen in '+(r&&r.path?String(r.path).replace(/^Download\//,'Downloads/'):'Downloads/E-Liquid Lab'));return r}
+async function natDlPut(name,blob,quiet){if(!NAT.ok)throw new Error('alleen in de apk');const a={name,keep:30};
+ if(typeof blob==='string')a.data=blob;else if(/^text\/|json/.test(blob.type||'')||/\.(json|csv|txt|ics)$/i.test(name))a.data=await blob.text();else a.b64=await natB64(blob);
+ const r=await natP('FolderBackup').saveDownload(a);const kb=r&&r.size>=0?(r.size<1024?r.size+' B':Math.round(r.size/1024*10)/10+' KB'):'';
+ if(/backup.*\.json$/i.test(name)){const s=load('vape_natdl',{on:1});s.t=Date.now();s.err='';s.name=name;s.size=r&&r.size||0;s.path=r&&r.path||'';store('vape_natdl',s);try{apkRender()}catch{}}
+ if(!quiet)toast('✅ Gecontroleerd en opgeslagen in '+(r&&r.path?String(r.path).replace(/^Download\//,'Downloads/'):'Downloads/E-Liquid Lab')+(kb?' ('+kb+')':''));return r}
+const natDlSave=(text,name,quiet)=>natDlPut(name,text,quiet);
+function natOpenDl(){natP('FolderBackup').openDownloads().catch(e=>toast('❌ Downloads openen mislukt: '+natMsg(e).slice(0,60)))}
 async function natDlRun(force){if(!NAT.ok||NDL.busy)return;const s=load('vape_natdl',{on:1});if(s.on===0&&!force)return;if(!force&&Date.now()-(s.t||0)<20*36e5)return;NDL.busy=1;
  try{const txt=await natBackupText();await natDlSave(txt,'eliquid-backup-'+natDlStamp()+'.json',!force)}catch(e){const s2=load('vape_natdl',{on:1});s2.err=natMsg(e).slice(0,80);store('vape_natdl',s2);if(force)toast('❌ Opslaan in Downloads mislukt: '+natMsg(e).slice(0,70));try{apkRender()}catch{}}finally{NDL.busy=0}}
 function natDlToggle(on){const s=load('vape_natdl',{on:1});s.on=on?1:0;store('vape_natdl',s);if(on)natDlRun(true);else try{apkRender()}catch{}}
 function natDlChange(){try{if(!NAT.ok)return;const s=load('vape_natdl',{on:1});if(s.on===0)return;const h=bkaState();if(!NDL.h){NDL.h=h;return}if(h===NDL.h)return;if(Date.now()-NDL.t<3e5)return;NDL.h=h;NDL.t=Date.now();natDlRun(true)}catch(e){}}
 if(NAT.ok){
  const oo=window.outFile;
- window.outFile=async function(n,b){if(/backup/i.test(String(n))&&/\.json$/i.test(String(n))){try{const t=typeof b==='string'?b:await b.text();await natDlSave(t,String(n),false);return}catch(e){toast('⚠️ Opslaan in Downloads mislukt ('+natMsg(e).slice(0,50)+'). Je krijgt het deelmenu.')}}return oo.apply(this,arguments)};
+ window.outFile=async function(n,b){if(String(n)&&b){try{await natDlPut(String(n),b,false);return}catch(e){toast('⚠️ Opslaan in Downloads mislukt ('+natMsg(e).slice(0,60)+'). Je krijgt het deelmenu.')}}return oo.apply(this,arguments)};
  setTimeout(()=>{NDL.h=bkaState()},7000);setInterval(()=>{if(!document.hidden)natDlChange()},120000);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){NDL.t=0;natDlChange()}});
  setTimeout(()=>{try{natDlRun(false)}catch{}},12000);
  (function(){const o=apkRender;apkRender=function(){o.apply(this,arguments);try{const el=$('apkBody');if(!el||$('natDlBox'))return;const s=load('vape_natdl',{on:1}),on=s.on!==0;
   const h='<div id="natDlBox" style="margin-top:12px;padding:10px;border:1px solid var(--ok);border-radius:12px"><div class="sub"><b>📥 Back-up in Downloads (aanbevolen)</b></div><div class="sub" style="margin:4px 0">Bewaart een bestand in <b>Downloads/E-Liquid Lab</b> op je toestel, buiten de app, dus ook veilig als de app of de browsergegevens verdwijnen. Automatisch dagelijks en na wijzigingen (hoogstens om de 5 minuten). De laatste 30 blijven staan. Kopieer die map af en toe naar je computer of Drive.</div>'
    +'<label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin:6px 0"><input type="checkbox" class="cbx" style="width:auto" '+(on?'checked ':'')+'onchange="natDlToggle(this.checked)"> Automatisch bewaren in Downloads</label>'
-   +'<div class="sub">'+(s.t?'Laatste: <b>'+esc(new Date(s.t).toLocaleString('nl-BE'))+'</b>'+(s.name?' · '+esc(s.name):''):'Nog niet gemaakt.')+(s.err?'<br><span style="color:var(--no)">⚠️ '+esc(s.err)+'</span>':'')+'</div><button class="b1" style="width:100%;margin-top:8px" onclick="natDlRun(true)">📥 Nu opslaan in Downloads</button></div>';
+   +'<div class="sub">'+(s.t?'Laatste: <b>'+esc(new Date(s.t).toLocaleString('nl-BE'))+'</b>'+(s.name?' · '+esc(s.name):'')+(s.size?' · '+(s.size<1024?s.size+' B':Math.round(s.size/102.4)/10+' KB')+' ✅ gecontroleerd':''):'Nog niet gemaakt.')+(s.err?'<br><span style="color:var(--no)">⚠️ '+esc(s.err)+'</span>':'')+'</div><button class="b1" style="width:100%;margin-top:8px" onclick="natDlRun(true)">📥 Nu opslaan in Downloads</button><button class="b2" style="width:100%;margin-top:6px" onclick="natOpenDl()">📂 Open Downloads</button></div>';
   const t=[...el.querySelectorAll('.sub')].find(x=>/Automatische back-up/.test(x.textContent)&&x.querySelector('b'));if(t)t.insertAdjacentHTML('beforebegin',h);else el.insertAdjacentHTML('afterbegin',h)}catch(e){}}})();
  try{apkRender()}catch{}
 }

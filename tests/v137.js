@@ -1,6 +1,6 @@
 const {chromium}=require('/opt/npm-tools/node_modules/playwright');
 const INIT=`(function(){window.__calls=[];window.__fail=false;
- const R={'LocalNotifications.checkPermissions':()=>({display:'granted'}),'LocalNotifications.getPending':()=>({notifications:[]}),'Filesystem.getUri':()=>({uri:'file:///cache/x'}),'FolderBackup.status':()=>({set:false,name:''}),'FolderBackup.saveDownload':a=>{if(window.__fail)throw new Error('geweigerd');return{path:'Download/E-Liquid Lab/'+a.name}}};
+ const R={'LocalNotifications.checkPermissions':()=>({display:'granted'}),'LocalNotifications.getPending':()=>({notifications:[]}),'Filesystem.getUri':()=>({uri:'file:///cache/x'}),'FolderBackup.status':()=>({set:false,name:''}),'FolderBackup.saveDownload':a=>{if(window.__fail)throw new Error('geweigerd');return{path:'Download/E-Liquid Lab/'+a.name,size:(a.data||a.b64||'').length||1}}};
  const mk=n=>new Proxy({},{get:(t,m)=>{if(m==='then')return undefined;return async a=>{window.__calls.push([n,m,a]);const f=R[n+'.'+m];return f?f(a):{}}}});
  window.Capacitor={isNativePlatform:()=>true,registerPlugin:n=>mk(n)}})();`;
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const pg=await (await b.newContext({viewport:{width:360,height:800}})).newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));pg.on('dialog',d=>d.accept());await pg.addInitScript(INIT);await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(2500);
@@ -10,7 +10,9 @@ const R=await pg.evaluate(async()=>{const F=[],T=(c,m)=>{if(!c)F.push(m)},C=()=>
  T(sd.length===1&&sd[0][2].name==='vape_lab_backup_2026-12-04.json'&&sd[0][2].data==='{"a":1}'&&sd[0][2].keep===30,'handmatig naar Downloads '+JSON.stringify(sd[0]&&sd[0][2]));T(N('Share','share').length===0,'geen deelmenu');
  T(/Downloads\/E-Liquid Lab/.test($('toast').textContent),'toast '+$('toast').textContent);
  window.__fail=true;await outFile('vape_lab_backup_x.json',new Blob(['{}']));T(N('Share','share').length===1&&/mislukt/.test($('toast').textContent),'terugval op delen '+$('toast').textContent);window.__fail=false;
- await outFile('andere.csv',new Blob(['a']));T(N('FolderBackup','saveDownload').length===2&&N('Share','share').length===2,'andere bestanden blijven delen');
+ await outFile('andere.csv',new Blob(['a'],{type:'text/csv'}));sd=N('FolderBackup','saveDownload');T(sd.length===3&&N('Share','share').length===1&&sd[2][2].name==='andere.csv'&&sd[2][2].data==='a'&&!sd[2][2].b64,'ook andere bestanden naar Downloads (tekst)');
+ await outFile('etiket.png',new Blob([new Uint8Array([137,80,78,71])],{type:'image/png'}));sd=N('FolderBackup','saveDownload');T(sd.length===4&&sd[3][2].name==='etiket.png'&&sd[3][2].b64==='iVBORw=='&&sd[3][2].data===undefined,'png als base64 '+JSON.stringify(sd[3]&&sd[3][2]));T(/Gecontroleerd en opgeslagen/.test($('toast').textContent),'toast gecontroleerd '+$('toast').textContent);
+ natOpenDl();await w(50);T(N('FolderBackup','openDownloads').length===1,'open Downloads');
  const n0=N('FolderBackup','saveDownload').length;await natDlRun(true);sd=N('FolderBackup','saveDownload');const L=sd[sd.length-1][2];
  T(sd.length===n0+1&&/^eliquid-backup-.*\.json$/.test(L.name)&&JSON.parse(L.data).inventory[0].name==='Aroma <b>X</b>','nu opslaan '+JSON.stringify(L.name));
  T(load('vape_natdl',{}).t>0&&load('vape_natdl',{}).err==='','status bewaard');

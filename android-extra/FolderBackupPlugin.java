@@ -175,15 +175,30 @@ public class FolderBackupPlugin extends Plugin {
     }
   }
 
-  /** Slaat een back-up op in Downloads/E-Liquid Lab (MediaStore, geen extra toestemming nodig, Android 10+). */
+  private static String mimeFor(String name, String given) {
+    if (given != null && given.length() > 0) return given;
+    String n = name == null ? "" : name.toLowerCase();
+    if (n.endsWith(".json")) return "application/json";
+    if (n.endsWith(".png")) return "image/png";
+    if (n.endsWith(".jpg") || n.endsWith(".jpeg")) return "image/jpeg";
+    if (n.endsWith(".csv")) return "text/csv";
+    if (n.endsWith(".pdf")) return "application/pdf";
+    if (n.endsWith(".ics")) return "text/calendar";
+    if (n.endsWith(".txt")) return "text/plain";
+    return "application/octet-stream";
+  }
+
+  /** Slaat een bestand op in Downloads/E-Liquid Lab (MediaStore, geen extra toestemming nodig, Android 10+) en controleert het resultaat. */
   @PluginMethod
   public void saveDownload(PluginCall call) {
     String name = call.getString("name");
     String data = call.getString("data");
+    String b64 = call.getString("b64");
     int keep = call.getInt("keep", 30);
-    if (name == null || data == null) { call.reject("naam of gegevens ontbreken"); return; }
+    if (name == null || (data == null && b64 == null)) { call.reject("naam of gegevens ontbreken"); return; }
     if (Build.VERSION.SDK_INT < 29) { call.reject("Opslaan in Downloads vraagt Android 10 of nieuwer"); return; }
     try {
+      byte[] bytes = b64 != null ? android.util.Base64.decode(b64, android.util.Base64.DEFAULT) : data.getBytes(StandardCharsets.UTF_8);
       ContentResolver cr = getContext().getContentResolver();
       Uri coll = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
       String rel = "Download/E-Liquid Lab/";
@@ -196,36 +211,66 @@ public class FolderBackupPlugin extends Plugin {
           while (c.moveToNext()) mine.add(new Object[]{c.getString(1), c.getLong(0)});
         } finally { c.close(); }
       }
-      for (Object[] m : mine) {
-        if (name.equals(m[0])) {
-          try { cr.delete(ContentUris.withAppendedId(coll, (Long) m[1]), null, null); } catch (Exception ignored) { }
-        }
+      Cursor same = cr.query(coll, new String[]{MediaStore.MediaColumns._ID},
+          MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?",
+          new String[]{rel, name}, null);
+      if (same != null) {
+        try {
+          while (same.moveToNext()) {
+            try { cr.delete(ContentUris.withAppendedId(coll, same.getLong(0)), null, null); } catch (Exception ignored) { }
+          }
+        } finally { same.close(); }
       }
       ContentValues v = new ContentValues();
       v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
-      v.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
+      v.put(MediaStore.MediaColumns.MIME_TYPE, mimeFor(name, call.getString("mime")));
       v.put(MediaStore.MediaColumns.RELATIVE_PATH, rel);
       v.put(MediaStore.MediaColumns.IS_PENDING, 1);
       Uri u = cr.insert(coll, v);
       if (u == null) { call.reject("bestand maken mislukt"); return; }
       OutputStream os = cr.openOutputStream(u, "wt");
       if (os == null) { call.reject("schrijven mislukt"); return; }
-      try { os.write(data.getBytes(StandardCharsets.UTF_8)); } finally { os.close(); }
+      try { os.write(bytes); os.flush(); } finally { os.close(); }
       ContentValues done = new ContentValues();
       done.put(MediaStore.MediaColumns.IS_PENDING, 0);
       cr.update(u, done, null, null);
+      long size = -1;
+      Cursor q = cr.query(u, new String[]{MediaStore.MediaColumns.SIZE}, null, null, null);
+      if (q != null) {
+        try { if (q.moveToFirst()) size = q.getLong(0); } finally { q.close(); }
+      }
+      if (size != bytes.length) {
+        try { cr.delete(u, null, null); } catch (Exception ignored) { }
+        call.reject("controle mislukt: " + size + " van " + bytes.length + " bytes bewaard");
+        return;
+      }
       List<Object[]> old = new ArrayList<>();
       for (Object[] m : mine) if (!name.equals(m[0])) old.add(m);
-      Collections.sort(old, (a, b) -> ((String) b[0]).compareTo((String) a[0]));
+      Collections.sort(old, (a1, b1) -> ((String) b1[0]).compareTo((String) a1[0]));
       for (int k = Math.max(0, keep - 1); k < old.size(); k++) {
         try { cr.delete(ContentUris.withAppendedId(coll, (Long) old.get(k)[1]), null, null); }
         catch (Exception ignored) { }
       }
       JSObject o = new JSObject();
       o.put("path", rel + name);
+      o.put("size", size);
+      o.put("uri", u.toString());
       call.resolve(o);
     } catch (Exception e) {
       call.reject("opslaan in Downloads mislukt: " + e.getMessage());
+    }
+  }
+
+  /** Opent de Downloads-lijst van Android, zodat je het bestand ziet. */
+  @PluginMethod
+  public void openDownloads(PluginCall call) {
+    try {
+      Intent i = new Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS);
+      i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+      getContext().startActivity(i);
+      call.resolve();
+    } catch (Exception e) {
+      call.reject("openen mislukt: " + e.getMessage());
     }
   }
 }
