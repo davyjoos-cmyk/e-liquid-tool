@@ -1845,7 +1845,7 @@ async function gBulkNext(){const L=gTodo().slice(0,25);if(!L.length)return;L.for
 const bkDays=()=>{let v=null;try{v=JSON.parse(localStorage.getItem('vape_bkint'))}catch{}return v==null?7:(+v||0)};
 function domCat(n){const w=catOf(n);if(!w)return null;let b=null,m=0;for(const k in w)if(w[k]>m){m=w[k];b=k}return b}
 function bkSet(v){store('vape_bkint',+v);bkInfo();try{bkCheck()}catch{}}
-function bkInfo(){try{abRender()}catch{}const e=$('bkInfo');if(!e)return;const t=load('vape_lastbackup',0);e.textContent=t?'Laatste back-up: '+new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})+' ('+Math.floor((Date.now()-t)/864e5)+' dagen geleden)':'Nog geen back-up gemaakt.';try{const C=window.Capacitor;e.textContent+=' · Modus: '+(typeof NAT!=='undefined'&&NAT.ok?'✅ APK (Downloads-opslag actief)':'⚠️ browser, geen APK (Capacitor: '+(C?'aanwezig, native='+(C.isNativePlatform?C.isNativePlatform():'?'):'niet gevonden')+')')+' · v8.19.4'}catch{}const s=$('bkInt');if(s)s.value=String(bkDays())}
+function bkInfo(){try{abRender()}catch{}const e=$('bkInfo');if(!e)return;const t=load('vape_lastbackup',0);e.textContent=t?'Laatste back-up: '+new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})+' ('+Math.floor((Date.now()-t)/864e5)+' dagen geleden)':'Nog geen back-up gemaakt.';try{const C=window.Capacitor;e.textContent+=' · Modus: '+(typeof NAT!=='undefined'&&NAT.ok?'✅ APK (Downloads-opslag actief)':'⚠️ browser, geen APK (Capacitor: '+(C?'aanwezig, native='+(C.isNativePlatform?C.isNativePlatform():'?')+', registerPlugin='+typeof C.registerPlugin+', Plugins='+typeof C.Plugins:'niet gevonden')+')')+' · v8.19.5'}catch{}const s=$('bkInt');if(s)s.value=String(bkDays())}
 /* noten van je recept */
 const NL=[['top','🌤️ Top (inhale)',['fris','fruit'],'Een fris of fruitig aroma van 0,5 tot 1% geeft een opener.'],['body','🍯 Midden (body)',['drank','zoet','bakkerij'],'Een zoet, bakkerij- of drankaroma geeft body.'],['base','🪵 Basis (exhale)',['romig','tabak'],'Een romig of tabaksaroma geeft een lange nasmaak.']];
 function nNoten(){const el=$('nNoten');if(!el)return;const fl=curList().filter(f=>f.name&&+f.pct>0);if(!fl.length){el.innerHTML='<p class="note">Vul een recept in de calculator in om de lagen te zien.</p>';return}
@@ -3251,9 +3251,8 @@ function wsShareIn(){try{const q=new URLSearchParams(location.search),t=q.get('t
  if(typeof NAT!=='undefined'&&NAT.ok&&wsR&&wsR.url&&!rich)setTimeout(()=>wsFetch(wsR.url),250);setTimeout(()=>{try{$('wsCard').scrollIntoView({block:'start'})}catch{}},150);toast(rich?'📥 Gedeelde tekst herkend':'📥 Alleen titel en link ontvangen: selecteer de tekst op de pagina (prijs, aanbevolen %) en deel die');return true}catch{return false}}
 setTimeout(()=>{try{wsShareIn()}catch{}},700);
 /* ===== v5.28.0: apk-functies (meldingen, widget, back-up naar map, delen, shop ophalen, prijscontrole, scanner) */
-var NAT={ok:false,c:{}};
-try{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.registerPlugin)NAT.ok=true}catch{}
-function natP(n){if(!NAT.ok)throw new Error('alleen in de apk');return NAT.c[n]||(NAT.c[n]=window.Capacitor.registerPlugin(n))}
+var NAT={c:{},_ok:false,get ok(){if(this._ok)return true;try{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()&&(C.registerPlugin||C.Plugins))this._ok=true}catch{}return this._ok}};
+function natP(n){if(!NAT.ok)throw new Error('alleen in de apk');const C=window.Capacitor;return NAT.c[n]||(NAT.c[n]=C.registerPlugin?C.registerPlugin(n):C.Plugins[n])}
 var NAT_UA='Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36';
 function natHash(s){let h=7;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return 1+(h%2000000000)}
 function natMsg(e){return String((e&&e.message)||e||'')}
