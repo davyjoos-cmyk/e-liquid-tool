@@ -9,7 +9,7 @@ let r=await ev(async()=>{inventory.length=0;inventory.push({id:1,name:'TPA - Tes
 T(r.p&&r.rec===4&&r.ingr&&r.dens===1.04&&r.tips&&r.like&&/Batchcode/.test(r.extra)&&r.desc==='Zoete aardbei met room'&&r.brand==='TPA'&&r.use==='MTL','aroma velden '+JSON.stringify(r));
 T(r.c.dens===undefined&&r.c.tips===400&&r.c.desc==='Tabak','begrenzing '+JSON.stringify(r.c));
 r=await ev(()=>{const h=refPanel(inventory[0],0);return{t:/Mengtips/.test(h)&&/Begin laag/.test(h)&&/Lijkt op/.test(h)&&/Overig/.test(h),esc:!/<b>Batchcode<\/b>/.test(h)&&/&lt;b&gt;Batchcode/.test(h),leeg:!/Mengtips/.test(refPanel({id:9,name:'X',ml:1,size:1,price:1},0))}});T(r.t&&r.esc&&r.leeg,'naslag '+JSON.stringify(r));
-r=await ev(()=>({e1:gEmpty({id:5,name:'Z',rec:1,max:1,steep:1,use:'MTL',carrier:'PG',cat:'fruit',desc:'x'}),e2:gEmpty({id:5,name:'Z',rec:1,max:1,steep:1,use:'MTL',carrier:'PG',cat:'fruit',desc:'x',tips:'t'})}));T(r.e1===true&&r.e2===false,'oude aroma\'s opnieuw '+JSON.stringify(r));
+r=await ev(()=>({e1:gEmpty({id:5,name:'Z',rec:1,max:1,steep:1,use:'MTL',carrier:'PG',cat:'fruit',desc:'x'}),e2:gEmpty({id:5,name:'Z',rec:1,max:1,steep:1,use:'MTL',carrier:'PG',cat:'fruit',desc:'x',tips:'t',rv:'x'})}));T(r.e1===true&&r.e2===false,'oude aroma\'s opnieuw '+JSON.stringify(r));
 // liquids
 r=await ev(async()=>{liquids.length=0;liquids.push({id:11,name:'Liq Een',ml:10,nic:3,vg:50,flavors:[],note:'🤖 oude korte tekst'},{id:12,name:'Liq Twee',ml:10,nic:3,vg:50,flavors:[],note:'mijn eigen notitie'},{id:13,name:'Liq Drie',ml:10,nic:3,vg:50,flavors:[]});
  const m1=gLqMissing(liquids[0]).includes('desc'),m2=gLqMissing(liquids[1]).includes('desc'),m3=gLqMissing(liquids[2]).includes('desc');

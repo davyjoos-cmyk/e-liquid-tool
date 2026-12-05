@@ -1,0 +1,18 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+const INIT=`(function(){window.__calls=[];
+ const R={'LocalNotifications.checkPermissions':()=>({display:'granted'}),'LocalNotifications.getPending':()=>({notifications:[]}),'Filesystem.getUri':()=>({uri:'file:///cache/x'}),'FolderBackup.status':()=>({set:false,name:''}),'FolderBackup.saveDownload':a=>({path:'Download/E-Liquid Lab/'+a.name,size:(a.data||a.b64||'').length||1})};
+ const mk=n=>new Proxy({},{get:(t,m)=>{if(m==='then')return undefined;return async a=>{window.__calls.push([n,m,a]);const f=R[n+'.'+m];return f?f(a):{}}}});
+ window.Capacitor={isNativePlatform:()=>true,registerPlugin:n=>mk(n)}})();`;
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const pg=await (await b.newContext({viewport:{width:360,height:800}})).newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));pg.on('dialog',d=>d.accept());await pg.addInitScript(INIT);await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(2500);
+const R=await pg.evaluate(async()=>{const F=[],T=(c,m)=>{if(!c)F.push(m)},w=ms=>new Promise(r=>setTimeout(r,ms));
+ saved.push({name:'T1',flavors:[],targetMl:60,targetNic:3,targetVg:70,nicType:'freebase'});
+ exportBackup();await w(400);
+ let s=load('vape_natdl',{});T(s.chk==='ok'||s.chk==='warn','chk gezet '+JSON.stringify(s));
+ await outFile('vape_lab_backup_kapot.json',new Blob(['geen json'],{type:'application/json'}));await w(200);
+ s=load('vape_natdl',{});T(s.chk==='bad'&&/niet terug leesbaar/.test(s.err||''),'kapotte back-up gemeld '+JSON.stringify(s));
+ exportBackup();await w(400);s=load('vape_natdl',{});T(s.chk!=='bad','weer ok '+s.chk);
+ await stRefresh(false,false);T(/apk bewaart je gegevens zelf/.test($('stSt').textContent),'opslagtekst apk '+$('stSt').textContent);T(!/niet beveiligd/.test($('stSt').textContent),'geen waarschuwing');
+ localStorage.setItem('vape_lastbackup','1');bkCheck();await w(100);
+ T(/Opslaan in Downloads/.test($('bkBar').innerHTML),'balk-knop '+$('bkBar').innerHTML.slice(0,200));
+ return F});
+console.log(JSON.stringify(R),e.length?'ERR '+e.join('|'):'');console.log(R.length||e.length?'FAIL':'NO ERRORS');await b.close()})();
