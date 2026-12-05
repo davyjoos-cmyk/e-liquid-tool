@@ -28,7 +28,7 @@ const sw=async(dx)=>p.evaluate(dx=>{const t=document.querySelector('#tab-today .
 await sw(-200);await p.waitForTimeout(300);ok(await E(()=>navActive())!=='today','veeg wisselt tab '+await E(()=>navActive()));
 // naar boven
 await E(()=>{switchTab('inv')});await p.waitForTimeout(300);
-await E(()=>{document.body.style.minHeight='4000px';scrollTo(0,1500)});await p.waitForTimeout(400);
+await E(()=>{document.body.style.minHeight='4000px';scrollTo(0,1500)});await p.waitForTimeout(400);await E(()=>scrollTo(0,1400));await p.waitForTimeout(400);
 ok(await E(()=>document.getElementById('goTop').classList.contains('on')),'naar-boven zichtbaar');
 await E(()=>gtClick());await p.waitForTimeout(900);ok(await E(()=>scrollY<50),'naar boven');
 await p.waitForTimeout(200);ok(await E(()=>document.getElementById('goTop').dataset.m==='2'),'terug-naar-plek knop');

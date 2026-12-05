@@ -5530,6 +5530,15 @@ function bvInit(){if($('bvCard'))return;const g=$('sec-backup');if(!g)return;
  g.insertAdjacentHTML('afterbegin','<div class="card" id="bvCard"><div class="ch"><span class="ct">🔍 Back-up controleren</span></div><div id="bvSt" style="margin-bottom:8px"></div><p class="note" style="margin-top:0">Controleer of een back-up compleet is, voordat je hem nodig hebt. Er wordt niets hersteld of veranderd.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b2" style="flex:1" onclick="bvSelf()">🧪 Test mijn huidige gegevens</button><button class="b2" style="flex:1" onclick="$(\'bvFile\').click()">📂 Controleer een bestand</button></div><input type="file" id="bvFile" accept=".json,application/json" style="display:none" onchange="bvFile(this)"><div id="bvOut" style="margin-top:10px"></div></div>');bvStatus()}
 (function(){const o=switchTab;switchTab=function(id){const r=o.apply(this,arguments);try{if(id==='bkp'||id==='backup'||id==='settings'){bvInit();bvStatus()}}catch{}return r}})();
 try{bvInit()}catch(e){console.error(e)}
+/* ===== v8.16.1: knoppenrij niet meer samengedrukt, ▲ alleen bij omhoog scrollen ===== */
+(function(){const s=document.createElement('style');s.id='fix8161';s.textContent='@media(max-width:700px),(pointer:coarse){.b2.sm,.b1.sm{min-width:auto;padding-left:12px;padding-right:12px}}#goTop{width:40px;height:40px;right:10px;font-size:16px;opacity:.88}';document.head.appendChild(s)})();
+var GTV={y:0,show:0,tm:0};
+function gtUpd(){const b=$('goTop');if(!b)return;const y=scrollY,up=y<GTV.y-8;GTV.y=y;let m=0;
+ if(y>700){if(up)GTV.show=Date.now()+3000;if(GTV.show&&Date.now()<GTV.show){m=1;b.textContent='▲';clearTimeout(GTV.tm);GTV.tm=setTimeout(gtUpd,3100)}}
+ else if(GT.y>700&&y<300&&Date.now()-GT.t<120000){m=2;b.textContent='↩'}
+ b.classList.toggle('on',!!m);b.dataset.m=m}
+try{gtUpd()}catch{}
+
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
