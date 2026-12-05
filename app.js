@@ -5543,3 +5543,12 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck(false)});
  setInterval(()=>updCheck(false),60*60000)}
 
+/* ===== v8.17.0: ml aroma invoeren en de totale inhoud laten berekenen (% blijft vast) ===== */
+var FMM=(()=>{try{return localStorage.getItem('vape_fmm')==='tot'?'tot':'pct'}catch{return'pct'}})();
+function fmMode(m){FMM=m==='tot'?'tot':'pct';try{localStorage.setItem('vape_fmm',FMM)}catch{}const p=$('fmP'),t=$('fmT'),n=$('fmNote');if(p)p.className=FMM==='pct'?'fb':'';if(t)t.className=FMM==='tot'?'fb':'';if(n)n.style.display=FMM==='tot'?'':'none'}
+(function(){const o=fmSet;fmSet=function(i,v){if(FMM!=='tot')return o.apply(this,arguments);const f=flavors[i];if(!f)return;const ml=parseFloat(String(v).replace(',','.')),pc=+f.pct||0;if(!(ml>0))return;
+ if(!(pc>0)){toast('⚠️ Geef eerst een percentage voor dit aroma');return}
+ const tot=Math.round(ml/pc*100*10)/10;$('targetMl').value=tot;
+ try{const b=flesList().find(x=>x.id===$('cbSel').value);if(b&&tot>(b.Ov||b.Mx))toast('⚠️ '+tot+' ml past niet in '+b.name)}catch{}
+ calculate()}})();
+try{fmMode(FMM)}catch{}
