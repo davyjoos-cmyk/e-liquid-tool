@@ -4587,11 +4587,22 @@ function podTypeSel(d){if(!podinv.length)return'';const cur=String(d.podType||''
 function gJson(s){let t=String(s).replace(/[\u201C\u201D\u201E\u201F]/g,'"').replace(/[\u2018\u2019]/g,"'").replace(/[\u00a0\u200b\ufeff]/g,' ').trim();
  const noTr=x=>x.replace(/,(\s*[}\]])/g,'$1'),noCm=x=>x.replace(/(^|[\s,{\[])\/\/[^\n"]*$/gm,'$1').replace(/\/\*[\s\S]*?\*\//g,''),lit=x=>x.replace(/:\s*(NaN|undefined|None|null\.)(?=[\s,}\]])/g,': null').replace(/:\s*True\b/g,': true').replace(/:\s*False\b/g,': false').replace(/([{,]\s*)'([^'"\n]+)'\s*:/g,'$1"$2":'),
  bal=x=>{const st=[];let ins=false,esc=false;for(const ch of x){if(ins){if(esc)esc=false;else if(ch==='\\')esc=true;else if(ch==='"')ins=false;continue}if(ch==='"')ins=true;else if(ch==='{'||ch==='[')st.push(ch==='{'?'}':']');else if((ch==='}'||ch===']')&&st.length)st.pop()}
-  if(!st.length&&!ins)return x;let r=x;if(ins)r+='"';r=r.replace(/,\s*"[^"]*"\s*:?\s*$/,'').replace(/[,:\s]+$/,'');r=r.replace(/"[^"]*"\s*:\s*$/,'').replace(/[,\s]+$/,'');return r+st.reverse().join('')};
- let a=t.search(/[{\[]/);if(a>0)t=t.slice(a);
- const c=[t,noTr(t),noTr(noCm(lit(t)))];c.push(noTr(bal(c[2])));
- let err;for(let i=0;i<c.length;i++){try{const j=JSON.parse(c[i]);if(i===3)window._gFix=1;return j}catch(e){if(!err)err=e}}
- for(let e=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));e>0;e=Math.max(t.lastIndexOf('}',e-1),t.lastIndexOf(']',e-1))){try{return JSON.parse(noTr(noCm(lit(t.slice(0,e+1)))))}catch{}if(e<20)break}
+  if(!st.length&&!ins)return x;let r=x;if(ins)r+='"';r=r.replace(/([,{])\s*"[^"]*"\s*:?\s*$/,(m,p)=>p==='{'?'{':'').replace(/[,:\s]+$/,'');r=r.replace(/"[^"]*"\s*:\s*$/,'').replace(/[,\s]+$/,'');return r+st.reverse().join('')};
+ /* v8.16.1: ontbrekende { na een sleutel herstellen ("Naam": "fruit": 0 → "Naam": {"fruit": 0) */
+ opn=x=>{const T=[];let i=0;while(i<x.length){const ch=x[i];if(ch==='"'){let j=i+1;while(j<x.length&&x[j]!=='"'){if(x[j]==='\\')j++;j++}T.push({k:'s',v:x.slice(i,j+1)});i=j+1}else if('{}[]:,'.includes(ch)){T.push({k:ch,v:ch});i++}else if(/\s/.test(ch)){let j=i;while(j<x.length&&/\s/.test(x[j]))j++;T.push({k:'w',v:x.slice(i,j)});i=j}else{let j=i;while(j<x.length&&!/[\s{}\[\]:,"]/.test(x[j]))j++;T.push({k:'l',v:x.slice(i,j)});i=j}}
+  const nx=(n)=>{for(let q=n;q<T.length;q++)if(T[q].k!=='w')return q;return -1};const st=[];let o='',hit=0;
+  for(let n=0;n<T.length;n++){const t=T[n];
+   if(t.k==='s'){const a1=nx(n+1),b1=a1>=0?nx(a1+1):-1,c1=b1>=0?nx(b1+1):-1;
+    if(a1>=0&&T[a1].k===':'&&b1>=0&&T[b1].k==='s'&&c1>=0&&T[c1].k===':'&&st.length&&st[st.length-1]!=='r'&&st[st.length-1]!==']'){/* sleutel waarvan de waarde een object zonder { is */
+     o+=t.v;for(let q=n+1;q<=a1;q++)o+=T[q].v;o+='{';st.push('r');hit=1;n=a1;continue}
+    if(a1>=0&&T[a1].k===':'&&b1>=0&&T[b1].k==='s'&&c1>=0&&T[c1].k===':'&&st[st.length-1]==='r'){/* volgend item terwijl het vorige niet gesloten werd */
+     o=o.replace(/(\s*,?\s*)$/,m=>'}'+m);st.pop();o+=t.v;for(let q=n+1;q<=a1;q++)o+=T[q].v;o+='{';st.push('r');n=a1;continue}}
+   if(t.k==='{')st.push('}');else if(t.k==='[')st.push(']');else if((t.k==='}'||t.k===']')&&st.length)st.pop();o+=t.v}
+  if(!hit)return x;if(/[}\]]\s*$/.test(x))while(st.length){const e=st.pop();o+=e==='r'?'}':e}return o};
+ let a=t.search(/[{\[]/);if(a>0)t=t.slice(a);t=t.replace(/\s*```[\s\S]*$/,'');
+ const c=[t,noTr(t),noTr(noCm(lit(t)))];c.push(noTr(opn(c[2])));c.push(noTr(bal(c[2])),noTr(bal(opn(c[2]))));
+ let err;for(let i=0;i<c.length;i++){try{const j=JSON.parse(c[i]);if(i>=4)window._gFix=1;return j}catch(e){if(!err)err=e}}
+ for(let e=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));e>0;e=Math.max(t.lastIndexOf('}',e-1),t.lastIndexOf(']',e-1))){const y=noTr(noCm(lit(t.slice(0,e+1))));try{return JSON.parse(y)}catch{}try{return JSON.parse(noTr(opn(y)))}catch{}if(e<20)break}
  throw err}
 
 /* ===== v7.3.0: Gemini in kleine groepen (instelbaar) + liquids aanvullen */
