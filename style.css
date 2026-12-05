@@ -150,3 +150,6 @@ input,select,textarea{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px
 header .bt{white-space:nowrap}header>button{width:36px!important;height:36px!important;margin-left:5px!important;font-size:16px!important;flex:none}header .bs{font-size:.62rem}
 header>div:nth-child(2){min-width:0;flex:1 1 auto}header .bt,header .bs{overflow:hidden;text-overflow:ellipsis}
 @media(max-width:480px){header{padding:10px 10px;gap:6px}header .logo{display:none}header>button{width:32px!important;height:32px!important;margin-left:0!important;font-size:15px!important;border-radius:10px}header .bt{font-size:.95rem}#sb{margin-left:auto!important}}
+
+/* samengevoegde kaarten */
+.mgbar{margin-bottom:10px}.mgin{margin:0;padding:0}.mgin>.ch>.ct{display:none}.mgin>.ch:not(:has(>:not(.ct))){display:none}.mgh{height:0!important;overflow:hidden!important;visibility:hidden!important;margin:0!important;padding:0!important;pointer-events:none;border:0!important}

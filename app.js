@@ -1845,7 +1845,7 @@ async function gBulkNext(){const L=gTodo().slice(0,25);if(!L.length)return;L.for
 const bkDays=()=>{let v=null;try{v=JSON.parse(localStorage.getItem('vape_bkint'))}catch{}return v==null?7:(+v||0)};
 function domCat(n){const w=catOf(n);if(!w)return null;let b=null,m=0;for(const k in w)if(w[k]>m){m=w[k];b=k}return b}
 function bkSet(v){store('vape_bkint',+v);bkInfo();try{bkCheck()}catch{}}
-function bkInfo(){try{abRender()}catch{}const e=$('bkInfo');if(!e)return;const t=load('vape_lastbackup',0);e.textContent=t?'Laatste back-up: '+new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})+' ('+Math.floor((Date.now()-t)/864e5)+' dagen geleden)':'Nog geen back-up gemaakt.';try{const C=window.Capacitor;e.textContent+=' · Modus: '+(typeof NAT!=='undefined'&&NAT.ok?'✅ APK (Downloads-opslag actief)':'⚠️ browser, geen APK (Capacitor: '+(C?'aanwezig, native='+(C.isNativePlatform?C.isNativePlatform():'?')+', registerPlugin='+typeof C.registerPlugin+', Plugins='+typeof C.Plugins:'niet gevonden')+')')+' · v8.19.5'}catch{}const s=$('bkInt');if(s)s.value=String(bkDays())}
+function bkInfo(){try{abRender()}catch{}const e=$('bkInfo');if(!e)return;const t=load('vape_lastbackup',0);e.textContent=t?'Laatste back-up: '+new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})+' ('+Math.floor((Date.now()-t)/864e5)+' dagen geleden)':'Nog geen back-up gemaakt.';try{const C=window.Capacitor;e.textContent+=' · Modus: '+(typeof NAT!=='undefined'&&NAT.ok?'✅ APK (Downloads-opslag actief)':'⚠️ browser, geen APK (Capacitor: '+(C?'aanwezig, native='+(C.isNativePlatform?C.isNativePlatform():'?')+', registerPlugin='+typeof C.registerPlugin+', Plugins='+typeof C.Plugins:'niet gevonden')+')')+' · v8.20.0'}catch{}const s=$('bkInt');if(s)s.value=String(bkDays())}
 /* noten van je recept */
 const NL=[['top','🌤️ Top (inhale)',['fris','fruit'],'Een fris of fruitig aroma van 0,5 tot 1% geeft een opener.'],['body','🍯 Midden (body)',['drank','zoet','bakkerij'],'Een zoet, bakkerij- of drankaroma geeft body.'],['base','🪵 Basis (exhale)',['romig','tabak'],'Een romig of tabaksaroma geeft een lange nasmaak.']];
 function nNoten(){const el=$('nNoten');if(!el)return;const fl=curList().filter(f=>f.name&&+f.pct>0);if(!fl.length){el.innerHTML='<p class="note">Vul een recept in de calculator in om de lagen te zien.</p>';return}
@@ -3685,6 +3685,21 @@ const GH={calc:{calc:()=>RO.calc(),correct:()=>{RO.correct();try{sfCalc()}catch{
 ['calc','saved','inv','liq','today'].forEach(p=>{R[p]=()=>grpRender(p,GRP[p])});
 R.insights=()=>grpRender('insights',GRP.insights);
 ['calc','saved','inv','liq','today','insights'].forEach(p=>{const gs=grpList(p);grpSet(p,gs[0][0],1)});
+/* kaarten samenvoegen: meerdere kaarten in één kaart met tabjes (element-ID's blijven bestaan) */
+function mgFind(t){return [...document.querySelectorAll('.card')].find(c=>{const e=c.querySelector(':scope>.ch>.ct');return e&&e.textContent.trim()===t})}
+function mgSel(h,i){[...h.querySelector('.mgbar').children].forEach((b,j)=>b.classList.toggle('on',j===i));[...h.querySelector('.mgps').children].forEach((q,j)=>q.classList.toggle('mgh',j!==i));try{store('vape_mg_'+h.id,i)}catch{}}
+function mgAdd(h,c,l){const bar=h.querySelector('.mgbar'),ps=h.querySelector('.mgps'),i=ps.children.length,b=document.createElement('button');b.type='button';b.className='chip';b.textContent=l;b.onclick=()=>mgSel(h,i);bar.appendChild(b);c.classList.remove('card','cl');c.classList.add('mgin','mgh');ps.appendChild(c)}
+function mgMerge(id,title,list){const cs=list.map(x=>[mgFind(x[0]),x[1]||x[0]]).filter(x=>x[0]);if(cs.length<2||$(id))return null;const first=cs[0][0],h=document.createElement('div');h.className='card mgc';h.id=id;h.innerHTML='<div class="ch"><span class="ct">'+title+'</span></div><div class="mgbar chips"></div><div class="mgps"></div>';first.parentNode.insertBefore(h,first);cs.forEach(x=>mgAdd(h,x[0],x[1]));let k=0;try{k=Math.min(lsNum('vape_mg_'+id,0),cs.length-1)}catch{}mgSel(h,k);return h}
+function mgAll(){try{
+ mgMerge('mgTaste','🎯 Mijn smaak',[['🎯 Smaakprofiel'],['💖 Jouw smaak'],['🧭 Mijn smaakprofiel']]);
+ mgMerge('mgOver','📊 Overzicht',[['📊 Dashboard'],['💰 Besparing'],['📈 Mixgeschiedenis']]);
+ mgMerge('mgIdeas','💡 Ideeën',[['🍳 Wat kan ik nu mixen?','🍳 Nu mixen'],['💡 Suggesties'],['🤝 Smaakmatcher'],['🎲 Verras me']]);
+ mgMerge('mgBase','🧴 Basis',[['🧴 Basisvoorraad','🧴 Voorraad'],['💶 Basisprijzen','💶 Prijzen']]);
+ mgMerge('mgAro',"🧪 Aroma's",[["🧪 Aroma's en voorraad",'🧪 Voorraad'],['Aroma-bibliotheek','📚 Bibliotheek']]);
+ mgMerge('mgBottle','🍶 Flesje',[['🍶 Flesinhoud meten','🍶 Meten'],['⚖️ Gewicht']]);
+ mgMerge('mgAI','✨ AI',[['✨ AI-achtergrond · Gemini','✨ Achtergrond'],['🤖 Instructie voor Gemini','🤖 Instructie']])}catch(e){console.error(e)}}
+function mgBackup(){try{mgMerge('mgBkp','📂 Back-ups',[['📂 Backup','📂 Backup'],['🔍 Back-up controleren','🔍 Controleren'],['🗓️ Automatische back-ups in de browser','🗓️ Kopieën'],['📲 Op je telefoon gebruiken','📲 Uitleg']])}catch(e){console.error(e)}}
+mgAll();
 /* inklapbare kaarten: tik op de titel; de keuze wordt onthouden */
 const CL=new Set(load('vape_cardcl',[]));
 const clKey=c=>c.id||('t:'+((c.querySelector('.ct')||{}).textContent||'').trim());
@@ -5542,7 +5557,7 @@ function bvStatus(){const el=$('bvSt');if(!el)return;const L=[];const m=load('va
 function bvInit(){if($('bvCard'))return;const g=$('sec-backup');if(!g)return;
  g.insertAdjacentHTML('afterbegin','<div class="card" id="bvCard"><div class="ch"><span class="ct">🔍 Back-up controleren</span></div><div id="bvSt" style="margin-bottom:8px"></div><p class="note" style="margin-top:0">Controleer of een back-up compleet is, voordat je hem nodig hebt. Er wordt niets hersteld of veranderd.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b2" style="flex:1" onclick="bvSelf()">🧪 Test mijn huidige gegevens</button><button class="b2" style="flex:1" onclick="$(\'bvFile\').click()">📂 Controleer een bestand</button></div><input type="file" id="bvFile" accept=".json,application/json" style="display:none" onchange="bvFile(this)"><div id="bvOut" style="margin-top:10px"></div></div>');bvStatus()}
 (function(){const o=switchTab;switchTab=function(id){const r=o.apply(this,arguments);try{if(id==='bkp'||id==='backup'||id==='settings'){bvInit();bvStatus()}}catch{}return r}})();
-try{bvInit()}catch(e){console.error(e)}
+try{bvInit()}catch(e){console.error(e)}mgBackup();
 /* ===== v8.16.1: knoppenrij niet meer samengedrukt, ▲ alleen bij omhoog scrollen ===== */
 (function(){const s=document.createElement('style');s.id='fix8161';s.textContent='@media(max-width:700px),(pointer:coarse){.b2.sm,.b1.sm{min-width:auto;padding-left:12px;padding-right:12px}}#goTop{width:40px;height:40px;right:10px;font-size:16px;opacity:.88}';document.head.appendChild(s)})();
 var GTV={y:0,show:0,tm:0};
