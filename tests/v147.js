@@ -1,0 +1,24 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const errs=[];const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(900);const E=fn=>p.evaluate(fn);
+await E(()=>{liquids.length=0;liquids.push({id:1,name:'Mango Ice',ml:30,flavors:[]},{id:2,name:'Aardbei',ml:30,flavors:[]});switchTab('insights');vtRender()});
+ok(await E(()=>document.querySelectorAll('#vtSev .chip').length===5),'5 chips');
+ok(await E(()=>document.querySelectorAll('#vtLq option').length===3),'liquid-opties');
+await E(()=>{vtSet(4);document.getElementById('vtLq').value='Mango Ice';vtAdd();vtSet(2);vtAdd()});
+let r=await E(()=>({n:vtList().length,txt:document.getElementById('vtOut').innerText,cnt:document.getElementById('vtCnt').textContent,s:vtList()[0].sev,l:vtList()[0].liq}));
+ok(r.n===2&&r.s===4&&r.l==='Mango Ice'&&/Mango Ice \(2×\)/.test(r.txt)&&/2× in 30 dagen/.test(r.cnt),'registratie '+JSON.stringify(r));
+ok(await E(()=>/vape_vt/.test(Object.keys(lsAll()).join())),'zit in back-up');
+await E(()=>vtDel(vtList()[0].t));ok(await E(()=>vtList().length===1),'verwijderd');
+// filter boven lijsten
+await E(()=>{const el=document.getElementById('log');el.innerHTML=Array.from({length:8},(_,i)=>'<div class="it">Mix '+(i%2?'fruit':'tabak')+' '+i+'</div>').join('')});
+await p.waitForTimeout(100);
+ok(await E(()=>{const q=document.querySelector('#log').previousElementSibling;return q&&q.classList.contains('lfq')&&q.style.display===''}),'filter zichtbaar bij 8 rijen');
+await E(()=>{const q=document.querySelector('#log').previousElementSibling;q.value='tabak';q.dispatchEvent(new Event('input'))});
+ok(await E(()=>[...document.querySelectorAll('#log>.it')].filter(c=>c.style.display!=='none').length===4),'gefilterd op 4');
+await E(()=>{document.getElementById('log').insertAdjacentHTML('beforeend','<div class="it">Mix tabak nieuw</div>')});await p.waitForTimeout(100);
+ok(await E(()=>[...document.querySelectorAll('#log>.it')].filter(c=>c.style.display!=='none').length===5),'filter na her-render');
+await E(()=>{const q=document.querySelector('#log').previousElementSibling;q.value='';q.dispatchEvent(new Event('input'))});
+ok(await E(()=>[...document.querySelectorAll('#log>.it')].every(c=>c.style.display!=='none')),'filter leeg toont alles');
+ok(errs.length===0,'fouten '+errs.join('|'));
+console.log('v147:',bad?'FAILS '+bad:'NO ERRORS');await b.close()})();

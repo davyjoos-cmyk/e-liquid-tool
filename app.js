@@ -6,7 +6,7 @@ const today=()=>new Date().toLocaleDateString('nl-BE');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
 let chgT=0;const CHGK=['vape_disp','vape_dispu','vape_setups','vape_gear','vape_inv_master','vape_steep_master','vape_saved_recipes','vape_log','vape_liquids','vape_bases','vape_bottles','vape_devs','vape_prices'];
 let fullT=0;const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(CHGK.includes(k)&&Date.now()-chgT>60000){chgT=Date.now();localStorage.setItem('vape_chg',String((+localStorage.getItem('vape_chg')||0)+1))}}catch{if(Date.now()-fullT>8000){fullT=Date.now();try{toast('⚠️ Opslag vol: wijziging NIET bewaard. Maak een backup en ruim op.')}catch{}}}};
-let tt;const toast=m=>{if(typeof humErr==='function')m=humErr(m);const t=$('toast');t.textContent=m;try{if(/^✅ (Gecontroleerd en opgeslagen|Back-up in de browser opgeslagen|Mix)/.test(m)&&typeof sparkle==='function')sparkle()}catch{}t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
+let tt;const toast=m=>{if(typeof humErr==='function')m=humErr(m);const t=$('toast');t.textContent=m;try{if(/^(✅ (Gecontroleerd en opgeslagen|Back-up in de browser opgeslagen|Mix)|📉 \d+ aroma)/.test(m)&&typeof sparkle==='function')sparkle()}catch{}t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
 const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch{toast('⚠️ Kopiëren niet mogelijk in deze omgeving')}};
 const D={NIC:1.1,FL:1.04,VG:1.26,PG:1.036},P={fl:.25};
 
@@ -1845,7 +1845,7 @@ async function gBulkNext(){const L=gTodo().slice(0,25);if(!L.length)return;L.for
 const bkDays=()=>{let v=null;try{v=JSON.parse(localStorage.getItem('vape_bkint'))}catch{}return v==null?7:(+v||0)};
 function domCat(n){const w=catOf(n);if(!w)return null;let b=null,m=0;for(const k in w)if(w[k]>m){m=w[k];b=k}return b}
 function bkSet(v){store('vape_bkint',+v);bkInfo();try{bkCheck()}catch{}}
-function bkInfo(){try{abRender()}catch{}const e=$('bkInfo');if(!e)return;const t=load('vape_lastbackup',0);e.textContent=t?'Laatste back-up: '+new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})+' ('+Math.floor((Date.now()-t)/864e5)+' dagen geleden)':'Nog geen back-up gemaakt.';try{const C=window.Capacitor;e.textContent+=' · Modus: '+(typeof NAT!=='undefined'&&NAT.ok?'✅ APK (Downloads-opslag actief)':'⚠️ browser, geen APK (Capacitor: '+(C?'aanwezig, native='+(C.isNativePlatform?C.isNativePlatform():'?')+', registerPlugin='+typeof C.registerPlugin+', Plugins='+typeof C.Plugins:'niet gevonden')+')')+' · v8.21.0'}catch{}const s=$('bkInt');if(s)s.value=String(bkDays())}
+function bkInfo(){try{abRender()}catch{}const e=$('bkInfo');if(!e)return;const t=load('vape_lastbackup',0);e.textContent=t?'Laatste back-up: '+new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})+' ('+Math.floor((Date.now()-t)/864e5)+' dagen geleden)':'Nog geen back-up gemaakt.';try{const C=window.Capacitor;e.textContent+=' · Modus: '+(typeof NAT!=='undefined'&&NAT.ok?'✅ APK (Downloads-opslag actief)':'⚠️ browser, geen APK (Capacitor: '+(C?'aanwezig, native='+(C.isNativePlatform?C.isNativePlatform():'?')+', registerPlugin='+typeof C.registerPlugin+', Plugins='+typeof C.Plugins:'niet gevonden')+')')+' · v8.22.0'}catch{}const s=$('bkInt');if(s)s.value=String(bkDays())}
 /* noten van je recept */
 const NL=[['top','🌤️ Top (inhale)',['fris','fruit'],'Een fris of fruitig aroma van 0,5 tot 1% geeft een opener.'],['body','🍯 Midden (body)',['drank','zoet','bakkerij'],'Een zoet, bakkerij- of drankaroma geeft body.'],['base','🪵 Basis (exhale)',['romig','tabak'],'Een romig of tabaksaroma geeft een lange nasmaak.']];
 function nNoten(){const el=$('nNoten');if(!el)return;const fl=curList().filter(f=>f.name&&+f.pct>0);if(!fl.length){el.innerHTML='<p class="note">Vul een recept in de calculator in om de lagen te zien.</p>';return}
@@ -5567,7 +5567,7 @@ function gtUpd(){const b=$('goTop');if(!b)return;const y=scrollY,up=y<GTV.y-8;GT
  b.classList.toggle('on',!!m);b.dataset.m=m}
 try{gtUpd()}catch{}
 
-/* ===== v8.21.0: grafische verfijningen ===== */
+/* ===== v8.22.0: grafische verfijningen ===== */
 const RM=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch{return false}};
 /* zachte overgang tussen tabs */
 (function(){const o=switchTab;switchTab=function(){const r=o.apply(this,arguments);try{if(!RM()){const p=document.querySelector('.pane.on');if(p){p.classList.remove('tabIn');void p.offsetWidth;p.classList.add('tabIn')}}}catch{}return r}})();
@@ -5586,6 +5586,27 @@ function ptrDo(){try{const p=document.querySelector('.pane.on');if(!p)return;swi
  document.addEventListener('touchend',()=>{if(ind){const ok=parseFloat(ind.style.opacity)>=1;ind.remove();ind=null;if(ok&&y0!=null)ptrDo()}y0=null},{passive:true})})();
 /* startscherm met flesje dat zich vult (niet bij testen of verminderde beweging) */
 (function(){try{if(RM()||navigator.webdriver)return;const d=document.createElement('div');d.id='splash';d.innerHTML='<svg viewBox="0 0 64 84" width="84" height="110" aria-hidden="true"><defs><clipPath id="spC"><path d="M24 4h16v18l18 42a8 8 0 0 1-7 12H13a8 8 0 0 1-7-12L24 22z"/></clipPath></defs><g clip-path="url(#spC)"><rect class="spL" x="0" y="80" width="64" height="60" fill="var(--ac)" opacity=".85"/><circle class="spB" cx="26" cy="70" r="3" fill="#fff" opacity=".7"/><circle class="spB spB2" cx="38" cy="72" r="2" fill="#fff" opacity=".7"/></g><path d="M24 4h16v18l18 42a8 8 0 0 1-7 12H13a8 8 0 0 1-7-12L24 22z" fill="none" stroke="var(--ac)" stroke-width="3" stroke-linejoin="round"/></svg><div>E-LIQUID LAB</div>';document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),950);setTimeout(()=>d.remove(),1450)}catch{}})();
+/* ===== v8.22.0: vapers tongue-logboek en filter boven lange lijsten ===== */
+var VT={sev:3};
+function vtList(){const a=load('vape_vt',[]);return Array.isArray(a)?a:[]}
+function vtRender(){const ch=$('vtSev');if(!ch)return;
+ ch.innerHTML=[1,2,3,4,5].map(n=>'<button type="button" class="chip'+(VT.sev===n?' on':'')+'" onclick="vtSet('+n+')">'+n+'</button>').join('');
+ const sel=$('vtLq');if(sel){const cur=sel.value;const names=[...new Set((typeof liquids!=='undefined'?liquids:[]).filter(l=>l&&!l.arch&&l.name).map(l=>l.name))];sel.innerHTML='<option value="">Onbekend of geen</option>'+names.map(n=>'<option>'+esc(n)+'</option>').join('');if(cur&&names.includes(cur))sel.value=cur}
+ const L=vtList().slice().sort((a,b)=>b.t-a.t),m30=L.filter(x=>x.t>Date.now()-30*864e5);
+ if($('vtCnt'))$('vtCnt').textContent=L.length?m30.length+'× in 30 dagen':'';
+ const cnt={};m30.forEach(x=>{if(x.liq)cnt[x.liq]=(cnt[x.liq]||0)+1});const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ const avg=m30.length?(m30.reduce((a,x)=>a+x.sev,0)/m30.length).toFixed(1):'';
+ $('vtOut').innerHTML=!L.length?'<p class="note" style="margin:0">Nog niets geregistreerd.</p>':
+  '<div class="sub">Laatste 30 dagen: <b>'+m30.length+'×</b>'+(avg?' · gemiddeld '+avg+'/5':'')+(top.length?'<br>Vaakst bij: '+top.map(x=>esc(x[0])+' ('+x[1]+'×)').join(', '):'')+'</div>'+
+  L.slice(0,8).map(x=>'<div class="rr"><span>'+new Date(x.t).toLocaleDateString('nl-BE',{day:'numeric',month:'short'})+' · <b>'+x.sev+'/5</b>'+(x.liq?' · '+esc(x.liq):'')+'</span><button class="b2 sm" aria-label="Verwijder" onclick="vtDel('+x.t+')">✕</button></div>').join('')}
+function vtSet(n){VT.sev=n;vtRender()}
+function vtAdd(){const a=vtList();a.push({t:Date.now(),sev:VT.sev,liq:($('vtLq')||{}).value||''});store('vape_vt',a);vtRender();toast('👅 Geregistreerd')}
+function vtDel(t){store('vape_vt',vtList().filter(x=>x.t!==t));vtRender()}
+function lfInit(){['log','gzDevs','gzParts','gzBats','gzOrd','podBody','dpHist'].forEach(id=>{const el=$(id);if(!el||el.dataset.lf)return;el.dataset.lf=1;const inp=document.createElement('input');inp.className='lfq';inp.type='search';inp.placeholder='🔍 Filter deze lijst…';inp.autocomplete='off';inp.style.display='none';inp.setAttribute('aria-label','Filter deze lijst');el.parentNode.insertBefore(inp,el);
+ const apply=()=>{const q=inp.value.trim().toLowerCase(),r=[...el.children].filter(c=>c.nodeType===1);inp.style.display=(r.length>=6||q)?'':'none';r.forEach(c=>{const hit=!q||c.textContent.toLowerCase().includes(q);if(!hit){c.dataset.lfh=1;c.style.display='none'}else if(c.dataset.lfh){c.style.display='';delete c.dataset.lfh}})};
+ inp.oninput=apply;new MutationObserver(apply).observe(el,{childList:true});apply()})}
+(function(){const o=switchTab;switchTab=function(){const r=o.apply(this,arguments);try{vtRender();lfInit()}catch{}return r}})();
+try{vtRender();lfInit()}catch(e){console.error(e)}
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}

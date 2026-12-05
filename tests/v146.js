@@ -6,6 +6,7 @@ await p.goto('file://'+process.argv[2]);await p.waitForTimeout(900);const E=fn=>
 await E(()=>switchTab('inv'));ok(await E(()=>document.querySelector('.pane.on').classList.contains('tabIn')),'tabIn class');
 // confetti via toast
 await E(()=>toast('✅ Back-up in de browser opgeslagen'));ok(await E(()=>!!document.querySelector('.cfW span')),'confetti');
+await p.waitForTimeout(1900);await E(()=>toast('📉 3 aroma(\'s) afgetrokken · steep gestart'));ok(await E(()=>!!document.querySelector('.cfW span')),'funkeling bij mix');
 await E(()=>toast('ℹ️ gewoon'));await p.waitForTimeout(1900);ok(await E(()=>!document.querySelector('.cfW')),'confetti weg');
 // begroeting
 await E(()=>{steep.length=0;steep.push({id:1,name:'Klaar',date:'x',start:Date.now()-9*864e5,days:3,rating:0,notes:''});renderToday()});
