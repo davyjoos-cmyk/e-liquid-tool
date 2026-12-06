@@ -1,0 +1,13 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const errs=[];const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(900);const E=fn=>p.evaluate(fn);
+for(const k of ['fruit','romig','bakkerij','zoet','fris','tabak','drank'])ok(await E(`/<svg/.test(catSvg('${k}'))&&catSvg('${k}').includes('aria-label')`),'svg '+k);
+ok(await E(()=>catSvg('onbekend')===''),'onbekend leeg');
+ok(await E(()=>recArt([])===''&&recArt(undefined)===''),'leeg recept');
+const r=await E(()=>{saved.length=0;saved.push({id:1,name:'Aardbeitje',targetMl:60,targetNic:3,targetVg:70,flavors:[{name:'Strawberry',pct:8}]});liquids.length=0;liquids.push({id:7,name:'Fruitmix',ml:30,nic:3,vg:70,nt:'freebase',flavors:[{name:'Strawberry',pct:8}],date:'1 dec'});renderSaved();renderLiquids&&renderLiquids();return{s:document.querySelectorAll('#saved svg.cart').length,l:document.querySelectorAll('#liqs svg.cart').length,lab:(document.querySelector('#saved svg.cart')||{getAttribute(){return''}}).getAttribute('aria-label')}});
+ok(r.s===1&&r.l===1&&r.lab==='Fruit','in lijsten '+JSON.stringify(r));
+await E(()=>{document.body.insertAdjacentHTML('afterbegin','<div id="gal" style="position:fixed;top:0;left:0;right:0;z-index:9999;background:#fff;padding:8px;display:flex;flex-wrap:wrap;gap:8px">'+['fruit','romig','bakkerij','zoet','fris','tabak','drank'].map(k=>catSvg(k,110)).join('')+'</div>')});
+await p.screenshot({path:'/tmp/gal.png',clip:{x:0,y:0,width:393,height:300}});
+ok(errs.length===0,'fouten '+errs.join('|'));
+console.log('v148:',bad?'FAILS '+bad:'NO ERRORS');await b.close()})();

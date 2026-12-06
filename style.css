@@ -168,3 +168,4 @@ header>div:nth-child(2){min-width:0;flex:1 1 auto}header .bt,header .bs{overflow
 .spB{animation:spUp 1s ease-in infinite}.spB2{animation-delay:.35s}@keyframes spUp{from{transform:translateY(0);opacity:.7}to{transform:translateY(-34px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.tabIn,.spL,.spB{animation:none}}
 .lfq{width:100%;margin:0 0 8px}
+.cart{flex:none;margin-right:8px;align-self:center}
