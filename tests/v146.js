@@ -10,7 +10,7 @@ await p.waitForTimeout(1900);await E(()=>toast('📉 3 aroma(\'s) afgetrokken ·
 await E(()=>toast('ℹ️ gewoon'));await p.waitForTimeout(1900);ok(await E(()=>!document.querySelector('.cfW')),'confetti weg');
 // begroeting
 await E(()=>{steep.length=0;steep.push({id:1,name:'Klaar',date:'x',start:Date.now()-9*864e5,days:3,rating:0,notes:''});renderToday()});
-ok(await E(()=>/Goede(nacht|morgen|middag|avond) 👋/.test($('today').innerText)&&/1 liquid klaar/.test($('today').innerText)),'begroeting '+await E(()=>$('today').innerText.slice(0,80)));
+ok(await E(()=>/Goede(nacht|morgen|middag|navond|avond) 👋/.test($('today').innerText)&&/1 liquid klaar/.test($('today').innerText)),'begroeting '+await E(()=>$('today').innerText.slice(0,80)));
 // maandgrafiek
 await E(()=>{const f=[];for(let i=0;i<4;i++){f.push({t:Date.now()-i*31*864e5,ml:10+i*5,nic:3,vg:70,cost:1})}if(!devs.length)devs.push({id:1,name:'D',fills:f});else devs[0].fills=f;try{mtRender()}catch(e){window.__e=e.message}});
 const r=await E(()=>({svg:!!document.getElementById('mtChart'),avg:/gem\./.test(document.getElementById('mtBody').innerHTML),e:window.__e||''}));
