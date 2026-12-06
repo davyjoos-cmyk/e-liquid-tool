@@ -278,15 +278,16 @@ document.addEventListener('keydown',e=>{
 let bases=load('vape_bases',[{id:11,kind:'vg',name:'VG (glycerine)',ml:500},{id:12,kind:'pg',name:'PG (propyleenglycol)',ml:500},{id:13,kind:'mix',name:'Base 70VG/30PG',ml:250,vg:70},{id:14,kind:'nic',name:'Nic shot 20mg 50VG/50PG',ml:100,vg:50,mg:20,nt:'freebase'}]),bNt='freebase';
 const KIND={vg:['🟢','Pure VG'],pg:['🔵','Pure PG'],mix:['🧪','Voorgemengd'],nic:['💜','Nicotine']},LOW={vg:100,pg:100,mix:100,nic:20};
 ['nicBaseMg','nicBaseVg'].forEach(id=>$(id).addEventListener('input',()=>{$('nicSel').value=''}));
-function bKindUI(){const k=$('bKind').value;$('bVg').style.display=k==='mix'||k==='nic'?'':'none';$('bMg').style.display=k==='nic'?'':'none';$('bNt').style.display=k==='nic'?'':'none'}
+function bKindUI(){const k=$('bKind').value;$('bVg').style.display=k==='mix'||k==='nic'?'':'none';$('bMg').style.display=k==='nic'?'':'none';if($('bQty'))$('bQty').style.display=k==='nic'?'':'none';$('bMl').placeholder=k==='nic'?'ml/flesje':'Volume (ml)';$('bNt').style.display=k==='nic'?'':'none'}
 function bSetNt(t){bNt=t;$('bnf').className=t==='freebase'?'fb':'';$('bns').className=t==='salts'?'salt':''}
 function addBase(){
- const k=$('bKind').value,ml=parseFloat($('bMl').value)||0,vg=parseFloat($('bVg').value),mg=parseFloat($('bMg').value);let name=$('bName').value.trim();
+ const k=$('bKind').value,ml0=parseFloat($('bMl').value)||0,qty=k==='nic'?Math.max(1,Math.round(+($('bQty')||{}).value||1)):1,ml=ml0*qty,vg=parseFloat($('bVg').value),mg=parseFloat($('bMg').value);let name=$('bName').value.trim();
  if((k==='mix'||k==='nic')&&!(vg>=0&&vg<=100))return toast('⚠️ Vul een VG-percentage in (0–100)');
  if(k==='nic'&&!(mg>0))return toast('⚠️ Vul de nicotinesterkte in (mg/ml)');
  if(!name)name=k==='nic'?`Nic ${mg}mg ${vg}VG/${100-vg}PG`:k==='mix'?`Base ${vg}VG/${100-vg}PG`:k==='vg'?'VG':'PG';
- bases.push({id:Date.now(),kind:k,name,ml,...($('bBuy').value?{buy:dqTs($('bBuy').value)}:{}),...($('bOpen').value?{open:dqTs($('bOpen').value)}:{}),...(k==='mix'||k==='nic'?{vg}:{}),...(k==='nic'?{mg,nt:bNt}:{})});
- ['bName','bMl','bVg','bMg','bBuy','bOpen'].forEach(i=>$(i).value='');renderBases();toast('✅ Toegevoegd aan basisvoorraad')}
+ if(k==='nic'){const ex=bases.find(x=>x.kind==='nic'&&+x.mg===mg&&+x.vg===vg&&(x.nt||'freebase')===bNt);if(ex){undoPush('Nicotine bijgevuld');ex.ml=+(ex.ml+ml).toFixed(2);if(ml0>0)ex.size=ml0;if($('bBuy').value)ex.buy=dqTs($('bBuy').value);else ex.buy=Date.now();['bName','bMl','bQty','bVg','bMg','bBuy','bOpen'].forEach(i=>{if($(i))$(i).value=''});renderBases();return toast('✅ '+qty+' flesje'+(qty>1?'s':'')+' erbij bij '+ex.name)}}
+ bases.push({id:Date.now(),kind:k,size:k==='nic'?(ml0||10):undefined,name,ml,...($('bBuy').value?{buy:dqTs($('bBuy').value)}:{}),...($('bOpen').value?{open:dqTs($('bOpen').value)}:{}),...(k==='mix'||k==='nic'?{vg}:{}),...(k==='nic'?{mg,nt:bNt}:{})});
+ ['bName','bMl','bQty','bVg','bMg','bBuy','bOpen'].forEach(i=>{if($(i))$(i).value=''});renderBases();toast('✅ Toegevoegd aan basisvoorraad')}
 function bSetD(i,k,v){const b=bases[i];if(!b)return;if(v)b[k]=dqTs(v);else delete b[k];renderBases()}
 const updBase=(i,v)=>{bases[i].ml=parseFloat(v)||0;renderBases()};
 const rmBase=i=>{undoPush('Basis verwijderd');bases.splice(i,1);renderBases()};
@@ -295,7 +296,7 @@ function renderBases(){
  const mx=Math.max(1,...bases.map(b=>b.ml));
  $('bases').innerHTML=bases.map((b,i)=>{
   const[ic,l]=KIND[b.kind],det=b.kind==='nic'?` · ${b.mg} mg/ml · ${b.vg}VG/${100-b.vg}PG · ${b.nt==='salts'?'salt':'freebase'}`:b.kind==='mix'?` · ${b.vg}VG/${100-b.vg}PG`:'',low=b.ml<=LOW[b.kind];
-  return`<div class="it" style="flex-wrap:wrap"><div style="flex:1;min-width:0"><b style="font-size:.86rem">${ic} ${esc(b.name)}</b><div class="sub">${l}${det}</div><div class="bar" style="height:6px;margin:6px 0 0"><div style="width:${b.ml/mx*100}%;background:${low?'var(--no)':'var(--ok)'}"></div></div>${low?'<span class="bg bw">⚠️ Bijna op</span>':''}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><label class="sub">📅 Gekocht <input type="date" class="dqi" value="${b.buy?dqD(b.buy):''}" max="${dqMax()}" onchange="bSetD(${i},'buy',this.value)"></label><label class="sub">📂 Aangebroken <input type="date" class="dqi" value="${b.open?dqD(b.open):''}" max="${dqMax()}" onchange="bSetD(${i},'open',this.value)"></label></div>${b.open?`<div class="sub" style="margin-top:4px">Aangebroken sinds ${gzAge(b.open)} dagen</div>`:''}</div><div style="display:flex;align-items:center;gap:6px"><input type="number" value="${b.ml}" onchange="updBase(${i},this.value)" style="width:76px;text-align:center"><span class="sub">ml</span><button class="x" onclick="rmBase(${i})">✕</button></div></div>`}).join('')||'<p class="note">Nog geen basisvoorraad.</p>';
+  return`<div class="it" style="flex-wrap:wrap"><div style="flex:1;min-width:0"><b style="font-size:.86rem">${ic} ${esc(b.name)}</b><div class="sub">${l}${det}</div>${b.kind==='nic'?bNicLine(b,i):''}<div class="bar" style="height:6px;margin:6px 0 0"><div style="width:${b.ml/mx*100}%;background:${low?'var(--no)':'var(--ok)'}"></div></div>${low?'<span class="bg bw">⚠️ Bijna op</span>':''}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><label class="sub">📅 Gekocht <input type="date" class="dqi" value="${b.buy?dqD(b.buy):''}" max="${dqMax()}" onchange="bSetD(${i},'buy',this.value)"></label><label class="sub">📂 Aangebroken <input type="date" class="dqi" value="${b.open?dqD(b.open):''}" max="${dqMax()}" onchange="bSetD(${i},'open',this.value)"></label></div>${b.open?`<div class="sub" style="margin-top:4px">Aangebroken sinds ${gzAge(b.open)} dagen</div>`:''}</div><div style="display:flex;align-items:center;gap:6px"><input type="number" value="${b.ml}" onchange="updBase(${i},this.value)" style="width:76px;text-align:center"><span class="sub">ml</span><button class="x" onclick="rmBase(${i})">✕</button></div></div>`}).join('')||'<p class="note">Nog geen basisvoorraad.</p>';
  const opt=(k,cur,first)=>`<option value="">${first}</option>`+bases.filter(b=>b.kind===k).map(b=>`<option value="${b.id}"${String(b.id)===cur?' selected':''}>${esc(b.name)} (${b.ml} ml)</option>`).join('');
  const ns=$('nicSel').value,ms=$('mixSel').value;$('nicSel').innerHTML=opt('nic',ns,'Handmatig (geen voorraad)');$('mixSel').innerHTML=opt('mix',ms,'Geen (pure VG/PG)');
  calculate()}
@@ -1845,7 +1846,7 @@ async function gBulkNext(){const L=gTodo().slice(0,25);if(!L.length)return;L.for
 const bkDays=()=>{let v=null;try{v=JSON.parse(localStorage.getItem('vape_bkint'))}catch{}return v==null?7:(+v||0)};
 function domCat(n){const w=catOf(n);if(!w)return null;let b=null,m=0;for(const k in w)if(w[k]>m){m=w[k];b=k}return b}
 function bkSet(v){store('vape_bkint',+v);bkInfo();try{bkCheck()}catch{}}
-function bkInfo(){try{abRender()}catch{}const e=$('bkInfo');if(!e)return;const t=load('vape_lastbackup',0);e.textContent=t?'Laatste back-up: '+new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})+' ('+Math.floor((Date.now()-t)/864e5)+' dagen geleden)':'Nog geen back-up gemaakt.';try{const C=window.Capacitor;e.textContent+=' · Modus: '+(typeof NAT!=='undefined'&&NAT.ok?'✅ APK (Downloads-opslag actief)':'⚠️ browser, geen APK (Capacitor: '+(C?'aanwezig, native='+(C.isNativePlatform?C.isNativePlatform():'?')+', registerPlugin='+typeof C.registerPlugin+', Plugins='+typeof C.Plugins:'niet gevonden')+')')+' · v8.23.0'}catch{}const s=$('bkInt');if(s)s.value=String(bkDays())}
+function bkInfo(){try{abRender()}catch{}const e=$('bkInfo');if(!e)return;const t=load('vape_lastbackup',0);e.textContent=t?'Laatste back-up: '+new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})+' ('+Math.floor((Date.now()-t)/864e5)+' dagen geleden)':'Nog geen back-up gemaakt.';try{const C=window.Capacitor;e.textContent+=' · Modus: '+(typeof NAT!=='undefined'&&NAT.ok?'✅ APK (Downloads-opslag actief)':'⚠️ browser, geen APK (Capacitor: '+(C?'aanwezig, native='+(C.isNativePlatform?C.isNativePlatform():'?')+', registerPlugin='+typeof C.registerPlugin+', Plugins='+typeof C.Plugins:'niet gevonden')+')')+' · v8.24.0'}catch{}const s=$('bkInt');if(s)s.value=String(bkDays())}
 /* noten van je recept */
 const NL=[['top','🌤️ Top (inhale)',['fris','fruit'],'Een fris of fruitig aroma van 0,5 tot 1% geeft een opener.'],['body','🍯 Midden (body)',['drank','zoet','bakkerij'],'Een zoet, bakkerij- of drankaroma geeft body.'],['base','🪵 Basis (exhale)',['romig','tabak'],'Een romig of tabaksaroma geeft een lange nasmaak.']];
 function nNoten(){const el=$('nNoten');if(!el)return;const fl=curList().filter(f=>f.name&&+f.pct>0);if(!fl.length){el.innerHTML='<p class="note">Vul een recept in de calculator in om de lagen te zien.</p>';return}
@@ -5567,7 +5568,7 @@ function gtUpd(){const b=$('goTop');if(!b)return;const y=scrollY,up=y<GTV.y-8;GT
  b.classList.toggle('on',!!m);b.dataset.m=m}
 try{gtUpd()}catch{}
 
-/* ===== v8.23.0: grafische verfijningen ===== */
+/* ===== v8.24.0: grafische verfijningen ===== */
 const RM=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch{return false}};
 /* zachte overgang tussen tabs */
 (function(){const o=switchTab;switchTab=function(){const r=o.apply(this,arguments);try{if(!RM()){const p=document.querySelector('.pane.on');if(p){p.classList.remove('tabIn');void p.offsetWidth;p.classList.add('tabIn')}}}catch{}return r}})();
@@ -5586,7 +5587,7 @@ function ptrDo(){try{const p=document.querySelector('.pane.on');if(!p)return;swi
  document.addEventListener('touchend',()=>{if(ind){const ok=parseFloat(ind.style.opacity)>=1;ind.remove();ind=null;if(ok&&y0!=null)ptrDo()}y0=null},{passive:true})})();
 /* startscherm met flesje dat zich vult (niet bij testen of verminderde beweging) */
 (function(){try{if(RM()||navigator.webdriver)return;const d=document.createElement('div');d.id='splash';d.innerHTML='<svg viewBox="0 0 64 84" width="84" height="110" aria-hidden="true"><defs><clipPath id="spC"><path d="M24 4h16v18l18 42a8 8 0 0 1-7 12H13a8 8 0 0 1-7-12L24 22z"/></clipPath></defs><g clip-path="url(#spC)"><rect class="spL" x="0" y="80" width="64" height="60" fill="var(--ac)" opacity=".85"/><circle class="spB" cx="26" cy="70" r="3" fill="#fff" opacity=".7"/><circle class="spB spB2" cx="38" cy="72" r="2" fill="#fff" opacity=".7"/></g><path d="M24 4h16v18l18 42a8 8 0 0 1-7 12H13a8 8 0 0 1-7-12L24 22z" fill="none" stroke="var(--ac)" stroke-width="3" stroke-linejoin="round"/></svg><div>E-LIQUID LAB</div>';document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),950);setTimeout(()=>d.remove(),1450)}catch{}})();
-/* ===== v8.23.0: vapers tongue-logboek en filter boven lange lijsten ===== */
+/* ===== v8.24.0: vapers tongue-logboek en filter boven lange lijsten ===== */
 var VT={sev:3};
 function vtList(){const a=load('vape_vt',[]);return Array.isArray(a)?a:[]}
 function vtRender(){const ch=$('vtSev');if(!ch)return;
@@ -5607,7 +5608,7 @@ function lfInit(){['log','gzDevs','gzParts','gzBats','gzOrd','podBody','dpHist']
  inp.oninput=apply;new MutationObserver(apply).observe(el,{childList:true});apply()})}
 (function(){const o=switchTab;switchTab=function(){const r=o.apply(this,arguments);try{vtRender();lfInit()}catch{}return r}})();
 try{vtRender();lfInit()}catch(e){console.error(e)}
-/* ===== v8.23.0: illustraties per smaakfamilie ===== */
+/* ===== v8.24.0: illustraties per smaakfamilie ===== */
 function catSvg(k,w){const T={fruit:['#fff1f2','<path d="M85 38c-30 0-48 20-44 46 4 30 30 58 44 62 14-4 40-32 44-62 4-26-14-46-44-46z" fill="#ef4444"/><path d="M85 38c-8-12-22-14-30-8 10 0 18 3 22 10-8-2-18 0-22 8 12-2 20 0 30 4 10-4 18-6 30-4-4-8-14-10-22-8 4-7 12-10 22-10-8-6-22-4-30 8z" fill="#22a55b"/><g fill="#fde047" stroke="none"><ellipse cx="68" cy="80" rx="3.5" ry="5"/><ellipse cx="92" cy="76" rx="3.5" ry="5"/><ellipse cx="108" cy="92" rx="3.5" ry="5"/><ellipse cx="78" cy="102" rx="3.5" ry="5"/><ellipse cx="98" cy="116" rx="3.5" ry="5"/><ellipse cx="62" cy="108" rx="3.5" ry="5"/></g>'],
  romig:['#fdf2f8','<path d="M56 84L85 148 114 84z" fill="#e0a458"/><path d="M66 84l12 50M104 84L92 134M60 100h50M68 118h34" fill="none" stroke-width="3.5"/><path d="M52 86c-8-22 6-40 24-40 6-14 28-14 34 0 18 0 32 18 24 40-8 8-12 6-18 2-8 8-14 6-20 0-6 6-12 8-18 0-6 4-14 8-26-2z" fill="#fbcfe8"/><circle cx="85" cy="26" r="9" fill="#ef4444"/><path d="M85 18c2-8 8-10 12-10" fill="none"/>'],
  bakkerij:['#fff7e6','<path d="M26 104C20 70 48 44 85 40c37 4 65 30 59 64-8-8-16-10-26-6-10-14-20-20-33-20s-23 6-33 20c-10-4-18-2-26 6z" fill="#e8a54b"/><path d="M62 56L54 94M85 44v38M108 56l8 38" fill="none" stroke-width="4"/><path d="M52 118c10 6 20 8 33 8s23-2 33-8" fill="none" stroke-width="4"/>'],
@@ -5618,6 +5619,12 @@ function catSvg(k,w){const T={fruit:['#fff1f2','<path d="M85 38c-30 0-48 20-44 4
  const t=T[k];if(!t)return'';const nm=(CATS.find(c=>c[0]===k)||[])[1]||k;w=w||38;
  return'<svg class="cart" viewBox="0 0 170 160" width="'+w+'" height="'+Math.round(w*160/170)+'" role="img" aria-label="'+nm+'"><rect width="170" height="160" rx="22" fill="'+t[0]+'"/><g stroke="#2b2b2b" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">'+t[1]+'</g></svg>'}
 function recArt(fl,w){try{const p=recProf(fl);if(!p)return'';const t=sortedCats(p)[0];return t&&t[1]>=.2?catSvg(t[0],w):''}catch{return''}}
+/* ===== v8.24.0: nicotineflesjes per samenstelling samenvoegen + levering ===== */
+function bNicLine(b,i){const sz=+b.size>0?+b.size:10,nb=b.ml>0?Math.ceil(b.ml/sz-1e-9):0;return'<div class="sub">🍶 '+nb+' flesje'+(nb===1?'':'s')+' van '+sz+' ml</div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px"><input type="number" id="bq'+i+'" value="1" min="1" step="1" style="width:56px;text-align:center" aria-label="Aantal flesjes"><span class="sub">×</span><input type="number" id="bz'+i+'" value="'+sz+'" min="1" style="width:56px;text-align:center" aria-label="ml per flesje"><span class="sub">ml</span><button class="b2 sm" onclick="bDeliver('+i+')">➕ Levering</button></div>'}
+function bDeliver(i){const b=bases[i];if(!b)return;const q=Math.round(+($('bq'+i)||{}).value||0),z=+($('bz'+i)||{}).value||+b.size||10;if(!(q>=1)||!(z>0))return toast('⚠️ Vul een aantal flesjes in');undoPush('Nicotine bijgevuld');b.ml=+(b.ml+q*z).toFixed(2);b.size=z;b.buy=Date.now();renderBases();toast('✅ +'+q+' flesje'+(q>1?'s':'')+' ('+(q*z)+' ml) bij '+b.name)}
+function bMergeNic(){const g={};bases.forEach(b=>{if(b.kind!=='nic')return;const k=[+b.mg,+b.vg,b.nt||'freebase'].join('|');(g[k]=g[k]||[]).push(b)});let n=0;
+ Object.values(g).forEach(L=>{if(L.length<2)return;const keep=L[0];L.slice(1).forEach(x=>{keep.ml=+(keep.ml+x.ml).toFixed(2);if(x.buy&&(!keep.buy||x.buy>keep.buy))keep.buy=x.buy;if(x.open&&(!keep.open||x.open<keep.open))keep.open=x.open;if(!(+keep.size>0)&&+x.size>0)keep.size=x.size;bases.splice(bases.indexOf(x),1);n++});if(!(+keep.size>0))keep.size=10});return n}
+try{if(!load('vape_nicmerged',0)){const before=JSON.stringify(bases);try{undoPush('Nicotineflesjes samengevoegd')}catch{}const n=bMergeNic();if(n){store('vape_bases',bases);renderBases();setTimeout(()=>toast('🧩 '+n+' nicotineflesjes samengevoegd per sterkte'),1500)}else if(JSON.stringify(bases)!==before)store('vape_bases',bases);store('vape_nicmerged',1)}}catch(e){console.error(e)}
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}
