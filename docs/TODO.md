@@ -9,3 +9,7 @@
 - [ ] **Foutenlogboek aanvullen:** opslaan, laden en importeren loggen nu niets bij stille fouten.
 - [ ] **Voorstel bij aanmaken:** naam en merk uit het enige aroma meteen invullen bij een nieuwe liquid.
 - [ ] **Voorraadwaarschuwing per recept:** tonen welk aroma tekortkomt vóór het mixen.
+- [ ] **Recept schalen:** een recept met één tik omrekenen naar een andere hoeveelheid, met waarschuwing bij te weinig aroma.
+- [ ] **Recept-versies:** aangepast recept bewaren als nieuwe versie, met vergelijking naast het origineel.
+- [ ] **Voorraadwaarde:** totaalbedrag in euro van alles wat in huis is.
+- [ ] **Kosten per dag vergeleken met vorige maand**, voor pods en coils.
