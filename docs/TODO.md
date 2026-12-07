@@ -23,3 +23,6 @@
 - [ ] **Vergelijking met je vorige favoriet:** wat is er anders aan een nieuwe liquid?
 - [ ] **Shortfill-hulp:** direct uitrekenen hoeveel ml nicotine je aan een shortfill toevoegt.
 - [ ] **Statistiek per merk:** hoeveel je uitgaf en hoeveel je gebruikte.
+- [ ] **Recepten groeperen in mappen** (zomer, desserts, tabak).
+- [ ] **Seizoensoverzicht:** welke smaken je in de zomer of winter het meest gebruikt.
+- [ ] **Controle op onlogische waarden:** bv. voorraad -5 ml of een percentage boven 100.
