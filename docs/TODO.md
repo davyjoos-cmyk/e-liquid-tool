@@ -36,3 +36,6 @@
 - [ ] **Gemini: verkeerd ingedeelde items opsporen** (nicotine, coils, toestellen tussen de aroma's), als aanvulling op de trefwoorden.
 - [ ] **Gemini: smaakprofiel per aroma** (zoet, fris, romig, ...) voor de radar.
   - Opzet voor alle Gemini-punten: prompt kopiëren, antwoord terugplakken als voorstel (nooit direct opslaan), vast JSON-formaat, "onbekend" bij twijfel, berekeningen blijven in de app.
+- [ ] **Gemini: land of oorsprong van het merk** (voor de merkenstatistiek).
+- [ ] **Gemini: productnamen en omschrijvingen vertalen** van Spaanse/Engelse winkels naar Nederlands.
+- [ ] **Gemini: compatibiliteitscontrole** (past deze coil of pod op dit toestel?), als aanvulling op de modelnaam-koppeling.
