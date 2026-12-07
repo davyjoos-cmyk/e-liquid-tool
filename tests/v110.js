@@ -39,7 +39,7 @@ T(r.t.some(x=>/Aroma's in recepten/.test(x))&&r.t.some(x=>/Voorraad: aroma's met
 r=await ev(()=>{srOpen();$('srQ').value='wegen';srRun('wegen');const t=$('srRes').textContent;const hasFn=/Functies/.test(t)&&/Aroma wegen/.test(t);const el=[...$('srRes').querySelectorAll('.it')].find(x=>/Aroma wegen/.test(x.textContent));el.click();return{hasFn,pane:document.querySelector('.pane.on').id}});
 T(r.hasFn&&r.pane==='tab-inv','functiezoeker '+JSON.stringify(r));
 // 11 inklappen
-r=await ev(()=>{const c=$('ebCard'),ch=c.querySelector(':scope>.ch');ch.click();const a={x:c.classList.contains('v69x'),vis:c.querySelector('.v69b').offsetParent===null};v69All(0);a.after=c.classList.contains('v69x');ch.click();ch.click();return a});
+r=await ev(()=>{const c=$('laCard'),ch=c.querySelector(':scope>.ch');ch.click();const a={x:c.classList.contains('v69x'),vis:c.querySelector('.v69b').offsetParent===null};v69All(0);a.after=c.classList.contains('v69x');ch.click();ch.click();return a});
 T(r.x&&r.vis&&!r.after,'inklappen '+JSON.stringify(r));
 T(await ev(()=>document.documentElement.scrollWidth<=360),'geen overflow');
 console.log(JSON.stringify(F),e.length?e:'NO ERRORS');await b.close()})();
