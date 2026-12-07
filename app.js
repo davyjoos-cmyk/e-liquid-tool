@@ -1837,7 +1837,7 @@ function lqMove(){const L=lqFind();if(!L.length)return;undoPush('Liquids verplaa
 
 /* ===== v5.8.2: lege velden in bulk aanvullen ===== */
 const GFK=['rec','max','steep','use','carrier','cat','desc','tips','rv'];var gTried=new Set();
-const gEmpty=it=>it&&!it.wish&&(GFK.some(k=>it[k]==null||it[k]===''||it[k]===0)||!(it.brand||brandOf(it)));
+const gEmpty=it=>it&&!it.wish&&!gSkip(it)&&(GFK.some(k=>it[k]==null||it[k]===''||it[k]===0)||!(it.brand||brandOf(it)));
 function gTodo(){return inventory.map((it,i)=>({it,i})).filter(x=>gEmpty(x.it)&&!gTried.has(x.it.id||x.it.name)).sort((a,b)=>(+b.it.ml>0)-(+a.it.ml>0))}
 function gBulkInfo(){const e=$('gBulk');if(!e)return;const all=inventory.filter(gEmpty).length,td=gTodo().length;e.innerHTML=`<p class="note"><b>${all}</b> aroma${all===1?'':"'s"} hebben nog lege velden${td<all?` (${all-td} al gevraagd in deze sessie)`:''}. De app vraagt Gemini per groep van 25, beginnend met wat je op voorraad hebt. Alleen lege velden worden ingevuld.</p><button class="b2" style="width:100%" ${td?'':'disabled'} onclick="gBulkNext()">🤖 Volgende ${Math.min(25,td)} aanvullen met Gemini</button>`}
 async function gBulkNext(){const L=gTodo().slice(0,25);if(!L.length)return;L.forEach(x=>gTried.add(x.it.id||x.it.name));await gFill(L.map(x=>x.i));gBulkInfo()}
@@ -1847,7 +1847,7 @@ async function gBulkNext(){const L=gTodo().slice(0,25);if(!L.length)return;L.for
 const bkDays=()=>{let v=null;try{v=JSON.parse(localStorage.getItem('vape_bkint'))}catch{}return v==null?7:(+v||0)};
 function domCat(n){const w=catOf(n);if(!w)return null;let b=null,m=0;for(const k in w)if(w[k]>m){m=w[k];b=k}return b}
 function bkSet(v){store('vape_bkint',+v);bkInfo();try{bkCheck()}catch{}}
-function bkInfo(){try{abRender()}catch{}const e=$('bkInfo');if(!e)return;const t=load('vape_lastbackup',0);e.textContent=t?'Laatste back-up: '+new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})+' ('+Math.floor((Date.now()-t)/864e5)+' dagen geleden)':'Nog geen back-up gemaakt.';try{const C=window.Capacitor;e.textContent+=' · Modus: '+(typeof NAT!=='undefined'&&NAT.ok?'✅ APK (Downloads-opslag actief)':'⚠️ browser, geen APK (Capacitor: '+(C?'aanwezig, native='+(C.isNativePlatform?C.isNativePlatform():'?')+', registerPlugin='+typeof C.registerPlugin+', Plugins='+typeof C.Plugins:'niet gevonden')+')')+' · v8.32.0'}catch{}const s=$('bkInt');if(s)s.value=String(bkDays())}
+function bkInfo(){try{abRender()}catch{}const e=$('bkInfo');if(!e)return;const t=load('vape_lastbackup',0);e.textContent=t?'Laatste back-up: '+new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})+' ('+Math.floor((Date.now()-t)/864e5)+' dagen geleden)':'Nog geen back-up gemaakt.';try{const C=window.Capacitor;e.textContent+=' · Modus: '+(typeof NAT!=='undefined'&&NAT.ok?'✅ APK (Downloads-opslag actief)':'⚠️ browser, geen APK (Capacitor: '+(C?'aanwezig, native='+(C.isNativePlatform?C.isNativePlatform():'?')+', registerPlugin='+typeof C.registerPlugin+', Plugins='+typeof C.Plugins:'niet gevonden')+')')+' · v8.33.0'}catch{}const s=$('bkInt');if(s)s.value=String(bkDays())}
 /* noten van je recept */
 const NL=[['top','🌤️ Top (inhale)',['fris','fruit'],'Een fris of fruitig aroma van 0,5 tot 1% geeft een opener.'],['body','🍯 Midden (body)',['drank','frisdrank','zoet','bakkerij'],'Een zoet, bakkerij-, drank- of frisdrankaroma geeft body.'],['base','🪵 Basis (exhale)',['romig','tabak'],'Een romig of tabaksaroma geeft een lange nasmaak.']];
 function nNoten(){const el=$('nNoten');if(!el)return;const fl=curList().filter(f=>f.name&&+f.pct>0);if(!fl.length){el.innerHTML='<p class="note">Vul een recept in de calculator in om de lagen te zien.</p>';return}
@@ -4632,7 +4632,7 @@ function nbxMatch(){const s1=$('nicSel'),s2=$('nicSel2');if(!s1)return;
 function nbxX(){return NB2.x||(NB2.x=[])}
 function nb2Shots(){const x=nbxX(),sh2=Math.max(0,+NB2.share||0),ex=x.map(e=>Math.max(0,+e.share||0)),s1=Math.max(0,100-sh2-ex.reduce((a,b)=>a+b,0));
  return[{t:nicType,mg:+NB2.mg1||20,vg:+NB2.vg1||0,s:s1},{t:NB2.t2,mg:+NB2.mg2||20,vg:+NB2.vg2||0,s:sh2}].concat(x.map((e,i)=>({t:e.t,mg:+e.mg||20,vg:+e.vg||0,s:ex[i]})))}
-/* ===== v8.32.0: prijs per nicotinebase (bij levering) ===== */
+/* ===== v8.33.0: prijs per nicotinebase (bij levering) ===== */
 function nicPpm(b){return b&&+b.pm>0?+b.pm:(+price.nic||0)/10}
 function nicPrice(b,addMl,addPm){const oldMl=Math.max(0,+b.ml||0),old=nicPpm(b),t=oldMl+addMl;b.pm=+((oldMl*old+addMl*addPm)/(t||1)).toFixed(5)}
 function nbxNicCost(c){const L=c.nm||[{ml:c.nicMl}];return L.reduce((a,p,i)=>a+p.ml*nicPpm(nbxBaseFor(i)),0)}
@@ -4704,7 +4704,7 @@ function gTrim(j,items,keyf,requeue){window._gMiss=0;if(!j||typeof j!=='object')
 const gMissTxt=()=>window._gMiss?' · '+window._gMiss+' ontbraken door een afgekapt antwoord, ze komen bij de volgende ronde terug':'';
 var gTriedL=new Set();
 const gLqKey=l=>String(l.id);
-function gLqMissing(l){const m=[];if(!l.brand)m.push('brand');if(!l.ready&&!l.kind&&!(l.flavors&&l.flavors.length))m.push('soort');if(!(+l.bottle>0))m.push('bottle');if(!(+l.steepDays>0))m.push('steep');if((!l.note&&!l.desc)||(String(l.note||'').startsWith('🤖')&&!l.ai2))m.push('desc');if(l.vg==null||l.vg==='')m.push('vg');if(l.nic==null||l.nic==='')m.push('nic');if(!l.nt)m.push('nt');if(!l.rv)m.push('rv');return m}
+function gLqMissing(l){const m=[];if(gSkip(l))return m;if(!l.brand)m.push('brand');if(!l.ready&&!l.kind&&!(l.flavors&&l.flavors.length))m.push('soort');if(!(+l.bottle>0))m.push('bottle');if(!(+l.steepDays>0))m.push('steep');if((!l.note&&!l.desc)||(String(l.note||'').startsWith('🤖')&&!l.ai2))m.push('desc');if(l.vg==null||l.vg==='')m.push('vg');if(l.nic==null||l.nic==='')m.push('nic');if(!l.nt)m.push('nt');if(!l.rv)m.push('rv');return m}
 const gLqTodo=()=>liquids.filter(l=>gLqMissing(l).length&&!gTriedL.has(gLqKey(l))).sort((a,b)=>(+b.ml>0)-(+a.ml>0));
 async function gFillLq(L){const items=L.slice(0,GN());if(!items.length)return;
  try{toast('⏳ Gemini zoekt gegevens…');const inp=items.map((l,i)=>({id:String(i+1),naam:l.name,merk:l.brand||undefined,soort:l.ready?'ready':l.kind||undefined,flesgrootte_ml:+l.bottle>0?+l.bottle:undefined}));
@@ -4809,7 +4809,7 @@ try{renderLiquids()}catch(e){}
 
 /* ===== v7.5.0: voortgang invoer + Vandaag aangevuld met liquids en bestellijst */
 function lqCoreMissing(l){const own=!l.ready&&!l.kind&&(l.flavors&&l.flavors.length),m=gLqMissing(l).filter(k=>k!=='desc'&&k!=='steep');return own?m.filter(k=>k!=='brand'&&k!=='bottle'):m}
-function prgStats(){const A=inventory.filter(i=>i&&!i.wish),a=A.filter(i=>!gEmpty(i)).length,L=liquids.filter(l=>l&&!l.arch),l=L.filter(x=>!lqCoreMissing(x).length).length;return{a,at:A.length,l,lt:L.length}}
+function prgStats(){const A=inventory.filter(i=>i&&!i.wish&&!gSkip(i)),a=A.filter(i=>!gEmpty(i)).length,L=liquids.filter(l=>l&&!l.arch&&!gSkip(l)),l=L.filter(x=>!lqCoreMissing(x).length).length;return{a,at:A.length,l,lt:L.length}}
 function prgBar(lab,d,t){const p=t?Math.round(d/t*100):100;return'<div style="margin:6px 0"><div class="sub" style="display:flex;justify-content:space-between"><span>'+lab+'</span><b>'+d+' van '+t+' compleet</b></div><div style="height:6px;border-radius:4px;background:var(--in);overflow:hidden;margin-top:3px"><div style="height:100%;width:'+p+'%;background:'+(p>=100?'#34d399':'var(--ac)')+'"></div></div></div>'}
 function prgHTML(){const s=prgStats();return prgBar('🧪 Aroma\'s',s.a,s.at)+prgBar('🍶 Liquids',s.l,s.lt)}
 (function(){const o=gBulkInfo;gBulkInfo=function(){const r=o.apply(this,arguments);try{const e=$('gBulk');if(e){let p=$('prgBox');if(!p){e.insertAdjacentHTML('beforebegin','<div id="prgBox" style="margin-bottom:8px"></div>');p=$('prgBox')}p.innerHTML=prgHTML()}}catch{}return r}})();
@@ -5713,25 +5713,27 @@ function mg3(){try{mgMerge('mgAI2','🤖 AI-assistent',[['🤖 Gemini','🤖 Gem
  mgMerge('mgWgL','⚖️ Wegen en verbruik',[['⚖️ Liquid wegen','⚖️ Wegen'],['📏 Verbruik volgen','📏 Verbruik']]);
  mgMerge('mgAna','🔬 Analyse en controle',[['🔬 Reverse engineering','🔬 Reverse'],['🧪 Ingrediënten-check','🧪 Ingrediënten']])}catch(e){console.error(e)}}
 mg3();
-/* v8.32.0: bestaande cola/frisdrank-aroma's die als Drank stonden, eenmalig naar Frisdrank */
+/* v8.33.0: bestaande cola/frisdrank-aroma's die als Drank stonden, eenmalig naar Frisdrank */
 try{if(!load('vape_catfd',0)){const re=/\b(cola|pepsi|fanta|sprite|soda|lemonade|limonade|tonic|energy|root ?beer|ginger ?ale|mountain dew|dr pepper|7up|red ?bull)\b/i;let n=0;try{undoPush('Cola-aroma\'s naar Frisdrank')}catch{}
  inventory.forEach(L=>{if(!re.test(String(L.name||'')))return;if(L.cat==='drank'){L.cat='frisdrank';n++}else if(L.cmix&&+L.cmix.drank>0){L.cmix.frisdrank=(+L.cmix.frisdrank||0)+(+L.cmix.drank);delete L.cmix.drank;n++}});
  if(n){store('vape_inv_master',inventory);try{renderInventory()}catch{}setTimeout(()=>toast('🥤 '+n+' cola-aroma\'s staan nu bij Frisdrank'),2500)}store('vape_catfd',1)}}catch(e){console.error(e)}
-/* v8.32.0: overzicht van ontbrekende velden (aroma's en liquids) */
+/* v8.33.0: overzicht van ontbrekende velden (aroma's en liquids) */
 const GOV_A={rec:'Aanbevolen %',max:'Max %',steep:'Steeptijd',use:'Gebruik',carrier:'Drager (PG/VG)',cat:'Familie',desc:'Beschrijving',tips:'Tips',rv:'Reviews',brand:'Merk',price:'Prijs'};
 const GOV_L={brand:'Merk',soort:'Soort',bottle:'Flesgrootte',steep:'Steeptijd',desc:'Beschrijving',vg:'VG %',nic:'Nicotine',nt:'Nicotinetype',rv:'Reviews'};
 var GOV={open:null};
-function govAroma(it){if(!it||it.wish)return[];const m=GFK.filter(k=>it[k]==null||it[k]===''||it[k]===0);if(!(it.brand||brandOf(it)))m.push('brand');if(!(+it.price>0))m.push('price');return m}
+function govAroma(it){if(!it||it.wish||gSkip(it))return[];const m=GFK.filter(k=>it[k]==null||it[k]===''||it[k]===0);if(!(it.brand||brandOf(it)))m.push('brand');if(!(+it.price>0))m.push('price');return m}
 function govData(){const A={},L={};inventory.forEach((it,i)=>govAroma(it).forEach(k=>(A[k]=A[k]||[]).push({n:it.name,i})));liquids.forEach((l,i)=>gLqMissing(l).forEach(k=>(L[k]=L[k]||[]).push({n:l.name,i})));return{A,L}}
 function govRender(){let e=$('gOv');if(!e){const c=$('gBulk');if(!c)return;c.insertAdjacentHTML('beforebegin','<div id="gOv" style="margin-bottom:12px"></div>');e=$('gOv')}
- const d=govData(),row=(grp,map,lab)=>Object.keys(map).filter(k=>d[grp][k]).sort((a,b)=>d[grp][b].length-d[grp][a].length).map(k=>{const id=grp+k,o=GOV.open===id,list=d[grp][k];return`<div class="it" style="display:block;margin-top:6px"><button class="b2" style="width:100%;display:flex;justify-content:space-between" onclick="GOV.open=GOV.open==='${id}'?null:'${id}';govRender()"><span>${map[k]}</span><b>${list.length}</b></button>${o?`<div style="margin-top:6px">${list.slice(0,40).map(x=>`<div style="display:flex;gap:6px;align-items:center;margin-top:4px"><button class="chip" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left" onclick="govGo('${grp}',${x.i})">${esc(x.n)}</button><span style="flex:none;width:118px">${govInp(grp,k,x.i)}</span></div>`).join('')}${list.length>40?`<span class="sub">… en ${list.length-40} meer (vul er eerst een aantal in)</span>`:''}</div>`:''}</div>`}).join('');
+ const d=govData(),row=(grp,map,lab)=>Object.keys(map).filter(k=>d[grp][k]).sort((a,b)=>d[grp][b].length-d[grp][a].length).map(k=>{const id=grp+k,o=GOV.open===id,list=d[grp][k];return`<div class="it" style="display:block;margin-top:6px"><button class="b2" style="width:100%;display:flex;justify-content:space-between" onclick="GOV.open=GOV.open==='${id}'?null:'${id}';govRender()"><span>${map[k]}</span><b>${list.length}</b></button>${o?`<div style="margin-top:6px">${list.slice(0,40).map(x=>`<div style="display:flex;gap:6px;align-items:center;margin-top:4px"><button class="chip" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left" onclick="govGo('${grp}',${x.i})">${esc(x.n)}</button><span style="flex:none;width:104px">${govInp(grp,k,x.i)}</span><button class="b2 sm" title="Geen aroma of liquid: negeren" style="flex:none;padding:6px 8px" onclick="govIgnore('${grp}',${x.i},true)">✖</button></div>`).join('')}${list.length>40?`<span class="sub">… en ${list.length-40} meer (vul er eerst een aantal in)</span>`:''}</div>`:''}</div>`}).join('');
  const ra=row('A',GOV_A),rl=row('L',GOV_L);
- e.innerHTML=`<div class="sub" style="margin-bottom:4px"><b>🔍 Wat ontbreekt er?</b> · tik een veld, vul direct in naast de naam, of tik de naam om het item te openen.</div>`+(ra?`<div class="sub" style="margin-top:8px"><b>🌿 Aroma's</b> (${inventory.filter(x=>govAroma(x).length).length} met gaten)</div>${ra}`:`<p class="note">✅ Alle aroma's zijn volledig.</p>`)+(rl?`<div class="sub" style="margin-top:10px"><b>🍶 Liquids</b> (${liquids.filter(x=>gLqMissing(x).length).length} met gaten)</div>${rl}`:`<p class="note">✅ Alle liquids zijn volledig.</p>`)}
+ e.innerHTML=`<div class="sub" style="margin-bottom:4px"><b>🔍 Wat ontbreekt er?</b> · tik een veld, vul direct in naast de naam, of tik de naam om het item te openen.</div>`+(ra?`<div class="sub" style="margin-top:8px"><b>🌿 Aroma's</b> (${inventory.filter(x=>govAroma(x).length).length} met gaten)</div>${ra}`:`<p class="note">✅ Alle aroma's zijn volledig.</p>`)+govSkipHTML()+(rl?`<div class="sub" style="margin-top:10px"><b>🍶 Liquids</b> (${liquids.filter(x=>gLqMissing(x).length).length} met gaten)</div>${rl}`:`<p class="note">✅ Alle liquids zijn volledig.</p>`)}
+function govSkipHTML(){const a=inventory.map((x,i)=>gSkip(x)?{g:'A',i,n:x.name}:null).filter(Boolean),l=liquids.map((x,i)=>gSkip(x)?{g:'L',i,n:x.name}:null).filter(Boolean),t=a.concat(l);if(!t.length)return'';const o=GOV.open==='skip';
+ return`<div class="it" style="display:block;margin-top:8px"><button class="b2" style="width:100%;display:flex;justify-content:space-between" onclick="GOV.open=GOV.open==='skip'?null:'skip';govRender()"><span>🚫 Genegeerd (nicotine, apparaten e.d.)</span><b>${t.length}</b></button>${o?t.slice(0,60).map(x=>`<div style="display:flex;gap:6px;align-items:center;margin-top:4px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem">${x.g==='A'?'🌿':'🍶'} ${esc(x.n)}</span><button class="b2 sm" style="flex:none" onclick="govIgnore('${x.g}',${x.i},false)">↩ Terugzetten</button></div>`).join(''):''}</div>`}
 function govGo(g,i){if(g==='A'){switchTab('inv');try{const q=$('invQ');if(q){q.value=inventory[i].name;q.dispatchEvent(new Event('input'))}}catch{}setTimeout(()=>{const el=$('inv-'+i);if(el)el.scrollIntoView({block:'center'})},200)}
  else{switchTab('liq');setTimeout(()=>{try{liqEdit(i)}catch(e){console.error(e)}},150)}}
 (function(){const o=gBulkInfo;gBulkInfo=function(){o.apply(this,arguments);try{govRender()}catch(e){console.error(e)}}})();
 try{govRender()}catch(e){console.error(e)}
-/* v8.32.0: prijzen zoeken in je winkels (Nom Nomz in £, eSmokingSpain in €), met omrekening naar euro */
+/* v8.33.0: prijzen zoeken in je winkels (Nom Nomz in £, eSmokingSpain in €), met omrekening naar euro */
 const PS_DEF=[{id:'nn',name:'Nom Nomz',url:'https://nomnomz.co.uk/search?type=product&options%5Bunavailable_products%5D=show&options%5Bprefix%5D=last&q={q}',cur:'£',code:'GBP',rate:1.15,shopify:true,on:true},{id:'es',name:'eSmokingSpain',url:'https://www.esmokingspain.es/advanced_search_result.php?keywords={q}&categoria_padre_seleccionada=todas',cur:'€',code:'EUR',rate:1,shopify:false,on:true}];
 function psShops(){const w=load('vape_shops',null);return Array.isArray(w)&&w.length?w:JSON.parse(JSON.stringify(PS_DEF))}
 function psNum(x){let t=String(x==null?'':x).replace(/\s/g,'').replace(/[^\d.,]/g,'');if(!t)return 0;if(t.includes(',')&&t.includes('.'))t=t.lastIndexOf(',')>t.lastIndexOf('.')?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,'');else if(/,\d{1,2}$/.test(t))t=t.replace(',','.');else t=t.replace(/,/g,'');const v=parseFloat(t);return isFinite(v)?v:0}
@@ -5772,11 +5774,14 @@ function psShopsUI(i){const out=$('psOut-'+i);if(!out)return;const S=psShops();
 function psShopSet(n,k,v){const S=psShops();if(!S[n])return;S[n][k]=k==='rate'?(psNum(v)||1):v;store('vape_shops',S)}
 function psCur(n,c){const S=psShops();if(!S[n])return;S[n].cur=c;S[n].code={'€':'EUR','£':'GBP','$':'USD'}[c];if(c==='€')S[n].rate=1;else if(!(+S[n].rate>0)||S[n].rate===1)S[n].rate=c==='£'?1.15:0.92;store('vape_shops',S)}
 async function psRate(n,i){const S=psShops(),sh=S[n];if(!sh)return;try{const j=JSON.parse(await natGet('https://api.frankfurter.app/latest?from='+(sh.code||'GBP')+'&to=EUR')),r=j&&j.rates&&j.rates.EUR;if(!(r>0))throw 0;sh.rate=Math.round(r*10000)/10000;store('vape_shops',S);toast('✅ Koers: 1 '+sh.cur+' = €'+sh.rate);psShopsUI(i)}catch{toast('⚠️ Koers niet opgehaald, pas ze zelf aan')}}
-/* v8.32.0: kaarten die pas na het opstarten worden aangemaakt (tijdlijn, woordenlijst, smaakmodel) */
+/* v8.33.0: kaarten die pas na het opstarten worden aangemaakt (tijdlijn, woordenlijst, smaakmodel) */
 setTimeout(()=>{try{mgMerge('mgRef','📚 Naslag en tijdlijn',[['📖 Woordenlijst','📖 Woordenlijst'],['🕒 Tijdlijn','🕒 Tijdlijn']]);mgMerge('mgDisc','🎯 Smaak ontdekken',[['🎯 Jouw topmix','🎯 Topmix'],['🎯 Doelsmaak → combinaties','🎯 Doelsmaak'],['🔮 Smaakmodel (experiment)','🔮 Model']])}catch(e){console.error(e)}},1200);
-/* v8.32.0: waarschuwing bij aandelen boven 100% */
+/* v8.33.0: nicotine en apparaten tellen niet mee als aroma of liquid */
+function gSkip(x){return !!x&&(x.noGap===true||(x.noGap!==false&&/nicotin|nic[\s-]?(shot|salt|zout|base)|nicshot|\b(mod|pod|pods|coil|coils|tank|atomi[sz]er|device|batterij|batterijen|accu|charger|oplader|wegwerp|disposable)\b/i.test(String(x.name||''))))}
+function govIgnore(g,i,on){const x=(g==='A'?inventory:liquids)[i];if(!x)return;undoPush(on?'Item genegeerd':'Item teruggezet');x.noGap=on?true:false;if(g==='A')store('vape_inv_master',inventory);else svLiq();try{gBulkInfo()}catch{}try{govRender()}catch{}}
+/* v8.33.0: waarschuwing bij aandelen boven 100% */
 (function(){const o=nbxWarn;nbxWarn=function(c,w){o.apply(this,arguments);try{if(!NB2.on)return;const tot=Math.max(0,+NB2.share||0)+nbxX().reduce((a,e)=>a+Math.max(0,+e.share||0),0);if(tot>100.001)w.push(['w',`De aandelen van shot 2 en hoger zijn samen ${+tot.toFixed(1)}%. Shot 1 krijgt dan niets en alles wordt teruggerekend naar 100%.`]);else if(tot>=99.999)w.push(['w','Shot 2 en hoger zijn samen 100%: shot 1 krijgt geen nicotine.'])}catch{}}})();
-/* v8.32.0: ontbrekende velden direct invullen vanuit het overzicht */
+/* v8.33.0: ontbrekende velden direct invullen vanuit het overzicht */
 const GOV_SEL={use:[['MTL','MTL'],['DTL','DTL'],['beide','Beide']],carrier:['PG','VG','ETOH','H2O','TRI','PUUR'].map(v=>[v,v]),nt:[['freebase','Freebase'],['salts','Nic salt']],soort:[['short','Shortfill'],['long','Longfill'],['ready','Kant-en-klaar']]};
 function govInp(g,k,i){const id=`gv-${g}${k}-${i}`,ch=`onchange="govSet('${g}','${k}',${i},this.value)"`;
  let sel=null;if(g==='A'&&k==='cat')sel=CATS.map(c=>[c[0],c[2]+' '+c[1]]);else if(g==='A'&&(k==='use'||k==='carrier'))sel=GOV_SEL[k];else if(g==='L'&&(k==='nt'||k==='soort'))sel=GOV_SEL[k];
