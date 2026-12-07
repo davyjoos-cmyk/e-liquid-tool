@@ -13,3 +13,10 @@
 - [ ] **Recept-versies:** aangepast recept bewaren als nieuwe versie, met vergelijking naast het origineel.
 - [ ] **Voorraadwaarde:** totaalbedrag in euro van alles wat in huis is.
 - [ ] **Kosten per dag vergeleken met vorige maand**, voor pods en coils.
+- [ ] **Recept uit een bestaande liquid afleiden:** een gekochte liquid ingeven en een aroma-mix voorgesteld krijgen die erop lijkt.
+- [ ] **Favoriete combinaties:** aroma's die je vaak samen gebruikt, met een snelle "voeg toe"-knop.
+- [ ] **Mengtimer:** timer na het shaken en voor het steepen, per recept in te stellen.
+- [ ] **Toelichting bij het aroma:** eigen opmerking zichtbaar in de receptenlijst.
+- [ ] **Voorraadtelling:** lijst om de werkelijke voorraad af te vinken en verschillen te corrigeren.
+- [ ] **Verbruik per aroma:** welke je het meest gebruikt en welke al maanden onaangeroerd staan.
+- [ ] **Coil-levensduur:** per toestel bijhouden hoeveel ml door een coil ging, met waarschuwing.
