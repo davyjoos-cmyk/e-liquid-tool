@@ -1846,7 +1846,7 @@ async function gBulkNext(){const L=gTodo().slice(0,25);if(!L.length)return;L.for
 const bkDays=()=>{let v=null;try{v=JSON.parse(localStorage.getItem('vape_bkint'))}catch{}return v==null?7:(+v||0)};
 function domCat(n){const w=catOf(n);if(!w)return null;let b=null,m=0;for(const k in w)if(w[k]>m){m=w[k];b=k}return b}
 function bkSet(v){store('vape_bkint',+v);bkInfo();try{bkCheck()}catch{}}
-function bkInfo(){try{abRender()}catch{}const e=$('bkInfo');if(!e)return;const t=load('vape_lastbackup',0);e.textContent=t?'Laatste back-up: '+new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})+' ('+Math.floor((Date.now()-t)/864e5)+' dagen geleden)':'Nog geen back-up gemaakt.';try{const C=window.Capacitor;e.textContent+=' · Modus: '+(typeof NAT!=='undefined'&&NAT.ok?'✅ APK (Downloads-opslag actief)':'⚠️ browser, geen APK (Capacitor: '+(C?'aanwezig, native='+(C.isNativePlatform?C.isNativePlatform():'?')+', registerPlugin='+typeof C.registerPlugin+', Plugins='+typeof C.Plugins:'niet gevonden')+')')+' · v8.26.0'}catch{}const s=$('bkInt');if(s)s.value=String(bkDays())}
+function bkInfo(){try{abRender()}catch{}const e=$('bkInfo');if(!e)return;const t=load('vape_lastbackup',0);e.textContent=t?'Laatste back-up: '+new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})+' ('+Math.floor((Date.now()-t)/864e5)+' dagen geleden)':'Nog geen back-up gemaakt.';try{const C=window.Capacitor;e.textContent+=' · Modus: '+(typeof NAT!=='undefined'&&NAT.ok?'✅ APK (Downloads-opslag actief)':'⚠️ browser, geen APK (Capacitor: '+(C?'aanwezig, native='+(C.isNativePlatform?C.isNativePlatform():'?')+', registerPlugin='+typeof C.registerPlugin+', Plugins='+typeof C.Plugins:'niet gevonden')+')')+' · v8.27.0'}catch{}const s=$('bkInt');if(s)s.value=String(bkDays())}
 /* noten van je recept */
 const NL=[['top','🌤️ Top (inhale)',['fris','fruit'],'Een fris of fruitig aroma van 0,5 tot 1% geeft een opener.'],['body','🍯 Midden (body)',['drank','zoet','bakkerij'],'Een zoet, bakkerij- of drankaroma geeft body.'],['base','🪵 Basis (exhale)',['romig','tabak'],'Een romig of tabaksaroma geeft een lange nasmaak.']];
 function nNoten(){const el=$('nNoten');if(!el)return;const fl=curList().filter(f=>f.name&&+f.pct>0);if(!fl.length){el.innerHTML='<p class="note">Vul een recept in de calculator in om de lagen te zien.</p>';return}
@@ -5691,7 +5691,18 @@ function bMergeNic(){const g={};bases.forEach(b=>{if(b.kind!=='nic')return;const
  Object.values(g).forEach(L=>{if(L.length<2)return;const keep=L[0];L.slice(1).forEach(x=>{keep.ml=+(keep.ml+x.ml).toFixed(2);if(x.buy&&(!keep.buy||x.buy>keep.buy))keep.buy=x.buy;if(x.open&&(!keep.open||x.open<keep.open))keep.open=x.open;if(!(+keep.size>0)&&+x.size>0)keep.size=x.size;bases.splice(bases.indexOf(x),1);n++});if(!(+keep.size>0))keep.size=10});return n}
 try{if(!load('vape_nicmerged',0)){const before=JSON.stringify(bases);try{undoPush('Nicotineflesjes samengevoegd')}catch{}const n=bMergeNic();if(n){store('vape_bases',bases);renderBases();setTimeout(()=>toast('🧩 '+n+' nicotineflesjes samengevoegd per sterkte'),1500)}else if(JSON.stringify(bases)!==before)store('vape_bases',bases);store('vape_nicmerged',1)}}catch(e){console.error(e)}
 /* kaarten die door code worden aangemaakt, pas samenvoegen als alles klaar is */
-function mg3(){try{mgMerge('mgAI2','🤖 AI-assistent',[['🤖 Gemini','🤖 Gemini'],["🤖 Lege velden aanvullen (aroma's en liquids)",'🧩 Lege velden']]);mgMerge('mgBatch','🧪 Batches en proeven',[['Batches & proefnotities','🧪 Batches'],['🕖 Proefmoment','🕖 Proefmoment']])}catch(e){console.error(e)}}
+function mg3(){try{mgMerge('mgAI2','🤖 AI-assistent',[['🤖 Gemini','🤖 Gemini'],["🤖 Lege velden aanvullen (aroma's en liquids)",'🧩 Lege velden']]);mgMerge('mgBatch','🧪 Batches en proeven',[['Batches & proefnotities','🧪 Batches'],['🕖 Proefmoment','🕖 Proefmoment']]);
+ mgMerge('mgBuyIn','📥 Inkoop invoeren',[['📧 Voorraad uit een bestelmail','📧 Bestelmail'],['🛍️ Plakken uit webshop','🛍️ Webshop'],['📦 Bestelling binnen','📦 Binnen']]);
+ mgMerge('mgPrice','💶 Prijzen',[['💶 Prijsgeschiedenis per aroma','💶 Geschiedenis'],['💰 Prijscontrole','💰 Controle']]);
+ mgMerge('mgCoil','🔩 Coils en tank',[['📓 Coil-dagboek','📓 Dagboek'],['🔩 Coil-status','🔩 Status'],['⛽ Volgende tankvulling','⛽ Tankvulling']]);
+ mgMerge('mgData','📊 Gegevens in en uit',[['📊 Alle gegevens als CSV','📊 CSV'],['⬇️ Importeren uit andere app of Excel','⬇️ Importeren'],['📋 Aromagegevens plakken','📋 Plakken']]);
+ mgMerge('mgClean','🧹 Opschonen',[['🧹 Dubbelen opsporen','🧹 Dubbelen'],['📍 Locaties','📍 Locaties']]);
+ mgMerge('mgFlask','👜 Flessen',[['👜 Zakflesje','👜 Zakflesje'],['🍶 Fles verdelen','🍶 Verdelen']]);
+ mgMerge('mgPlan','🔔 Planning',[['🔔 Herinneringen','🔔 Herinneringen'],['🗓️ Steepkalender','🗓️ Steepkalender']]);
+ mgMerge('mgFun','🎁 Plezier',[['🎁 Lab Wrapped','🎁 Wrapped'],['🏆 Prestaties','🏆 Prestaties'],['🎯 Smaakquiz','🎯 Quiz']]);
+ mgMerge('mgPat','🔥 Patronen',[['🔥 Momentenpatroon','🔥 Momenten'],['📈 Trends','📈 Trends']]);
+ mgMerge('mgRest','🕘 Herstellen en controleren',[['🕘 Herstelpunten (laatste 5)','🕘 Herstelpunten'],['🩺 Zelfcontrole van je gegevens','🩺 Zelfcontrole'],['🗄️ Database extern bewerken','🗄️ Database']]);
+ mgMerge('mgRadar','🧭 Smaakradar en opbouw',[['🧭 Smaakradar','🧭 Radar'],['🎼 Smaakopbouw','🎼 Opbouw']])}catch(e){console.error(e)}}
 mg3();
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;

@@ -1,0 +1,13 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const errs=[];const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1800);
+const H={mgBuyIn:3,mgPrice:2,mgCoil:3,mgData:3,mgClean:2,mgFlask:2,mgPlan:2,mgFun:3,mgPat:2,mgRest:3,mgRadar:2};
+const rr=await p.evaluate(H=>Object.fromEntries(Object.keys(H).map(k=>{const e=document.getElementById(k);return[k,e?e.querySelector('.mgbar').children.length:-1]})),H);
+for(const k in H)ok(rr[k]===H[k],'host '+k+' '+rr[k]);
+const ids=['prCard','v84Mail','pwCard','wsCard','cdCard','tfCard','csCard','locCard','dupCard','v69cd4','v69cd5','impCard','pkCard','spCard','scCard','trCard','hmCard','qzCard','dbExtCard','rpCard','zcCard'];
+ok((await p.evaluate(ids=>ids.filter(i=>{const e=document.getElementById(i);return !e||!e.closest('.mgin')}),ids)).length===0,'kaarten in host');
+ok(await p.evaluate(H=>Object.keys(H).every(k=>{const h=document.getElementById(k),bs=[...h.querySelector('.mgbar').children];return bs.every((bt,i)=>{bt.click();return [...h.querySelector('.mgps').children].filter(q=>!q.classList.contains('mgh')).length===1})}),H),'wisselen');
+const d=await p.evaluate(()=>{const m={};document.querySelectorAll('[id]').forEach(e=>m[e.id]=(m[e.id]||0)+1);return Object.keys(m).filter(k=>m[k]>1)});ok(d.length===0,'dubbele ids '+d);
+ok(errs.length===0,'fouten '+errs.join('|'));
+console.log('v154:',bad?'FAILS '+bad:'NO ERRORS');await b.close()})();

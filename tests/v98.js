@@ -3,7 +3,7 @@ const {chromium}=require('/opt/npm-tools/node_modules/playwright');
 await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(800);await pg.addStyleTag({content:'#bkBar,#undoBar{display:none!important}'});
 const F=[],T=(c,m)=>{if(!c)F.push(m)};
 await pg.evaluate(()=>{saved.push({id:9,name:'Editor test',targetMl:60,targetNic:3,targetVg:70,flavors:[]});store('vape_saved_recipes',saved);switchTab('bkp')});
-await pg.click('#dbExtCard button.b1');await pg.waitForTimeout(300);
+await pg.evaluate(()=>mgSel($('mgRest'),2));await pg.click('#dbExtCard button.b1');await pg.waitForTimeout(300);
 T(await pg.evaluate(()=>getComputedStyle($('dbEd')).display==='flex'),'editor open');
 T(await pg.evaluate(()=>$('dbEdSec').value==='savedRecipes'&&/Editor test/.test($('dbEdTx').value)),'recepten geladen');
 await pg.fill('#dbEdTx','[{ kapot');T(await pg.evaluate(()=>$('dbEdOk').disabled&&/❌/.test($('dbEdSt').textContent)),'foutmelding en knop uit');
