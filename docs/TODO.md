@@ -30,3 +30,9 @@
 - [ ] **Aroma-dekking:** welke smaakfamilies je mist in je collectie.
 - [ ] **Dure aroma's:** lijst met de hoogste prijs per ml.
 - [ ] **Nicotine-inname per dag** berekend uit verbruik en sterkte.
+- [ ] **Gemini: dubbele aroma's herkennen** ("TPA Cola" / "TPA - Cola"): app maakt prompt, Gemini geeft groepen, gebruiker bevestigt per groep.
+- [ ] **Gemini: namen normaliseren** naar "Merk - Aroma", oude naam als alias bewaard.
+- [ ] **Gemini: merk afleiden uit de naam** bij aroma's en liquids zonder merk ("onbekend" toegestaan).
+- [ ] **Gemini: verkeerd ingedeelde items opsporen** (nicotine, coils, toestellen tussen de aroma's), als aanvulling op de trefwoorden.
+- [ ] **Gemini: smaakprofiel per aroma** (zoet, fris, romig, ...) voor de radar.
+  - Opzet voor alle Gemini-punten: prompt kopiëren, antwoord terugplakken als voorstel (nooit direct opslaan), vast JSON-formaat, "onbekend" bij twijfel, berekeningen blijven in de app.
