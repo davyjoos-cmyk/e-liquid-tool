@@ -7,7 +7,7 @@ await p.addInitScript(()=>{if(localStorage.getItem('seed'))return;localStorage.s
 await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1500);const E=fn=>p.evaluate(fn);
 const b0=await E(()=>({b:bases.length,d:devs.length,g:gear.length}));
 const L=await E(()=>govSkipList().map(x=>x.n+'|'+(x.mv?x.mv.dest:'-')));
-ok(JSON.stringify(L)==='["Nicotine shot 20mg|bases","Nic salt 18mg 50VG|bases","Smok Mod Box|devs","Coil 0.8 ohm|gear","Rare Spuit|-","Nicotine boost|-","Nic salt 20mg|bases"]','lijst '+JSON.stringify(L));
+ok(JSON.stringify(L)==='["Nicotine shot 20mg|bases","Nic salt 18mg 50VG|bases","Smok Mod Box|devs","Coil 0.8 ohm|gear","Rare Spuit|-","Nicotine boost|bases","Nic salt 20mg|bases"]','lijst '+JSON.stringify(L));
 await E(()=>{GOV.open='skip';govRender()});
 ok(await E(()=>/Alles verplaatsen \(5\)/.test($('gOv').textContent)),'knop alles');
 await E(()=>govMoveAll());
