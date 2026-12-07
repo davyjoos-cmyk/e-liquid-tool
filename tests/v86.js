@@ -17,7 +17,7 @@ const R=await pg.evaluate(async()=>{const o={},T=(c,m)=>{if(!c)(o.FAIL=o.FAIL||[
  rsSet('mode','dr');T(/dr \(/.test($('rsOut').textContent),'druppels');
  rsSet('ml',30);rsGo();T($('targetMl').value==='30'&&$('recipeName').value==='Testmix','naar calculator '+$('targetMl').value);
  // doelsmaak
- switchTab('suggest');T($('dsSl').querySelectorAll('input[type=range]').length===7,'7 schuiven');dsSet(0,10);dsSet(4,3);T(dsRes.length>0&&dsRes.length<=5,'combos '+dsRes.length);T(dsRes[0].fl.some(x=>/Strawberry|Watermelon/.test(x.name)),'fruit in top: '+JSON.stringify(dsRes[0]));
+ switchTab('suggest');T($('dsSl').querySelectorAll('input[type=range]').length===CATS.length,'schuiven per familie');dsSet(0,10);dsSet(4,3);T(dsRes.length>0&&dsRes.length<=5,'combos '+dsRes.length);T(dsRes[0].fl.some(x=>/Strawberry|Watermelon/.test(x.name)),'fruit in top: '+JSON.stringify(dsRes[0]));
  const top=dsRes[0].fl.map(x=>x.name).join();dsLoad(0);T(flavors.map(x=>x.name).join()===top&&$('tab-calc').classList.contains('on'),'laden');
  dsV=[0,0,0,0,0,0,0];dsCalc();T(/schuiven/.test($('dsOut').textContent),'leeg doel');
  // maand + heatmap
