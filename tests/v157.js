@@ -13,5 +13,5 @@ const h=await E(()=>$('gOv')&&$('gOv').textContent);ok(h&&/Wat ontbreekt/.test(h
 await E(()=>{GOV.open='Aprice';govRender()});ok(await E(()=>/Capella - Kaal/.test($('gOv').textContent)),'namen na tik');
 await E(()=>govGo('A',1));await p.waitForTimeout(600);ok(await E(()=>!!$('inv-1')),'aroma geopend');
 await E(()=>govGo('L',0));await p.waitForTimeout(600);ok(await E(()=>$('lName2').value==='Mijn mix'),'liquid in bewerking');
-ok(errs.length===0,'fouten '+errs.join('|'));
+ok(await E(()=>{const it={name:'Zonder merk',ml:1,rec:5,max:8,steep:3,use:'x',carrier:'PG',cat:'fruit',desc:'d',tips:'t',rv:'r',price:3};return gEmpty(it)===true&&gEmpty({...it,brand:'X'})===false&&gEmpty({...it,name:'TPA - Y'})===false}),'brand telt mee voor Gemini');ok(errs.length===0,'fouten '+errs.join('|'));
 console.log('v157:',bad?'FAILS '+bad:'NO ERRORS');await b.close()})();
