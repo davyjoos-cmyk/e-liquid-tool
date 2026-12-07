@@ -20,3 +20,6 @@
 - [ ] **Voorraadtelling:** lijst om de werkelijke voorraad af te vinken en verschillen te corrigeren.
 - [ ] **Verbruik per aroma:** welke je het meest gebruikt en welke al maanden onaangeroerd staan.
 - [ ] **Coil-levensduur:** per toestel bijhouden hoeveel ml door een coil ging, met waarschuwing.
+- [ ] **Vergelijking met je vorige favoriet:** wat is er anders aan een nieuwe liquid?
+- [ ] **Shortfill-hulp:** direct uitrekenen hoeveel ml nicotine je aan een shortfill toevoegt.
+- [ ] **Statistiek per merk:** hoeveel je uitgaf en hoeveel je gebruikte.
