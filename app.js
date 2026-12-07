@@ -1847,7 +1847,7 @@ async function gBulkNext(){const L=gTodo().slice(0,25);if(!L.length)return;L.for
 const bkDays=()=>{let v=null;try{v=JSON.parse(localStorage.getItem('vape_bkint'))}catch{}return v==null?7:(+v||0)};
 function domCat(n){const w=catOf(n);if(!w)return null;let b=null,m=0;for(const k in w)if(w[k]>m){m=w[k];b=k}return b}
 function bkSet(v){store('vape_bkint',+v);bkInfo();try{bkCheck()}catch{}}
-function bkInfo(){try{abRender()}catch{}const e=$('bkInfo');if(!e)return;const t=load('vape_lastbackup',0);e.textContent=t?'Laatste back-up: '+new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})+' ('+Math.floor((Date.now()-t)/864e5)+' dagen geleden)':'Nog geen back-up gemaakt.';try{const C=window.Capacitor;e.textContent+=' · Modus: '+(typeof NAT!=='undefined'&&NAT.ok?'✅ APK (Downloads-opslag actief)':'⚠️ browser, geen APK (Capacitor: '+(C?'aanwezig, native='+(C.isNativePlatform?C.isNativePlatform():'?')+', registerPlugin='+typeof C.registerPlugin+', Plugins='+typeof C.Plugins:'niet gevonden')+')')+' · v8.29.0'}catch{}const s=$('bkInt');if(s)s.value=String(bkDays())}
+function bkInfo(){try{abRender()}catch{}const e=$('bkInfo');if(!e)return;const t=load('vape_lastbackup',0);e.textContent=t?'Laatste back-up: '+new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})+' ('+Math.floor((Date.now()-t)/864e5)+' dagen geleden)':'Nog geen back-up gemaakt.';try{const C=window.Capacitor;e.textContent+=' · Modus: '+(typeof NAT!=='undefined'&&NAT.ok?'✅ APK (Downloads-opslag actief)':'⚠️ browser, geen APK (Capacitor: '+(C?'aanwezig, native='+(C.isNativePlatform?C.isNativePlatform():'?')+', registerPlugin='+typeof C.registerPlugin+', Plugins='+typeof C.Plugins:'niet gevonden')+')')+' · v8.30.0'}catch{}const s=$('bkInt');if(s)s.value=String(bkDays())}
 /* noten van je recept */
 const NL=[['top','🌤️ Top (inhale)',['fris','fruit'],'Een fris of fruitig aroma van 0,5 tot 1% geeft een opener.'],['body','🍯 Midden (body)',['drank','frisdrank','zoet','bakkerij'],'Een zoet, bakkerij-, drank- of frisdrankaroma geeft body.'],['base','🪵 Basis (exhale)',['romig','tabak'],'Een romig of tabaksaroma geeft een lange nasmaak.']];
 function nNoten(){const el=$('nNoten');if(!el)return;const fl=curList().filter(f=>f.name&&+f.pct>0);if(!fl.length){el.innerHTML='<p class="note">Vul een recept in de calculator in om de lagen te zien.</p>';return}
@@ -4632,7 +4632,7 @@ function nbxMatch(){const s1=$('nicSel'),s2=$('nicSel2');if(!s1)return;
 function nbxX(){return NB2.x||(NB2.x=[])}
 function nb2Shots(){const x=nbxX(),sh2=Math.max(0,+NB2.share||0),ex=x.map(e=>Math.max(0,+e.share||0)),s1=Math.max(0,100-sh2-ex.reduce((a,b)=>a+b,0));
  return[{t:nicType,mg:+NB2.mg1||20,vg:+NB2.vg1||0,s:s1},{t:NB2.t2,mg:+NB2.mg2||20,vg:+NB2.vg2||0,s:sh2}].concat(x.map((e,i)=>({t:e.t,mg:+e.mg||20,vg:+e.vg||0,s:ex[i]})))}
-/* ===== v8.29.0: prijs per nicotinebase (bij levering) ===== */
+/* ===== v8.30.0: prijs per nicotinebase (bij levering) ===== */
 function nicPpm(b){return b&&+b.pm>0?+b.pm:(+price.nic||0)/10}
 function nicPrice(b,addMl,addPm){const oldMl=Math.max(0,+b.ml||0),old=nicPpm(b),t=oldMl+addMl;b.pm=+((oldMl*old+addMl*addPm)/(t||1)).toFixed(5)}
 function nbxNicCost(c){const L=c.nm||[{ml:c.nicMl}];return L.reduce((a,p,i)=>a+p.ml*nicPpm(nbxBaseFor(i)),0)}
@@ -5710,10 +5710,24 @@ function mg3(){try{mgMerge('mgAI2','🤖 AI-assistent',[['🤖 Gemini','🤖 Gem
  mgMerge('mgRest','🕘 Herstellen en controleren',[['🕘 Herstelpunten (laatste 5)','🕘 Herstelpunten'],['🩺 Zelfcontrole van je gegevens','🩺 Zelfcontrole'],['🗄️ Database extern bewerken','🗄️ Database']]);
  mgMerge('mgRadar','🧭 Smaakradar en opbouw',[['🧭 Smaakradar','🧭 Radar'],['🎼 Smaakopbouw','🎼 Opbouw']])}catch(e){console.error(e)}}
 mg3();
-/* v8.29.0: bestaande cola/frisdrank-aroma's die als Drank stonden, eenmalig naar Frisdrank */
+/* v8.30.0: bestaande cola/frisdrank-aroma's die als Drank stonden, eenmalig naar Frisdrank */
 try{if(!load('vape_catfd',0)){const re=/\b(cola|pepsi|fanta|sprite|soda|lemonade|limonade|tonic|energy|root ?beer|ginger ?ale|mountain dew|dr pepper|7up|red ?bull)\b/i;let n=0;try{undoPush('Cola-aroma\'s naar Frisdrank')}catch{}
  inventory.forEach(L=>{if(!re.test(String(L.name||'')))return;if(L.cat==='drank'){L.cat='frisdrank';n++}else if(L.cmix&&+L.cmix.drank>0){L.cmix.frisdrank=(+L.cmix.frisdrank||0)+(+L.cmix.drank);delete L.cmix.drank;n++}});
  if(n){store('vape_inv_master',inventory);try{renderInventory()}catch{}setTimeout(()=>toast('🥤 '+n+' cola-aroma\'s staan nu bij Frisdrank'),2500)}store('vape_catfd',1)}}catch(e){console.error(e)}
+/* v8.30.0: overzicht van ontbrekende velden (aroma's en liquids) */
+const GOV_A={rec:'Aanbevolen %',max:'Max %',steep:'Steeptijd',use:'Gebruik',carrier:'Drager (PG/VG)',cat:'Familie',desc:'Beschrijving',tips:'Tips',rv:'Reviews',brand:'Merk',price:'Prijs'};
+const GOV_L={brand:'Merk',soort:'Soort',bottle:'Flesgrootte',steep:'Steeptijd',desc:'Beschrijving',vg:'VG %',nic:'Nicotine',nt:'Nicotinetype',rv:'Reviews'};
+var GOV={open:null};
+function govAroma(it){if(!it||it.wish)return[];const m=GFK.filter(k=>it[k]==null||it[k]===''||it[k]===0);if(!(it.brand||brandOf(it)))m.push('brand');if(!(+it.price>0))m.push('price');return m}
+function govData(){const A={},L={};inventory.forEach((it,i)=>govAroma(it).forEach(k=>(A[k]=A[k]||[]).push({n:it.name,i})));liquids.forEach((l,i)=>gLqMissing(l).forEach(k=>(L[k]=L[k]||[]).push({n:l.name,i})));return{A,L}}
+function govRender(){let e=$('gOv');if(!e){const c=$('gBulk');if(!c)return;c.insertAdjacentHTML('beforebegin','<div id="gOv" style="margin-bottom:12px"></div>');e=$('gOv')}
+ const d=govData(),row=(grp,map,lab)=>Object.keys(map).filter(k=>d[grp][k]).sort((a,b)=>d[grp][b].length-d[grp][a].length).map(k=>{const id=grp+k,o=GOV.open===id,list=d[grp][k];return`<div class="it" style="display:block;margin-top:6px"><button class="b2" style="width:100%;display:flex;justify-content:space-between" onclick="GOV.open=GOV.open==='${id}'?null:'${id}';govRender()"><span>${map[k]}</span><b>${list.length}</b></button>${o?`<div class="chips" style="margin-top:6px;flex-wrap:wrap">${list.slice(0,60).map(x=>`<button class="chip" onclick="govGo('${grp}',${x.i})">${esc(x.n)}</button>`).join('')}${list.length>60?`<span class="sub">… en ${list.length-60} meer</span>`:''}</div>`:''}</div>`}).join('');
+ const ra=row('A',GOV_A),rl=row('L',GOV_L);
+ e.innerHTML=`<div class="sub" style="margin-bottom:4px"><b>🔍 Wat ontbreekt er?</b> · tik een veld om de namen te zien, tik een naam om het item te openen.</div>`+(ra?`<div class="sub" style="margin-top:8px"><b>🌿 Aroma's</b> (${inventory.filter(x=>govAroma(x).length).length} met gaten)</div>${ra}`:`<p class="note">✅ Alle aroma's zijn volledig.</p>`)+(rl?`<div class="sub" style="margin-top:10px"><b>🍶 Liquids</b> (${liquids.filter(x=>gLqMissing(x).length).length} met gaten)</div>${rl}`:`<p class="note">✅ Alle liquids zijn volledig.</p>`)}
+function govGo(g,i){if(g==='A'){switchTab('inv');try{const q=$('invQ');if(q){q.value=inventory[i].name;q.dispatchEvent(new Event('input'))}}catch{}setTimeout(()=>{const el=$('inv-'+i);if(el)el.scrollIntoView({block:'center'})},200)}
+ else{switchTab('liq');setTimeout(()=>{try{liqEdit(i)}catch(e){console.error(e)}},150)}}
+(function(){const o=gBulkInfo;gBulkInfo=function(){o.apply(this,arguments);try{govRender()}catch(e){console.error(e)}}})();
+try{govRender()}catch(e){console.error(e)}
 /* PWA-updates: zoek bij start en bij terugkeren naar de app, toon een balk als er iets nieuws klaarstaat */
 let swReg=null,swReload=false;
 function updBar(){const b=$('bkBar');if(!b)return;b.innerHTML='<span style="flex:1">🔄 Nieuwe versie van de app beschikbaar.</span><button class="b1 sm" onclick="updApply()">Vernieuwen</button><button class="x" onclick="this.parentNode.style.display=\'none\'">✕</button>';b.style.display='flex'}

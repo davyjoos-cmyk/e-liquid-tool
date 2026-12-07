@@ -1,0 +1,17 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const errs=[];const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{if(localStorage.getItem('seed'))return;localStorage.setItem('seed','1');
+ localStorage.setItem('vape_inv_master',JSON.stringify([{id:1,name:'TPA - Cola',ml:10,size:10,price:4,rec:5,max:8,steep:3,use:'x',carrier:'PG',cat:'frisdrank',desc:'d',tips:'t',rv:'r',brand:'TPA'},{id:2,name:'Capella - Kaal',ml:10,size:10}]));
+ localStorage.setItem('vape_liquids',JSON.stringify([{id:5,name:'Mijn mix',ml:30,nic:3,vg:70,nt:'freebase',flavors:[{name:'TPA - Cola',pct:5}],date:'2026-01-01'}]))});
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1500);const E=fn=>p.evaluate(fn);
+const d=await E(()=>{const x=govData();return{a:Object.keys(x.A),l:Object.keys(x.L),aPrice:x.A.price&&x.A.price.map(y=>y.n),aFull:Object.values(x.A).some(v=>v.some(y=>y.n==='TPA - Cola'))}});
+ok(d.a.includes('rec')&&d.a.includes('price')&&d.aPrice.length===1&&d.aPrice[0]==='Capella - Kaal','aroma-gaten '+JSON.stringify(d));
+ok(!d.aFull,'volledig aroma staat niet in lijst');
+ok(d.l.includes('brand')&&d.l.includes('rv'),'liquid-gaten '+d.l);
+const h=await E(()=>$('gOv')&&$('gOv').textContent);ok(h&&/Wat ontbreekt/.test(h)&&/Prijs/.test(h)&&/Reviews/.test(h),'overzicht getoond');
+await E(()=>{GOV.open='Aprice';govRender()});ok(await E(()=>/Capella - Kaal/.test($('gOv').textContent)),'namen na tik');
+await E(()=>govGo('A',1));await p.waitForTimeout(600);ok(await E(()=>!!$('inv-1')),'aroma geopend');
+await E(()=>govGo('L',0));await p.waitForTimeout(600);ok(await E(()=>$('lName2').value==='Mijn mix'),'liquid in bewerking');
+ok(errs.length===0,'fouten '+errs.join('|'));
+console.log('v157:',bad?'FAILS '+bad:'NO ERRORS');await b.close()})();
