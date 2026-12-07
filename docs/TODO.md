@@ -26,3 +26,7 @@
 - [ ] **Recepten groeperen in mappen** (zomer, desserts, tabak).
 - [ ] **Seizoensoverzicht:** welke smaken je in de zomer of winter het meest gebruikt.
 - [ ] **Controle op onlogische waarden:** bv. voorraad -5 ml of een percentage boven 100.
+- [ ] **Gewicht van de lege fles** invoeren, zodat de app het netto gewicht kent.
+- [ ] **Aroma-dekking:** welke smaakfamilies je mist in je collectie.
+- [ ] **Dure aroma's:** lijst met de hoogste prijs per ml.
+- [ ] **Nicotine-inname per dag** berekend uit verbruik en sterkte.
