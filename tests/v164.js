@@ -1,0 +1,32 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const errs=[];const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{if(localStorage.getItem('seed'))return;localStorage.setItem('seed','1');
+ const br=['TPA','Capella','FA','Inawera','FlavourArt','Nom Nomz','Super Aromas','Oil4Vap'],nm=['Cola','Strawberry','Vanilla Custard','Mango','Menthol','Tobacco RY4','Cheesecake','Lemon','Peach','Banana','Coffee','Hazelnut','Blueberry','Grape','Mint'];
+ const inv=[];for(let i=0;i<400;i++){inv.push({id:i+1,name:br[i%8]+' - '+nm[i%15]+' '+(i>>4),ml:Math.round(Math.random()*10),size:10,price:i%3?3.5:0,rec:i%2?5:0,max:8,steep:3,use:'MTL',carrier:'PG',cat:'fruit',desc:'x',tips:'y',rv:'z',brand:br[i%8]})}
+ localStorage.setItem('vape_inv_master',JSON.stringify(inv));
+ const liq=[];for(let i=0;i<60;i++)liq.push({id:i+1,name:'Mix '+i,ml:30,nic:3,vg:70,nt:'freebase',flavors:[{name:inv[i].name,pct:5},{name:inv[i+9].name,pct:2}],date:'2026-0'+(1+i%9)+'-10',brand:'Eigen'});
+ localStorage.setItem('vape_liquids',JSON.stringify(liq))});
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(2000);const E=fn=>p.evaluate(fn);
+await E(()=>{switchTab('calc')});await p.waitForTimeout(700);
+const f=await E(()=>{const j=document.querySelector('#tab-calc>.jmp');return j?{sw:j.scrollWidth,cw:j.clientWidth,r:j.classList.contains('jr'),l:j.classList.contains('jl')}:null});
+ok(f&&f.sw>f.cw&&f.r&&!f.l,'fade rechts bij start '+JSON.stringify(f));
+await E(()=>{const j=document.querySelector('#tab-calc>.jmp');j.scrollLeft=9999;j.dispatchEvent(new Event('scroll'))});await p.waitForTimeout(200);
+ok(await E(()=>{const j=document.querySelector('#tab-calc>.jmp');return j.classList.contains('jl')&&!j.classList.contains('jr')}),'fade links aan het einde');
+await E(()=>{const j=document.querySelector('#tab-calc>.jmp');j.scrollLeft=60;j.dispatchEvent(new Event('scroll'))});await p.waitForTimeout(200);
+ok(await E(()=>{const j=document.querySelector('#tab-calc>.jmp');return j.classList.contains('jl')&&j.classList.contains('jr')}),'fade beide kanten midden');
+ok(await E(()=>!$('jmpBtn').classList.contains('on')),'knop verborgen bovenaan');
+await E(()=>scrollTo(0,1500));await p.waitForTimeout(500);
+await E(()=>scrollBy(0,-40));await p.waitForTimeout(400);const kb=await E(()=>({j:$('jmpBtn').classList.contains('on'),g:$('goTop')&&$('goTop').classList.contains('on'),y:scrollY,h:document.documentElement.scrollHeight}));ok(kb.j&&kb.g,'beide knoppen zichtbaar na scrollen '+JSON.stringify(kb));
+await E(()=>$('jmpBtn').click());await p.waitForTimeout(300);
+const n=await E(()=>({ov:$('jsOv').classList.contains('on'),items:$('jsOv').querySelectorAll('.jsb').length,jb:JB.calc.length,first:$('jsOv').querySelector('.jsb').textContent}));
+ok(n.ov&&n.items===n.jb&&n.items>=3,'lijst '+JSON.stringify(n));
+ok(await E(()=>!$('jmpBtn').classList.contains('on')),'knop weg bij open lijst');
+await E(()=>{$('jsOv').querySelectorAll('.jsb')[3].click()});await p.waitForTimeout(1500);
+const g=await E(()=>{const c=JB.calc[3];return{ov:$('jsOv').classList.contains('on'),top:Math.round(c.getBoundingClientRect().top)}});
+ok(!g.ov&&g.top>=-5&&g.top<260,'gesprongen naar kaart '+JSON.stringify(g));
+// andere tab zonder lange lijst: knop alleen bij >=3 kaarten
+await E(()=>{switchTab('bkp')});await p.waitForTimeout(600);await E(()=>scrollTo(0,0));
+ok(await E(()=>!$('jmpBtn').classList.contains('on')),'bovenaan geen knop');
+ok(errs.length===0,'fouten '+errs.join('|'));
+console.log('v164:',bad?'FAILS '+bad:'NO ERRORS');await b.close()})();
