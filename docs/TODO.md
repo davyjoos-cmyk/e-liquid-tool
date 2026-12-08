@@ -88,3 +88,8 @@
 - [ ] **Prijs per ml van het eindproduct:** vergeleken met een gekochte liquid van hetzelfde type.
 - [ ] **Terugverdientijd:** na hoeveel flesjes zelf mengen goedkoper is dan kopen.
 - [ ] **Gegevens-gezondheid:** één scherm met wat er ontbreekt (merk, prijs, fles-type) en hoeveel dat scheelt.
+
+## Nieuwe ideeën 5 (gepland)
+- [ ] **Smaakopbouw-uitleg:** de app beschrijft in een zin wat elk aroma in jouw recept doet. (Eerst nakijken tegen de bestaande kaart "Smaakopbouw".)
+- [ ] **Instellingenzoeker:** zoeken in de opties zelf, want die lijst wordt lang. (Eerst nakijken tegen de bestaande zoekbalk en Index.)
+- [ ] **Eenvoudige modus:** een afgeslankte versie met alleen mixen en voorraad, voor als je even geen zin hebt in de rest.
