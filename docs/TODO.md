@@ -93,3 +93,13 @@
 - [ ] **Smaakopbouw-uitleg:** de app beschrijft in een zin wat elk aroma in jouw recept doet. (Eerst nakijken tegen de bestaande kaart "Smaakopbouw".)
 - [ ] **Instellingenzoeker:** zoeken in de opties zelf, want die lijst wordt lang. (Eerst nakijken tegen de bestaande zoekbalk en Index.)
 - [ ] **Eenvoudige modus:** een afgeslankte versie met alleen mixen en voorraad, voor als je even geen zin hebt in de rest.
+
+## Nieuwe ideeën 6 (gepland)
+- [ ] **Receptketens:** "als dit goed is, probeer dan dit", als volgende stap in een reeks recepten.
+- [ ] **Evenwicht-meter:** een simpele balk zoet / fris / romig / droog per recept. (Eerst nakijken tegen de smaakradar en de geplande smaak-evenwichtscheck.)
+- [ ] **Eerste-indruk-notitie:** wat je meteen proeft, apart van de beoordeling na het steepen.
+- [ ] **Aroma-gebruiksgeschiedenis:** in welke recepten een aroma voorkomt en in welk percentage. (Eerst nakijken tegen "Verbruik per aroma".)
+- [ ] **Lijst naar volgorde van gebruik:** de aroma's die je het vaakst pakt bovenaan.
+- [ ] **Snel-correctie in de lijst:** een tik op het voorraadgetal om het meteen te corrigeren.
+- [ ] **Voorraadtotalen per merk:** hoeveel ml en euro je per merk in huis hebt. (Eerst nakijken tegen de bestaande merkstatistiek.)
+- [ ] **Samenvatting voor de verzekering:** een nette lijst van je spullen met waarde.
