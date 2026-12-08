@@ -9,7 +9,7 @@ ok(await E(()=>ebLoad().l.map(x=>x.s+'|'+x.t).sort().join(';')==='10|TPA aromafl
 await E(()=>{const o=ebLoad();o.l.forEach(x=>x.w=x.s===50?24.5:9.9);o.l.push({s:50,n:0,min:0,t:'Glas pipetflesje',w:60});ebSave(o);ebRender();switchTab('inv');wgFill();$('wgSel').value='0';$('wgTare').dataset.it='';wgCalc()});
 ok(await E(()=>+$('wgTare').value===24.5),'auto per merk: '+await E(()=>$('wgTare').value));
 await E(()=>{const j=ebLoad().l.findIndex(x=>x.t==='Glas pipetflesje');$('wgEb').value=String(j);wgEbPick()});
-ok(await E(()=>+$('wgTare').value===60&&inventory[0].bt==='50|glas pipetflesje'),'gekozen fles onthouden: '+await E(()=>inventory[0].bt));
+ok(await E(()=>+$('wgTare').value===60&&inventory[0].bt===ebLoad().l.find(x=>x.t==='Glas pipetflesje').id),'gekozen fles onthouden: '+await E(()=>inventory[0].bt));
 await E(()=>{$('wgTare').dataset.it='';$('wgTare').value='';wgCalc()});
 ok(await E(()=>+$('wgTare').value===60),'onthouden fles komt terug');
 // liquids: shortfill 60 ml met type
@@ -19,7 +19,7 @@ ok(await E(()=>+$('lwTare').value===18.2),'tarra auto op grootte 60: '+await E((
 await E(()=>{$('lwSel').value='1';$('lwTare').dataset.k='';v69WlCalc()});
 ok(await E(()=>$('lwTare').value===''||+$('lwTare').value===0),'twee types van 30 ml: niet gokken: '+await E(()=>$('lwTare').value));
 await E(()=>{const j=ebLoad().l.findIndex(x=>x.t==='Chubby Gorilla Unicorn V3');$('lwEb').value=String(j);lwEbPick()});
-ok(await E(()=>+$('lwTare').value===11.4&&liquids[1].bt==='30|chubby gorilla unicorn v3'),'liquid onthoudt type');
+ok(await E(()=>+$('lwTare').value===11.4&&liquids[1].bt===ebLoad().l.find(x=>x.t==='Chubby Gorilla Unicorn V3').id),'liquid onthoudt type');
 await E(()=>{$('lwSel').value='0';v69WlCalc();$('lwSel').value='1';$('lwTare').dataset.k='';v69WlCalc()});
 ok(await E(()=>+$('lwTare').value===11.4),'terug naar liquid met gekozen type');
 await E(()=>{$('lwG').value='25';v69WlCalc()});

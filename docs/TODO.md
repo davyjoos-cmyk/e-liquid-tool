@@ -41,12 +41,12 @@
 - [x] **Gemini: compatibiliteitscontrole** (past deze coil of pod op dit toestel?), als aanvulling op de modelnaam-koppeling.
 
 ## Fleslijst: vaste nummers (gepland)
-- [ ] Elke rij in Lege flessen krijgt een vast id; liquids (`bt`), aroma's (`bt`) en opmetingen (`eb`) koppelen daaraan in plaats van aan "grootte|typenaam". Typenamen mogen dan vrij gewijzigd worden.
-- [ ] Bestaande koppelingen (tekstsleutels) eenmalig omzetten naar id's, zonder gegevens te verliezen.
-- [ ] Zelfcontrole: waarschuw voor liquids/aroma's/opmetingen met een fles die niet meer bestaat, met knop om te herstellen of te wissen.
-- [ ] Hulpje om bestaande liquids en aroma's in één keer aan een fles-type te koppelen (voorstel per grootte of merk).
-- [ ] Bestaande opmetingen koppelen aan een fles met dezelfde naam of afmeting.
-- [ ] Tarra op één plek (de fles) in plaats van bij aroma, liquid en fleslijst.
+- [x] Elke rij in Lege flessen krijgt een vast id; liquids (`bt`), aroma's (`bt`) en opmetingen (`eb`) koppelen daaraan in plaats van aan "grootte|typenaam". Typenamen mogen dan vrij gewijzigd worden.
+- [x] Bestaande koppelingen (tekstsleutels) eenmalig omzetten naar id's, zonder gegevens te verliezen.
+- [x] Zelfcontrole: waarschuw voor liquids/aroma's/opmetingen met een fles die niet meer bestaat, met knop om te herstellen of te wissen.
+- [x] Hulpje om bestaande liquids en aroma's in één keer aan een fles-type te koppelen (voorstel per grootte of merk).
+- [x] Bestaande opmetingen koppelen aan een fles met dezelfde naam of afmeting.
+- [x] Tarra op één plek (de fles) in plaats van bij aroma, liquid en fleslijst.
 - [ ] Testen met echte flessen en weegschaal op de telefoon.
 
 ## Algemeen (gepland)

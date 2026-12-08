@@ -2,19 +2,20 @@ const {chromium}=require('/opt/npm-tools/node_modules/playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
 const errs=[];const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1800);const E=f=>p.evaluate(f);
+const K=(t,sz)=>ebLoad().l.find(x=>x.t===t&&(!sz||x.s===sz)).id;
 const SEED=()=>{ebSave({l:[{s:30,n:3,min:1,t:'Chubby Gorilla Unicorn V3',w:11.4},{s:30,n:2,min:1,t:'Glas druppelflesje',w:25},{s:60,n:2,min:1,t:'Shortfill-fles (kegeldop)',w:18.2},{s:10,n:0,min:0,t:'Capella aromafles',w:9.9,nw:1}]});ebRender();lmEbFill();invBtFill()};
 await E(SEED);
 // --- 2: type kiezen bij toevoegen liquid
 ok(await E(()=>!!$('lmEb')&&$('lmEb').options.length===4),'lmEb zonder aromafles: '+await E(()=>$('lmEb').options.length));
 await E(()=>{$('lmB').value='60';lmEbAuto()});
-ok(await E(()=>$('lmEb').value==='60|shortfill-fles (kegeldop)'),'auto bij unieke maat 60: '+await E(()=>$('lmEb').value));
+ok(await E(()=>$('lmEb').value===ebLoad().l.find(x=>x.t==='Shortfill-fles (kegeldop)').id),'auto bij unieke maat 60: '+await E(()=>$('lmEb').value));
 await E(()=>{$('lmB').value='30';$('lmEb').value='';lmEbAuto()});
 ok(await E(()=>$('lmEb').value===''),'niet gokken bij 2 types van 30');
-await E(()=>{$('lmEb').value='30|glas druppelflesje';lmEbPick()});
+await E(()=>{$('lmEb').value=ebLoad().l.find(x=>x.t==='Glas druppelflesje').id;lmEbPick()});
 ok(await E(()=>$('lmB').value==='30'),'grootte volgt type');
 // liquid toevoegen met type
-await E(()=>{liquids.length=0;$('lmName').value='Test Longfill';$('lmMl').value='20';$('lmV').value='20';$('lmNic').value='0';lmEbFill();$('lmEb').value='30|glas druppelflesje';$('lmB').value='30';lmAdd()});
-ok(await E(()=>liquids.length===1&&liquids[0].bt==='30|glas druppelflesje'),'bt opgeslagen: '+await E(()=>JSON.stringify(liquids[0]&&liquids[0].bt)));
+await E(()=>{liquids.length=0;$('lmName').value='Test Longfill';$('lmMl').value='20';$('lmV').value='20';$('lmNic').value='0';lmEbFill();$('lmEb').value=ebLoad().l.find(x=>x.t==='Glas druppelflesje').id;$('lmB').value='30';lmAdd()});
+ok(await E(()=>liquids.length===1&&liquids[0].bt===ebLoad().l.find(x=>x.t==='Glas druppelflesje').id),'bt opgeslagen: '+await E(()=>JSON.stringify(liquids[0]&&liquids[0].bt)));
 // --- 3: aftrekken op type
 ok(await E(()=>{const o=ebLoad();return o.l[1].n===1&&o.l[0].n===3}),'glas -1, gorilla ongemoeid: '+await E(()=>JSON.stringify(ebLoad().l.map(x=>x.n))));
 await E(()=>{const l={bottle:30,ml:30};ebUsed(l)});
@@ -24,19 +25,19 @@ await E(()=>{ebUsed({bottle:60,ml:50})});
 ok(await E(()=>ebLoad().l[2].n===1),'unieke maat 60 -1');
 // --- 2: liquid bewerken
 await E(()=>{switchTab('liq');renderLiquids();LE.open=liquids[0].id;renderLiquids()});
-ok(await E(()=>!!$('leEb')&&$('leEb').value==='30|glas druppelflesje'),'edit-paneel toont type: '+await E(()=>$('leEb')&&$('leEb').value));
-await E(()=>{$('leEb').value='30|chubby gorilla unicorn v3';leSave(0)});
-ok(await E(()=>liquids[0].bt==='30|chubby gorilla unicorn v3'),'type bewerkt');
+ok(await E(()=>!!$('leEb')&&$('leEb').value===ebLoad().l.find(x=>x.t==='Glas druppelflesje').id),'edit-paneel toont type: '+await E(()=>$('leEb')&&$('leEb').value));
+await E(()=>{$('leEb').value=ebLoad().l.find(x=>x.t==='Chubby Gorilla Unicorn V3').id;leSave(0)});
+ok(await E(()=>liquids[0].bt===ebLoad().l.find(x=>x.t==='Chubby Gorilla Unicorn V3').id),'type bewerkt');
 await E(()=>{LE.open=liquids[0].id;renderLiquids();$('leEb').value='';leSave(0)});
 ok(await E(()=>liquids[0].bt===undefined),'type gewist');
 // --- 2: aroma toevoegen/bewerken
-await E(()=>{inventory.length=0;switchTab('inv');$('invName').value='Capella - Mango';$('invSize').value='10';invBtFill();$('invBt').value='10|capella aromafles';addInv()});
-ok(await E(()=>inventory.length===1&&inventory[0].bt==='10|capella aromafles'),'aroma bt via toevoegen: '+await E(()=>JSON.stringify(inventory[0])));
-await E(()=>setInvF(0,'bt','30|glas druppelflesje'));ok(await E(()=>inventory[0].bt==='30|glas druppelflesje'),'aroma bt via setInvF');
+await E(()=>{inventory.length=0;switchTab('inv');$('invName').value='Capella - Mango';$('invSize').value='10';invBtFill();$('invBt').value=ebLoad().l.find(x=>x.t==='Capella aromafles').id;addInv()});
+ok(await E(()=>inventory.length===1&&inventory[0].bt===ebLoad().l.find(x=>x.t==='Capella aromafles').id),'aroma bt via toevoegen: '+await E(()=>JSON.stringify(inventory[0])));
+await E(()=>setInvF(0,'bt',ebLoad().l.find(x=>x.t==='Glas druppelflesje').id));ok(await E(()=>inventory[0].bt===ebLoad().l.find(x=>x.t==='Glas druppelflesje').id),'aroma bt via setInvF');
 await E(()=>setInvF(0,'bt',''));ok(await E(()=>inventory[0].bt===undefined),'aroma bt gewist');
 // --- 1: geometrie gekoppeld aan fleslijst
 await E(()=>{bottles.length=0;switchTab('calc');ebFill();const j=ebLoad().l.findIndex(x=>x.t==='Chubby Gorilla Unicorn V3');$('fEb').value=String(j);ebPick();$('fName').value='Unicorn 60';$('fC').value='95';$('fW').value='1';$('fB').value='4';$('fMax').value='60';fSave()});
-ok(await E(()=>bottles.length===1&&bottles[0].eb==='30|chubby gorilla unicorn v3'),'meting gekoppeld: '+await E(()=>JSON.stringify(bottles[0])));
+ok(await E(()=>bottles.length===1&&bottles[0].eb===ebLoad().l.find(x=>x.t==='Chubby Gorilla Unicorn V3').id),'meting gekoppeld: '+await E(()=>JSON.stringify(bottles[0])));
 await E(()=>{switchTab('inv');ebRender()});
 ok(await E(()=>/Ø 30,2 mm/.test($('ebBox').textContent)&&/wand 1/.test($('ebBox').textContent)),'geometrie zichtbaar: '+await E(()=>$('ebBox').textContent.slice(0,200)));
 await E(()=>{$('fC').value='';$('fW').value='';fSave})
