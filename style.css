@@ -213,3 +213,5 @@ nav{box-shadow:0 -1px 0 var(--bd),0 8px 28px rgba(0,0,0,.25)!important}
 .bnt .v{font-weight:700}
 input[type=checkbox],input[type=radio]{width:18px!important;height:18px;flex:none;padding:0;accent-color:var(--ac)}
 .sec-h{font-size:.82rem!important;font-weight:700!important;letter-spacing:.03em!important;text-transform:none!important;color:var(--tx)!important;margin:10px 4px 0!important}
+nav button{justify-content:flex-start}
+nav button i{display:flex;align-items:center;justify-content:center;height:1.5rem;line-height:1;font-size:1.15rem}
