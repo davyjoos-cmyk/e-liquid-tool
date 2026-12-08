@@ -62,3 +62,8 @@
 ## Calculator: foutmeldingen (gepland)
 - [ ] **Ongeldig volume:** bij volume 0, negatief of tekst nu een duidelijke melding "Vul een volume in" tonen, in plaats van stil met standaardwaarden door te rekenen.
 - [ ] **Nicotineshot-sterkte 0:** een eigen melding ("sterkte van de nicotineshot is 0") in plaats van de misleidende "de shot neemt 90% van het volume in".
+
+## Nieuwe ideeën (gepland)
+- [ ] **Flesjes die zich vullen:** in de voorraadlijst bij elk aroma en elke liquid de tekening van het fles-type tonen, gevuld tot het niveau van de resterende ml, met kleur bij "bijna op".
+- [ ] **Herbereken onderweg:** bij het mixen op gewicht, na te veel van een ingrediënt, uitrekenen wat er nu echt in zit (aroma-%, eindsterkte) en de rest (base, nicotineshot) bijstellen voor het doel. Nu bestaat dat alleen achteraf in de Corrector.
+- [ ] **Nicotine per dag:** uit verbruik en sterkte van je liquids het gemiddelde mg per dag berekenen, met weekverloop. Alleen een telling, zonder oordeel.
