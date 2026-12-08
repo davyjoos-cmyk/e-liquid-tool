@@ -30,12 +30,12 @@
 - [x] **Aroma-dekking:** welke smaakfamilies je mist in je collectie.
 - [x] **Dure aroma's:** lijst met de hoogste prijs per ml.
 - [x] (bestond al) **Nicotine-inname per dag** berekend uit verbruik en sterkte.
-- [ ] **Gemini: dubbele aroma's herkennen** ("TPA Cola" / "TPA - Cola"): app maakt prompt, Gemini geeft groepen, gebruiker bevestigt per groep.
-- [ ] **Gemini: namen normaliseren** naar "Merk - Aroma", oude naam als alias bewaard.
-- [ ] **Gemini: merk afleiden uit de naam** bij aroma's en liquids zonder merk ("onbekend" toegestaan).
-- [ ] **Gemini: verkeerd ingedeelde items opsporen** (nicotine, coils, toestellen tussen de aroma's), als aanvulling op de trefwoorden.
-- [ ] **Gemini: smaakprofiel per aroma** (zoet, fris, romig, ...) voor de radar.
+- [x] **Gemini: dubbele aroma's herkennen** ("TPA Cola" / "TPA - Cola"): app maakt prompt, Gemini geeft groepen, gebruiker bevestigt per groep.
+- [x] **Gemini: namen normaliseren** naar "Merk - Aroma", oude naam als alias bewaard.
+- [x] **Gemini: merk afleiden uit de naam** bij aroma's en liquids zonder merk ("onbekend" toegestaan).
+- [x] **Gemini: verkeerd ingedeelde items opsporen** (nicotine, coils, toestellen tussen de aroma's), als aanvulling op de trefwoorden.
+- [x] (bestond al: familie via 'Via Gemini' invullen) **Gemini: smaakprofiel per aroma** (zoet, fris, romig, ...) voor de radar.
   - Opzet voor alle Gemini-punten: prompt kopiëren, antwoord terugplakken als voorstel (nooit direct opslaan), vast JSON-formaat, "onbekend" bij twijfel, berekeningen blijven in de app.
-- [ ] **Gemini: land of oorsprong van het merk** (voor de merkenstatistiek).
-- [ ] **Gemini: productnamen en omschrijvingen vertalen** van Spaanse/Engelse winkels naar Nederlands.
-- [ ] **Gemini: compatibiliteitscontrole** (past deze coil of pod op dit toestel?), als aanvulling op de modelnaam-koppeling.
+- [x] **Gemini: land of oorsprong van het merk** (voor de merkenstatistiek).
+- [x] **Gemini: productnamen en omschrijvingen vertalen** van Spaanse/Engelse winkels naar Nederlands.
+- [x] **Gemini: compatibiliteitscontrole** (past deze coil of pod op dit toestel?), als aanvulling op de modelnaam-koppeling.
