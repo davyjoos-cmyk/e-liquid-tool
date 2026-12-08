@@ -52,8 +52,8 @@
 ## Algemeen (gepland)
 - [x] **Sync van Lege flessen:** `vape_emptybt` (en `vape_bttare`) opnemen in de synchronisatie tussen toestellen, zodat flessen, types en gewichten meekomen.
 - [x] **Back-upherinnering:** melding als er al X dagen geen back-up naar een bestand is gemaakt (de dagelijkse kopieën staan op dezelfde plek als de gegevens en beschermen niet tegen wissen van de opslag). (Bleek al te bestaan: melding op Vandaag/Aandachtspunten bij te oude back-up of veel wijzigingen. Nieuw: lege flessen tellen nu ook als wijziging.)
-- [ ] **Opmaak afmaken:** resterende oude kleuren en emoji's in minder gebruikte schermen aanpassen aan de rustige huisstijl.
-- [ ] **Korte uitleg per onderdeel:** een "wat kan ik hier?"-regel bij de zeldzamer gebruikte onderdelen, zodat schermen sneller vindbaar zijn.
+- [x] **Opmaak afmaken:** resterende oude kleuren en emoji's in minder gebruikte schermen aanpassen aan de rustige huisstijl.
+- [x] **Korte uitleg per onderdeel:** een "wat kan ik hier?"-regel bij de zeldzamer gebruikte onderdelen, zodat schermen sneller vindbaar zijn.
 
 ## Wegen en inventariseren (gepland)
 - [x] **Weeggeschiedenis per aroma:** elke weging bewaren (datum, gewicht, tarra, ml) in plaats van de voorraad te overschrijven. Daarmee echt verbruik per aroma, verwachte "leeg op"-datum en afwijkingen kunnen tonen, en voeden aan "Hoelang reikt je voorraad" en "Geleerde dosering". (Verbruik en leeg-op datum staan in het weegscherm en als tag in de voorraadlijst. Koppeling met 'Geleerde dosering' en 'Hoelang reikt je voorraad' nog niet gedaan.)

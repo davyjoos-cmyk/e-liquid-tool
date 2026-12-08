@@ -215,3 +215,16 @@ input[type=checkbox],input[type=radio]{width:18px!important;height:18px;flex:non
 .sec-h{font-size:.82rem!important;font-weight:700!important;letter-spacing:.03em!important;text-transform:none!important;color:var(--tx)!important;margin:10px 4px 0!important}
 nav button{justify-content:flex-start}
 nav button i{display:flex;align-items:center;justify-content:center;height:1.5rem;line-height:1;font-size:1.15rem}
+
+/* v8.50.4 – laatste restjes van de oude kleuren naar de rustige huisstijl */
+:root{--no:#fb7185}
+a{color:var(--ac)}
+.tg button.fb{background:rgba(74,168,255,.16)!important;color:var(--ac)!important}
+.tg button.salt{background:rgba(74,168,255,.16)!important;color:var(--ac)!important}
+.warn div.i{background:rgba(74,168,255,.1)!important;color:var(--ac)!important;border-color:rgba(74,168,255,.25)!important}
+#ac div.on{background:rgba(74,168,255,.16)!important}
+input:focus,select:focus{border-color:var(--ac)!important;box-shadow:0 0 0 3px rgba(74,168,255,.18)!important}
+.card:hover{border-color:var(--bd)!important}
+.logo,nav button.on,.b1{box-shadow:none!important}
+.ixi{all:unset;cursor:pointer;display:inline-grid;place-items:center;min-width:28px;min-height:28px;margin-left:4px;color:var(--mu);font-size:1rem;vertical-align:middle;border-radius:50%}
+.ixi:active,.ixi:focus-visible{background:var(--in);color:var(--ac)}
