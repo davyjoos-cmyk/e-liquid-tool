@@ -48,3 +48,9 @@
 - [ ] Bestaande opmetingen koppelen aan een fles met dezelfde naam of afmeting.
 - [ ] Tarra op één plek (de fles) in plaats van bij aroma, liquid en fleslijst.
 - [ ] Testen met echte flessen en weegschaal op de telefoon.
+
+## Algemeen (gepland)
+- [ ] **Sync van Lege flessen:** `vape_emptybt` (en `vape_bttare`) opnemen in de synchronisatie tussen toestellen, zodat flessen, types en gewichten meekomen.
+- [ ] **Back-upherinnering:** melding als er al X dagen geen back-up naar een bestand is gemaakt (de dagelijkse kopieën staan op dezelfde plek als de gegevens en beschermen niet tegen wissen van de opslag).
+- [ ] **Opmaak afmaken:** resterende oude kleuren en emoji's in minder gebruikte schermen aanpassen aan de rustige huisstijl.
+- [ ] **Korte uitleg per onderdeel:** een "wat kan ik hier?"-regel bij de zeldzamer gebruikte onderdelen, zodat schermen sneller vindbaar zijn.
