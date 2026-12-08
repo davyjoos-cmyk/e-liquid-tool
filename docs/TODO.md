@@ -103,3 +103,6 @@
 - [ ] **Snel-correctie in de lijst:** een tik op het voorraadgetal om het meteen te corrigeren.
 - [ ] **Voorraadtotalen per merk:** hoeveel ml en euro je per merk in huis hebt. (Eerst nakijken tegen de bestaande merkstatistiek.)
 - [ ] **Samenvatting voor de verzekering:** een nette lijst van je spullen met waarde.
+
+## Nieuwe ideeën 7 (gepland)
+- [ ] **Meer-dan-één-fles-mix:** één recept verdelen over twee of meer flessen met precies dezelfde verhouding.
