@@ -6,15 +6,15 @@
 - [x] **Dubbele aroma's opsporen** (bv. "TPA Cola" en "TPA - Cola") met voorstel om samen te voegen.
 - [ ] **Alle prijzen in één keer zoeken** (alleen APK), met voortgangsbalk en pauze tussen de winkels.
 - [x] **Filter op oude prijzen:** aroma's met een prijs ouder dan 90 dagen.
-- [ ] **Foutenlogboek aanvullen:** opslaan, laden en importeren loggen nu niets bij stille fouten.
-- [ ] **Voorstel bij aanmaken:** naam en merk uit het enige aroma meteen invullen bij een nieuwe liquid.
+- [x] **Foutenlogboek aanvullen:** opslaan, laden en importeren loggen nu niets bij stille fouten. (Gedaan voor opslaan en laden; importeren en overige stille fouten nog niet.)
+- [x] **Voorstel bij aanmaken:** naam en merk uit het enige aroma meteen invullen bij een nieuwe liquid.
 - [x] (bestond al) **Voorraadwaarschuwing per recept:** tonen welk aroma tekortkomt vóór het mixen.
 - [x] (bestond al) **Recept schalen:** een recept met één tik omrekenen naar een andere hoeveelheid, met waarschuwing bij te weinig aroma.
 - [x] (bestond al) **Recept-versies:** aangepast recept bewaren als nieuwe versie, met vergelijking naast het origineel.
 - [x] **Voorraadwaarde:** totaalbedrag in euro van alles wat in huis is.
 - [ ] **Kosten per dag vergeleken met vorige maand**, voor pods en coils.
 - [ ] **Recept uit een bestaande liquid afleiden:** een gekochte liquid ingeven en een aroma-mix voorgesteld krijgen die erop lijkt.
-- [ ] **Favoriete combinaties:** aroma's die je vaak samen gebruikt, met een snelle "voeg toe"-knop.
+- [x] **Favoriete combinaties:** aroma's die je vaak samen gebruikt, met een snelle "voeg toe"-knop.
 - [ ] **Mengtimer:** timer na het shaken en voor het steepen, per recept in te stellen.
 - [ ] **Toelichting bij het aroma:** eigen opmerking zichtbaar in de receptenlijst.
 - [x] (bestond al) **Voorraadtelling:** lijst om de werkelijke voorraad af te vinken en verschillen te corrigeren.
