@@ -25,7 +25,7 @@ ok(await E(()=>+$('lwTare').value===11.4),'terug naar liquid met gekozen type');
 await E(()=>{$('lwG').value='25';v69WlCalc()});
 ok(await E(()=>/Inhoud/.test($('lwOut').textContent)),'inhoud berekend');
 // big shot-tekening
-await E(()=>{ebSave({l:[{s:250,n:1,min:1,t:'Nom Bongo Big Shot',w:48},{s:200,n:1,min:1,t:'Big Shot-fles (puntdop)',w:41},{s:60,n:1,min:1,t:'Chubby Gorilla Unicorn V3',w:16}]});ebRender()});
+await E(()=>{ebSave({l:[{s:250,n:1,min:1,t:'Nom Bongo Neo Shot',w:48},{s:200,n:1,min:1,t:'Big Shot-fles (puntdop)',w:41},{s:60,n:1,min:1,t:'Chubby Gorilla Unicorn V3',w:16}]});ebRender()});
 ok(await E(()=>ebLoad().l.map(x=>ebStyle(x.t)).join()==='bigshot,bigshot,unicorn'),'stijl bigshot');
 ok(await E(()=>$('ebBox').querySelectorAll('svg').length===3&&$('ebBox').querySelectorAll('svg')[0].innerHTML!==$('ebBox').querySelectorAll('svg')[2].innerHTML),'bigshot tekening verschilt');
 ok(await E(()=>/Big Shot-fles/.test($('ebTypes').innerHTML)),'type in lijst');
