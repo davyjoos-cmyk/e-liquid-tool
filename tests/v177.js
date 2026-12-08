@@ -25,5 +25,14 @@ ok(await E(()=>['unicorn','stubby','kegel','slank','glas','unicorn'].join()===eb
 ok(await E(()=>new Set([...$('ebBox').querySelectorAll('svg')].map(s=>s.innerHTML)).size>=5),'tekeningen verschillen');
 await E(()=>{switchTab('calc');$('fEb').value='0';ebPick()});
 ok(await E(()=>!!$('ebPic').querySelector('svg')&&/9,1 g/.test($('ebPic').textContent)),'tekening bij het wegen');
+
+// typische 10 ml-flesjes
+await E(()=>{ebSave({l:[{s:10,n:4,min:2},{s:30,n:1,min:1}]});ebRender();ebTyp10()});
+ok(await E(()=>ebLoad().l.filter(x=>x.s===10).length===4),'3 typische 10 ml erbij: '+await E(()=>ebLoad().l.filter(x=>x.s===10).length));
+ok(await E(()=>ebLoad().l.find(x=>x.s===10&&!x.t).n===4),'bestaande 10 ml blijft');
+await E(()=>ebTyp10());
+ok(await E(()=>ebLoad().l.filter(x=>x.s===10).length===4),'niet dubbel toevoegen');
+ok(await E(()=>ebLoad().l.filter(x=>x.s===10&&x.t).every(x=>x.n===0)),'nieuwe flesjes starten op 0');
+ok(await E(()=>{const t=ebLoad().l.filter(x=>x.s===10&&x.t).map(x=>ebStyle(x.t));return t.includes('unicorn')&&t.includes('glas')&&t.includes('slank')}),'10 ml krijgen elk een eigen vorm');
 ok(errs.length===0,'fouten '+errs.join('|'));
 console.log('v177:',bad?'FAILS '+bad:'NO ERRORS');await b.close()})();
