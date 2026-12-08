@@ -71,3 +71,11 @@
 ## Nieuwe ideeën 2 (gepland)
 - [ ] **Restjes opmaken:** bij een bijna leeg aroma recepten voorstellen die precies die resterende hoeveelheid gebruiken, zodat je het laatste restje niet half aanvult.
 - [ ] **Echt verbruik uit je wegingen:** de weeggeschiedenis gebruiken voor "Geleerde dosering" en "Hoelang reikt je voorraad", in plaats van schattingen.
+
+## Nieuwe ideeën 3 (gepland)
+- [ ] **Recept-DNA:** een vingerafdruk per recept (familie, zoet/fris, totaal aroma-%) om recepten op gelijkenis te zoeken.
+- [ ] **"Wat als"-schuifbalk:** een aroma-% slepen en live zien hoe radar, kosten en nicotine veranderen.
+- [ ] **Smaak-evenwichtscheck:** melding als er bv. drie dominante romige aroma's in zitten en niets fris.
+- [ ] **Standaard-basis per recept:** onthouden welke VG/PG-basis je voor dit recept gebruikt.
+- [ ] **Gift-bijhouder:** liquids die je weggeeft, met aan wie en wanneer.
+- [ ] **Seizoenstips uit je eigen data:** welke recepten je bij koud weer vaker pakt. (Het bestaande seizoensoverzicht telt alleen per smaak; dit zou aanbevelingen geven.)
