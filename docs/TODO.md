@@ -4,7 +4,7 @@
 - [x] **Prijsdalers-lijst:** kaart met aroma's waarvan de laatste prijs lager is dan de vorige, gesorteerd op procentueel verschil (geen meldingen).
 - [x] **Zoeken in alle tabs:** één zoekbalk over aroma's, liquids en recepten, met tikken om naar het resultaat te springen.
 - [x] **Dubbele aroma's opsporen** (bv. "TPA Cola" en "TPA - Cola") met voorstel om samen te voegen.
-- [ ] **Alle prijzen in één keer zoeken** (alleen APK), met voortgangsbalk en pauze tussen de winkels.
+- [x] **Alle prijzen in één keer zoeken** (alleen APK), met voortgangsbalk en pauze tussen de winkels.
 - [x] **Filter op oude prijzen:** aroma's met een prijs ouder dan 90 dagen.
 - [x] **Foutenlogboek aanvullen:** opslaan, laden en importeren loggen nu niets bij stille fouten. (Gedaan voor opslaan en laden; importeren en overige stille fouten nog niet.)
 - [x] **Voorstel bij aanmaken:** naam en merk uit het enige aroma meteen invullen bij een nieuwe liquid.
