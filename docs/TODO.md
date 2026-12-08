@@ -67,3 +67,7 @@
 - [x] **Flesjes die zich vullen:** in de voorraadlijst bij elk aroma en elke liquid de tekening van het fles-type tonen, gevuld tot het niveau van de resterende ml, met kleur bij "bijna op".
 - [x] **Herbereken onderweg:** bij het mixen op gewicht, na te veel van een ingrediënt, uitrekenen wat er nu echt in zit (aroma-%, eindsterkte) en de rest (base, nicotineshot) bijstellen voor het doel. Nu bestaat dat alleen achteraf in de Corrector.
 - [x] **Nicotine per dag:** uit verbruik en sterkte van je liquids het gemiddelde mg per dag berekenen, met weekverloop. Alleen een telling, zonder oordeel.
+
+## Nieuwe ideeën 2 (gepland)
+- [ ] **Restjes opmaken:** bij een bijna leeg aroma recepten voorstellen die precies die resterende hoeveelheid gebruiken, zodat je het laatste restje niet half aanvult.
+- [ ] **Echt verbruik uit je wegingen:** de weeggeschiedenis gebruiken voor "Geleerde dosering" en "Hoelang reikt je voorraad", in plaats van schattingen.
