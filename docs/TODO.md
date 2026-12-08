@@ -8,28 +8,28 @@
 - [x] **Filter op oude prijzen:** aroma's met een prijs ouder dan 90 dagen.
 - [ ] **Foutenlogboek aanvullen:** opslaan, laden en importeren loggen nu niets bij stille fouten.
 - [ ] **Voorstel bij aanmaken:** naam en merk uit het enige aroma meteen invullen bij een nieuwe liquid.
-- [ ] **Voorraadwaarschuwing per recept:** tonen welk aroma tekortkomt vóór het mixen.
-- [ ] **Recept schalen:** een recept met één tik omrekenen naar een andere hoeveelheid, met waarschuwing bij te weinig aroma.
-- [ ] **Recept-versies:** aangepast recept bewaren als nieuwe versie, met vergelijking naast het origineel.
+- [x] (bestond al) **Voorraadwaarschuwing per recept:** tonen welk aroma tekortkomt vóór het mixen.
+- [x] (bestond al) **Recept schalen:** een recept met één tik omrekenen naar een andere hoeveelheid, met waarschuwing bij te weinig aroma.
+- [x] (bestond al) **Recept-versies:** aangepast recept bewaren als nieuwe versie, met vergelijking naast het origineel.
 - [x] **Voorraadwaarde:** totaalbedrag in euro van alles wat in huis is.
 - [ ] **Kosten per dag vergeleken met vorige maand**, voor pods en coils.
 - [ ] **Recept uit een bestaande liquid afleiden:** een gekochte liquid ingeven en een aroma-mix voorgesteld krijgen die erop lijkt.
 - [ ] **Favoriete combinaties:** aroma's die je vaak samen gebruikt, met een snelle "voeg toe"-knop.
 - [ ] **Mengtimer:** timer na het shaken en voor het steepen, per recept in te stellen.
 - [ ] **Toelichting bij het aroma:** eigen opmerking zichtbaar in de receptenlijst.
-- [ ] **Voorraadtelling:** lijst om de werkelijke voorraad af te vinken en verschillen te corrigeren.
-- [ ] **Verbruik per aroma:** welke je het meest gebruikt en welke al maanden onaangeroerd staan.
+- [x] (bestond al) **Voorraadtelling:** lijst om de werkelijke voorraad af te vinken en verschillen te corrigeren.
+- [x] **Verbruik per aroma:** welke je het meest gebruikt en welke al maanden onaangeroerd staan.
 - [ ] **Coil-levensduur:** per toestel bijhouden hoeveel ml door een coil ging, met waarschuwing.
 - [ ] **Vergelijking met je vorige favoriet:** wat is er anders aan een nieuwe liquid?
-- [ ] **Shortfill-hulp:** direct uitrekenen hoeveel ml nicotine je aan een shortfill toevoegt.
-- [ ] **Statistiek per merk:** hoeveel je uitgaf en hoeveel je gebruikte.
+- [x] (bestond al) **Shortfill-hulp:** direct uitrekenen hoeveel ml nicotine je aan een shortfill toevoegt.
+- [x] **Statistiek per merk:** hoeveel je uitgaf en hoeveel je gebruikte.
 - [ ] **Recepten groeperen in mappen** (zomer, desserts, tabak).
-- [ ] **Seizoensoverzicht:** welke smaken je in de zomer of winter het meest gebruikt.
+- [x] **Seizoensoverzicht:** welke smaken je in de zomer of winter het meest gebruikt.
 - [x] **Controle op onlogische waarden:** bv. voorraad -5 ml of een percentage boven 100.
-- [ ] **Gewicht van de lege fles** invoeren, zodat de app het netto gewicht kent.
-- [ ] **Aroma-dekking:** welke smaakfamilies je mist in je collectie.
-- [ ] **Dure aroma's:** lijst met de hoogste prijs per ml.
-- [ ] **Nicotine-inname per dag** berekend uit verbruik en sterkte.
+- [x] (bestond al) **Gewicht van de lege fles** invoeren, zodat de app het netto gewicht kent.
+- [x] **Aroma-dekking:** welke smaakfamilies je mist in je collectie.
+- [x] **Dure aroma's:** lijst met de hoogste prijs per ml.
+- [x] (bestond al) **Nicotine-inname per dag** berekend uit verbruik en sterkte.
 - [ ] **Gemini: dubbele aroma's herkennen** ("TPA Cola" / "TPA - Cola"): app maakt prompt, Gemini geeft groepen, gebruiker bevestigt per groep.
 - [ ] **Gemini: namen normaliseren** naar "Merk - Aroma", oude naam als alias bewaard.
 - [ ] **Gemini: merk afleiden uit de naam** bij aroma's en liquids zonder merk ("onbekend" toegestaan).
