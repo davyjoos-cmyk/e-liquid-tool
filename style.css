@@ -211,3 +211,5 @@ nav{box-shadow:0 -1px 0 var(--bd),0 8px 28px rgba(0,0,0,.25)!important}
 .bnt{border-radius:14px;background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none;border-left:3px solid var(--t)}
 .bnt .k{color:var(--mu);font-weight:700;letter-spacing:.06em}
 .bnt .v{font-weight:700}
+input[type=checkbox],input[type=radio]{width:18px!important;height:18px;flex:none;padding:0;accent-color:var(--ac)}
+.sec-h{font-size:.82rem!important;font-weight:700!important;letter-spacing:.03em!important;text-transform:none!important;color:var(--tx)!important;margin:10px 4px 0!important}
