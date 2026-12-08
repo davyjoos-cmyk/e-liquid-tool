@@ -56,8 +56,8 @@
 - [ ] **Korte uitleg per onderdeel:** een "wat kan ik hier?"-regel bij de zeldzamer gebruikte onderdelen, zodat schermen sneller vindbaar zijn.
 
 ## Wegen en inventariseren (gepland)
-- [ ] **Weeggeschiedenis per aroma:** elke weging bewaren (datum, gewicht, tarra, ml) in plaats van de voorraad te overschrijven. Daarmee echt verbruik per aroma, verwachte "leeg op"-datum en afwijkingen kunnen tonen, en voeden aan "Hoelang reikt je voorraad" en "Geleerde dosering".
-- [ ] **Inventarisronde met de weegschaal:** aroma's één voor één afgaan (tarra via fles-type ingevuld), gewicht typen, automatisch naar het volgende; aan het eind overzicht "app dacht X ml, gewogen Y ml" en alles in één keer toepassen. Bouwt voort op de weeggeschiedenis.
+- [x] **Weeggeschiedenis per aroma:** elke weging bewaren (datum, gewicht, tarra, ml) in plaats van de voorraad te overschrijven. Daarmee echt verbruik per aroma, verwachte "leeg op"-datum en afwijkingen kunnen tonen, en voeden aan "Hoelang reikt je voorraad" en "Geleerde dosering". (Verbruik en leeg-op datum staan in het weegscherm en als tag in de voorraadlijst. Koppeling met 'Geleerde dosering' en 'Hoelang reikt je voorraad' nog niet gedaan.)
+- [x] **Inventarisronde met de weegschaal:** aroma's één voor één afgaan (tarra via fles-type ingevuld), gewicht typen, automatisch naar het volgende; aan het eind overzicht "app dacht X ml, gewogen Y ml" en alles in één keer toepassen. Bouwt voort op de weeggeschiedenis.
 
 ## Calculator: foutmeldingen (gepland)
 - [x] **Ongeldig volume:** bij volume 0, negatief of tekst nu een duidelijke melding "Vul een volume in" tonen, in plaats van stil met standaardwaarden door te rekenen.
