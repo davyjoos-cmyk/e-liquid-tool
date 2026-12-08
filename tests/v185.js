@@ -1,0 +1,40 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const errs=[];const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1800);const E=f=>p.evaluate(f);
+const now=Date.now();
+await E(()=>{inventory.length=0;inventory.push({id:1,name:'Capella - Mango',ml:5,size:10,price:2,brand:'Capella'},{id:2,name:'TPA - Vanilla',ml:20,size:30,price:6,brand:'TPA'},{id:3,name:'Inawera - Cola',ml:8,size:10,price:3,brand:'Inawera'});
+ log.length=0;const d=86400000,t=Date.now();
+ log.push({t:t-1*d,ml:100,cost:1,r:{name:'A',flavors:[{name:'TPA - Vanilla',pct:5}]}},{t:t-30*d,ml:50,cost:1,r:{name:'B',flavors:[{name:'Capella - Mango',pct:2}]}});
+ IVS='idx';switchTab('inv');renderInventory()});
+const order=()=>E(()=>[...document.querySelectorAll('#inv > .it')].sort((a,b)=>(+a.style.order||0)-(+b.style.order||0)).map(e=>inventory[+e.id.slice(4)].name));
+ok(await E(()=>!!document.querySelector('#ivS')),'sorteerkeuze aanwezig');
+await E(()=>ivSet('use'));let o=await order();
+ok(o.join('|')==='TPA - Vanilla|Capella - Mango|Inawera - Cola','meest gebruikt: '+o.join('|'));
+await E(()=>ivSet('idle'));o=await order();
+ok(o[0]==='Inawera - Cola'&&o[1]==='Capella - Mango'&&o[2]==='TPA - Vanilla','langst niet gebruikt (nooit gebruikt eerst): '+o.join('|'));
+await E(()=>ivSet('low'));o=await order();ok(o.join('|')==='Capella - Mango|Inawera - Cola|TPA - Vanilla','laagste voorraad: '+o.join('|'));
+await E(()=>ivSet('name'));o=await order();ok(o.join('|')==='Capella - Mango|Inawera - Cola|TPA - Vanilla','op naam: '+o.join('|'));
+await E(()=>ivSet('idx'));
+ok(await E(()=>[...document.querySelectorAll('#inv > .it')].every(e=>e.style.order==='')&&$('inv').style.display===''),'terug naar standaardvolgorde zet niets meer vast');
+await E(()=>{ivSet('use');renderInventory();renderInventory()});
+ok(await E(()=>document.querySelectorAll('#ivS').length===1),'maar één sorteerkeuze na hertekenen');
+await E(()=>{localStorage.removeItem('vape_invsort')});
+// tarra-herinnering
+await E(()=>{ivSet('idx');switchTab('inv');wgFill();$('wgSel').value='0';wgCalc()});
+ok(await E(()=>/nog geen tarra bekend/.test($('wgOut').textContent)),'tarra-herinnering vóór het wegen: '+await E(()=>$('wgOut').textContent.slice(0,120)));
+await E(()=>{inventory[0].tare=12;$('wgTare').dataset.it='';wgCalc()});
+ok(await E(()=>!/nog geen tarra bekend/.test($('wgOut').textContent)),'geen herinnering als tarra bekend is');
+// merk met ml
+await E(()=>{switchTab('insights');ciRender()});
+ok(await E(()=>/Capella[^]*1 aroma's · 5 ml/.test($('ciOut').textContent)),'merk toont ml: '+await E(()=>$('ciOut').textContent.slice(0,200)));
+// inboedeloverzicht
+await E(()=>{liquids.length=0;liquids.push({id:11,name:'Bombo',ml:30,vg:70,nic:3,flavors:[],date:today(),brand:'Eigen'});switchTab('inv');viMake()});
+const t=await E(()=>$('viTxt').value);
+ok(/AROMA'S: 3 stuks, 33 ml/.test(t),'aroma-regel: '+t.split('\n')[2]);
+ok(/TPA - Vanilla[^\n]*20 ml[^\n]*€4,00/.test(t),'waarde TPA 20/30*6=4: '+t);
+ok(/LIQUIDS: 1 stuks/.test(t)&&/Bombo/.test(t),'liquids in overzicht');
+ok(await E(()=>$('viTxt').style.display==='block'&&$('viAct').style.display==='flex'),'tekstvak en knoppen zichtbaar');
+ok(await E(()=>!!document.querySelector('#viCard .ixi')),'ⓘ bij inboedeloverzicht');
+ok(errs.length===0,'geen JS-fouten '+errs.join('|'));
+console.log(bad?'FAILS '+bad:'OK');await b.close();process.exit(bad?1:0)})();

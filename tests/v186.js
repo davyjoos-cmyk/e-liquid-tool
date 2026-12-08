@@ -1,0 +1,47 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const errs=[];const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1800);const E=f=>p.evaluate(f);
+await E(()=>{const d=86400000,t=Date.now();
+ inventory.length=0;inventory.push({id:1,name:'Capella - Mango',ml:4,size:10,price:2},{id:2,name:'TPA - Vanilla',ml:50,size:50,price:6},{id:3,name:'FA - Cream',ml:30,size:30,price:5});
+ saved.length=0;saved.push({name:'Mango Cream',targetMl:60,targetNic:3,targetVg:70,flavors:[{name:'Capella - Mango',pct:5},{name:'FA - Cream',pct:3}],blend:[]},{name:'Vanilla',targetMl:60,targetNic:3,targetVg:70,flavors:[{name:'TPA - Vanilla',pct:6}],blend:[]});
+ OPM.max=10;switchTab('inv');opmRender();evRender()});
+ok(await E(()=>/Plan voor al je restjes/.test($('opmBox').textContent)),'plan aanwezig');
+const plan=await E(()=>opmPlan());
+ok(plan.plan.length===1&&plan.plan[0].r.name==='Mango Cream'&&plan.plan[0].b.V===80,'plan: 1 batch Mango Cream 80 ml: '+JSON.stringify(plan.plan.map(x=>[x.r.name,x.b.V])));
+ok(plan.left.length===0,'daarna geen restje meer');
+ok(await E(()=>/Batch 1: Mango Cream/.test($('opmBox').textContent)&&/80 ml/.test($('opmBox').textContent)),'tekst plan');
+ok(await E(()=>/Capella - Mango[^]*100% van het restje/.test($('opmBox').textContent)),'per restje: 100%: '+await E(()=>$('opmBox').textContent.slice(0,400)));
+await E(()=>{const b=[...document.querySelectorAll('#opmBox button')].find(x=>/Laden/.test(x.textContent));b.click()});
+ok(await E(()=>$('targetMl').value==='80'&&$('recipeName').value==='Mango Cream'),'laden zet recept en volume: '+await E(()=>$('targetMl').value));
+await E(()=>{switchTab('inv');opmSet(5)});
+ok(await E(()=>OPM.max===5&&/Capella/.test($('opmBox').textContent)),'grens 5 ml houdt 4 ml-restje');
+await E(()=>{inventory[0].ml=0.1;opmRender()});
+ok(await E(()=>/Geen restjes/.test($('opmBox').textContent)),'te klein restje telt niet mee');
+await E(()=>{OPM.max=10;inventory[0].ml=4;saved.splice(0,1);opmRender()});
+ok(await E(()=>/Geen opgeslagen recept dat dit restje/.test($('opmBox').textContent)&&/geen batch van minstens 5 ml/.test($('opmBox').textContent)),'geen recept: nette melding');
+// echt verbruik
+await E(()=>{const d=86400000,t=Date.now();inventory[1].wh=[{t:t-20*d,g:0,tare:0,ml:10},{t:t,g:0,tare:0,ml:6}];inventory[1].ml=6;
+ log.length=0;log.push({t:t-10*d,ml:100,cost:1,r:{name:'V',flavors:[{name:'TPA - Vanilla',pct:2}]}});
+ liquids.length=0;liquids.push({id:11,name:'Bombo',ml:35,vg:70,nic:3,flavors:[],date:today(),wh:[{t:t-10*d,g:0,tare:0,ml:40},{t:t,g:0,tare:0,ml:35}]});
+ price.day=3;switchTab('insights');evRender()});
+const t=await E(()=>$('evBox').textContent);
+ok(Math.abs(await E(()=>evDay())-.5)<1e-6,'gemeten dagverbruik 0,5: '+await E(()=>evDay()));
+ok(/0,5 ml per dag/.test(t)&&/reikt dan ca\. 70 dagen/.test(t),'liquidregel: '+t.slice(0,200));
+ok(/TPA - Vanilla[^]*6 ml\/mnd/.test(t),'aroma 0,2/dag = 6 ml/mnd: '+t);
+ok(/gewogen −4 ml, logboek −2 ml → ca\. 2 ml niet in het logboek/.test(t),'verschil logboek: '+t);
+ok(/Gebruik gemeten waarde/.test(t),'knop gemeten waarde');
+await E(()=>evApply());
+ok(await E(()=>price.day===0.5&&+$('pDay').value===0.5),'evApply zet instelling');
+ok(await E(()=>/\(komt overeen\)/.test($('evBox').textContent)),'na toepassen komt overeen');
+// verouderde wegingen tellen niet mee voor dagverbruik
+await E(()=>{liquids[0].wh=[{t:Date.now()-200*864e5,g:0,tare:0,ml:40},{t:Date.now()-190*864e5,g:0,tare:0,ml:35}]});
+ok(await E(()=>evDay())===0,'oude wegingen tellen niet mee voor het dagverbruik');
+// naslag
+await E(()=>{inventory[1].ml=6;switchTab('inv');renderInventory()});
+const h=await E(()=>opmHistHTML('TPA - Vanilla'));
+ok(/Laatst gemixt/.test(h)&&/Laatste batches/.test(h)&&/V · 2%/.test(h),'historie-html: '+h.slice(0,200));
+ok(await E(()=>opmHistHTML('Bestaat niet')==='') ,'lege historie');
+ok(await E(()=>!!document.querySelector('#opmCard .ixi')&&!!document.querySelector('#evCard .ixi')),'ⓘ bij nieuwe kaarten');
+ok(errs.length===0,'geen JS-fouten '+errs.join('|'));
+console.log(bad?'FAILS '+bad:'OK');await b.close();process.exit(bad?1:0)})();

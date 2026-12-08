@@ -6,7 +6,7 @@ const n=await E(()=>{ixiInit();return document.querySelectorAll('.ixi').length})
 ok(n>=25,'veel kaarten met ⓘ: '+n);
 for(const t of ['calc','inv','liq','insights'])await p.evaluate(t=>switchTab(t),t);
 await p.waitForTimeout(300);
-ok(await E(()=>!!document.querySelector('#wgCard .ixi')&&!!document.querySelector('#irCard .ixi')&&!!document.querySelector('#ebCard .ixi')),'nieuwe kaarten hebben ⓘ');
+ok(await E(()=>!!document.querySelector('#irCard .ixi')&&!!document.querySelector('#evCard .ixi')),'nieuwe kaarten hebben ⓘ');
 ok(await E(()=>!!document.querySelector('#mxCard .ixi')&&!!document.querySelector('#ndCard .ixi')),'mix- en nicotinekaart hebben ⓘ');
 await E(()=>{switchTab('inv');document.querySelector('#irCard .ixi').click()});
 ok(await E(()=>/één voor één/.test(document.querySelector('#irCard .ixt').textContent)),'uitleg verschijnt');

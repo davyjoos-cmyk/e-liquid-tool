@@ -69,45 +69,49 @@
 - [x] **Nicotine per dag:** uit verbruik en sterkte van je liquids het gemiddelde mg per dag berekenen, met weekverloop. Alleen een telling, zonder oordeel.
 
 ## Nieuwe ideeën 2 (gepland)
-- [ ] **Restjes opmaken:** bij een bijna leeg aroma recepten voorstellen die precies die resterende hoeveelheid gebruiken, zodat je het laatste restje niet half aanvult.
-- [ ] **Echt verbruik uit je wegingen:** de weeggeschiedenis gebruiken voor "Geleerde dosering" en "Hoelang reikt je voorraad", in plaats van schattingen.
+- [x] **Restjes opmaken:** bij een bijna leeg aroma recepten voorstellen die precies die resterende hoeveelheid gebruiken, zodat je het laatste restje niet half aanvult.
+- [x] **Echt verbruik uit je wegingen:** de weeggeschiedenis gebruiken voor "Geleerde dosering" en "Hoelang reikt je voorraad", in plaats van schattingen.
 
 ## Nieuwe ideeën 3 (gepland)
-- [ ] **Recept-DNA:** een vingerafdruk per recept (familie, zoet/fris, totaal aroma-%) om recepten op gelijkenis te zoeken.
-- [ ] **"Wat als"-schuifbalk:** een aroma-% slepen en live zien hoe radar, kosten en nicotine veranderen.
-- [ ] **Smaak-evenwichtscheck:** melding als er bv. drie dominante romige aroma's in zitten en niets fris.
-- [ ] **Standaard-basis per recept:** onthouden welke VG/PG-basis je voor dit recept gebruikt.
-- [ ] **Gift-bijhouder:** liquids die je weggeeft, met aan wie en wanneer.
-- [ ] **Seizoenstips uit je eigen data:** welke recepten je bij koud weer vaker pakt. (Het bestaande seizoensoverzicht telt alleen per smaak; dit zou aanbevelingen geven.)
+- [x] **Recept-DNA:** een vingerafdruk per recept (familie, zoet/fris, totaal aroma-%) om recepten op gelijkenis te zoeken.
+- [x] **"Wat als"-schuifbalk:** een aroma-% slepen en live zien hoe radar, kosten en nicotine veranderen.
+- [x] **Smaak-evenwichtscheck:** melding als er bv. drie dominante romige aroma's in zitten en niets fris.
+- [x] **Standaard-basis per recept:** onthouden welke VG/PG-basis je voor dit recept gebruikt.
+- [x] **Gift-bijhouder:** liquids die je weggeeft, met aan wie en wanneer.
+- [x] **Seizoenstips uit je eigen data:** welke recepten je bij koud weer vaker pakt. (Het bestaande seizoensoverzicht telt alleen per smaak; dit zou aanbevelingen geven.) _(uitbreiding op het bestaande seizoensoverzicht)_
 
 ## Nieuwe ideeën 4 (gepland)
-- [ ] **Tarra-herinnering:** tonen of je lege fles al gewogen is en anders eerst daarnaar vragen.
-- [ ] **Aroma-rollen:** per aroma "basis", "accent" of "koeling" markeren, zodat het evenwicht in een recept beter te zien is.
-- [ ] **Eigen receptsjablonen:** een basis (bv. 70/30, 3 mg) waar elk nieuw recept mee start.
-- [ ] **Kosten per batch bij het mixen:** vóór je begint zien wat deze fles gaat kosten. (Eerst nakijken: kostprijs per recept bestaat mogelijk al.)
-- [ ] **Prijs per ml van het eindproduct:** vergeleken met een gekochte liquid van hetzelfde type.
-- [ ] **Terugverdientijd:** na hoeveel flesjes zelf mengen goedkoper is dan kopen.
-- [ ] **Gegevens-gezondheid:** één scherm met wat er ontbreekt (merk, prijs, fles-type) en hoeveel dat scheelt.
+- [x] **Tarra-herinnering:** tonen of je lege fles al gewogen is en anders eerst daarnaar vragen.
+- [x] **Aroma-rollen:** per aroma "basis", "accent" of "koeling" markeren, zodat het evenwicht in een recept beter te zien is.
+- [x] **Eigen receptsjablonen:** een basis (bv. 70/30, 3 mg) waar elk nieuw recept mee start.
+- [x] **Kosten per batch bij het mixen:** vóór je begint zien wat deze fles gaat kosten. (Eerst nakijken: kostprijs per recept bestaat mogelijk al.)
+- [x] **Prijs per ml van het eindproduct:** vergeleken met een gekochte liquid van hetzelfde type.
+- [x] **Terugverdientijd:** na hoeveel flesjes zelf mengen goedkoper is dan kopen.
+- [x] **Gegevens-gezondheid:** één scherm met wat er ontbreekt (merk, prijs, fles-type) en hoeveel dat scheelt. _(bestond al ("Wat ontbreekt er?"))_
 
 ## Nieuwe ideeën 5 (gepland)
-- [ ] **Smaakopbouw-uitleg:** de app beschrijft in een zin wat elk aroma in jouw recept doet. (Eerst nakijken tegen de bestaande kaart "Smaakopbouw".)
-- [ ] **Instellingenzoeker:** zoeken in de opties zelf, want die lijst wordt lang. (Eerst nakijken tegen de bestaande zoekbalk en Index.)
-- [ ] **Eenvoudige modus:** een afgeslankte versie met alleen mixen en voorraad, voor als je even geen zin hebt in de rest.
+- [x] **Smaakopbouw-uitleg:** de app beschrijft in een zin wat elk aroma in jouw recept doet. (Eerst nakijken tegen de bestaande kaart "Smaakopbouw".) _(bestaande kaart is radar/opbouw; nu een zin-versie erbij)_
+- [x] **Instellingenzoeker:** zoeken in de opties zelf, want die lijst wordt lang. (Eerst nakijken tegen de bestaande zoekbalk en Index.)
+- [x] **Eenvoudige modus:** een afgeslankte versie met alleen mixen en voorraad, voor als je even geen zin hebt in de rest.
 
 ## Nieuwe ideeën 6 (gepland)
-- [ ] **Receptketens:** "als dit goed is, probeer dan dit", als volgende stap in een reeks recepten.
-- [ ] **Evenwicht-meter:** een simpele balk zoet / fris / romig / droog per recept. (Eerst nakijken tegen de smaakradar en de geplande smaak-evenwichtscheck.)
-- [ ] **Eerste-indruk-notitie:** wat je meteen proeft, apart van de beoordeling na het steepen.
-- [ ] **Aroma-gebruiksgeschiedenis:** in welke recepten een aroma voorkomt en in welk percentage. (Eerst nakijken tegen "Verbruik per aroma".)
-- [ ] **Lijst naar volgorde van gebruik:** de aroma's die je het vaakst pakt bovenaan.
-- [ ] **Snel-correctie in de lijst:** een tik op het voorraadgetal om het meteen te corrigeren.
-- [ ] **Voorraadtotalen per merk:** hoeveel ml en euro je per merk in huis hebt. (Eerst nakijken tegen de bestaande merkstatistiek.)
-- [ ] **Samenvatting voor de verzekering:** een nette lijst van je spullen met waarde.
+- [x] **Receptketens:** "als dit goed is, probeer dan dit", als volgende stap in een reeks recepten.
+- [x] **Evenwicht-meter:** een simpele balk zoet / fris / romig / droog per recept. (Eerst nakijken tegen de smaakradar en de geplande smaak-evenwichtscheck.)
+- [x] **Eerste-indruk-notitie:** wat je meteen proeft, apart van de beoordeling na het steepen.
+- [x] **Aroma-gebruiksgeschiedenis:** in welke recepten een aroma voorkomt en in welk percentage. (Eerst nakijken tegen "Verbruik per aroma".) _(deels al aanwezig ("In recepten"), nu aangevuld met percentages)_
+- [x] **Lijst naar volgorde van gebruik:** de aroma's die je het vaakst pakt bovenaan.
+- [x] **Snel-correctie in de lijst:** een tik op het voorraadgetal om het meteen te corrigeren. _(bestond al (getal in de lijst))_
+- [x] **Voorraadtotalen per merk:** hoeveel ml en euro je per merk in huis hebt. (Eerst nakijken tegen de bestaande merkstatistiek.) _(deels al aanwezig, nu met ml per merk erbij)_
+- [x] **Samenvatting voor de verzekering:** een nette lijst van je spullen met waarde.
 
 ## Nieuwe ideeën 7 (gepland)
-- [ ] **Meer-dan-één-fles-mix:** één recept verdelen over twee of meer flessen met precies dezelfde verhouding.
+- [x] **Meer-dan-één-fles-mix:** één recept verdelen over twee of meer flessen met precies dezelfde verhouding.
 
 ## Nieuwe ideeën 8 (gepland)
-- [ ] **Vakantie-modus:** een lijst van wat je meeneemt, met een reisformaat van je favorieten.
-- [ ] **Reiscalculator:** hoeveel ml je nodig hebt voor een reis van X dagen, uit je dagverbruik.
-- [ ] **App-dagboek:** een knop "dit werkte niet zoals ik hoopte" die een notitie voor jezelf of voor de ontwikkelaar bewaart.
+- [x] **Vakantie-modus:** een lijst van wat je meeneemt, met een reisformaat van je favorieten.
+- [x] **Reiscalculator:** hoeveel ml je nodig hebt voor een reis van X dagen, uit je dagverbruik.
+- [x] **App-dagboek:** een knop "dit werkte niet zoals ik hoopte" die een notitie voor jezelf of voor de ontwikkelaar bewaart.
+
+## Nieuwe ideeën 9 (gepland)
+- [x] **Nul-verspilling-planner:** een reeks batches die al je restjes precies opmaakt.
+- [x] **Eén-aroma-wereld:** wat kun je allemaal maken met maar één aroma en je basis?
