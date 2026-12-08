@@ -1,6 +1,6 @@
 # To do – E-Liquid Lab
 
-- [ ] **Prijsverloop samenvoegen:** prijsgeschiedenis uit zoeken/handmatig wijzigen (`it.ph`) tonen in het bestaande prijsscherm (aankopen, `fl`), zodat er één overzicht is.
+- [x] **Prijsverloop samenvoegen:** prijsgeschiedenis uit zoeken/handmatig wijzigen (`it.ph`) tonen in het bestaande prijsscherm (aankopen, `fl`), zodat er één overzicht is.
 - [x] **Prijsdalers-lijst:** kaart met aroma's waarvan de laatste prijs lager is dan de vorige, gesorteerd op procentueel verschil (geen meldingen).
 - [x] **Zoeken in alle tabs:** één zoekbalk over aroma's, liquids en recepten, met tikken om naar het resultaat te springen.
 - [x] **Dubbele aroma's opsporen** (bv. "TPA Cola" en "TPA - Cola") met voorstel om samen te voegen.
@@ -12,7 +12,7 @@
 - [x] (bestond al) **Recept schalen:** een recept met één tik omrekenen naar een andere hoeveelheid, met waarschuwing bij te weinig aroma.
 - [x] (bestond al) **Recept-versies:** aangepast recept bewaren als nieuwe versie, met vergelijking naast het origineel.
 - [x] **Voorraadwaarde:** totaalbedrag in euro van alles wat in huis is.
-- [ ] **Kosten per dag vergeleken met vorige maand**, voor pods en coils.
+- [x] **Kosten per dag vergeleken met vorige maand**, voor pods en coils.
 - [ ] **Recept uit een bestaande liquid afleiden:** een gekochte liquid ingeven en een aroma-mix voorgesteld krijgen die erop lijkt.
 - [x] **Favoriete combinaties:** aroma's die je vaak samen gebruikt, met een snelle "voeg toe"-knop.
 - [x] **Mengtimer:** timer na het shaken en voor het steepen, per recept in te stellen.
@@ -20,7 +20,7 @@
 - [x] (bestond al) **Voorraadtelling:** lijst om de werkelijke voorraad af te vinken en verschillen te corrigeren.
 - [x] **Verbruik per aroma:** welke je het meest gebruikt en welke al maanden onaangeroerd staan.
 - [x] (bestond al) **Coil-levensduur:** per toestel bijhouden hoeveel ml door een coil ging, met waarschuwing.
-- [ ] **Vergelijking met je vorige favoriet:** wat is er anders aan een nieuwe liquid?
+- [x] **Vergelijking met je vorige favoriet:** wat is er anders aan een nieuwe liquid?
 - [x] (bestond al) **Shortfill-hulp:** direct uitrekenen hoeveel ml nicotine je aan een shortfill toevoegt.
 - [x] **Statistiek per merk:** hoeveel je uitgaf en hoeveel je gebruikte.
 - [x] (bestond al, als tags) **Recepten groeperen in mappen** (zomer, desserts, tabak).
