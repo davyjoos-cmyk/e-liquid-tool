@@ -79,3 +79,12 @@
 - [ ] **Standaard-basis per recept:** onthouden welke VG/PG-basis je voor dit recept gebruikt.
 - [ ] **Gift-bijhouder:** liquids die je weggeeft, met aan wie en wanneer.
 - [ ] **Seizoenstips uit je eigen data:** welke recepten je bij koud weer vaker pakt. (Het bestaande seizoensoverzicht telt alleen per smaak; dit zou aanbevelingen geven.)
+
+## Nieuwe ideeën 4 (gepland)
+- [ ] **Tarra-herinnering:** tonen of je lege fles al gewogen is en anders eerst daarnaar vragen.
+- [ ] **Aroma-rollen:** per aroma "basis", "accent" of "koeling" markeren, zodat het evenwicht in een recept beter te zien is.
+- [ ] **Eigen receptsjablonen:** een basis (bv. 70/30, 3 mg) waar elk nieuw recept mee start.
+- [ ] **Kosten per batch bij het mixen:** vóór je begint zien wat deze fles gaat kosten. (Eerst nakijken: kostprijs per recept bestaat mogelijk al.)
+- [ ] **Prijs per ml van het eindproduct:** vergeleken met een gekochte liquid van hetzelfde type.
+- [ ] **Terugverdientijd:** na hoeveel flesjes zelf mengen goedkoper is dan kopen.
+- [ ] **Gegevens-gezondheid:** één scherm met wat er ontbreekt (merk, prijs, fles-type) en hoeveel dat scheelt.
