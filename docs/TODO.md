@@ -54,3 +54,7 @@
 - [ ] **Back-upherinnering:** melding als er al X dagen geen back-up naar een bestand is gemaakt (de dagelijkse kopieën staan op dezelfde plek als de gegevens en beschermen niet tegen wissen van de opslag).
 - [ ] **Opmaak afmaken:** resterende oude kleuren en emoji's in minder gebruikte schermen aanpassen aan de rustige huisstijl.
 - [ ] **Korte uitleg per onderdeel:** een "wat kan ik hier?"-regel bij de zeldzamer gebruikte onderdelen, zodat schermen sneller vindbaar zijn.
+
+## Wegen en inventariseren (gepland)
+- [ ] **Weeggeschiedenis per aroma:** elke weging bewaren (datum, gewicht, tarra, ml) in plaats van de voorraad te overschrijven. Daarmee echt verbruik per aroma, verwachte "leeg op"-datum en afwijkingen kunnen tonen, en voeden aan "Hoelang reikt je voorraad" en "Geleerde dosering".
+- [ ] **Inventarisronde met de weegschaal:** aroma's één voor één afgaan (tarra via fles-type ingevuld), gewicht typen, automatisch naar het volgende; aan het eind overzicht "app dacht X ml, gewogen Y ml" en alles in één keer toepassen. Bouwt voort op de weeggeschiedenis.
