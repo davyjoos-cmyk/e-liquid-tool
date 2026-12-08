@@ -15,15 +15,15 @@
 - [ ] **Kosten per dag vergeleken met vorige maand**, voor pods en coils.
 - [ ] **Recept uit een bestaande liquid afleiden:** een gekochte liquid ingeven en een aroma-mix voorgesteld krijgen die erop lijkt.
 - [x] **Favoriete combinaties:** aroma's die je vaak samen gebruikt, met een snelle "voeg toe"-knop.
-- [ ] **Mengtimer:** timer na het shaken en voor het steepen, per recept in te stellen.
-- [ ] **Toelichting bij het aroma:** eigen opmerking zichtbaar in de receptenlijst.
+- [x] **Mengtimer:** timer na het shaken en voor het steepen, per recept in te stellen.
+- [x] **Toelichting bij het aroma:** eigen opmerking zichtbaar in de receptenlijst.
 - [x] (bestond al) **Voorraadtelling:** lijst om de werkelijke voorraad af te vinken en verschillen te corrigeren.
 - [x] **Verbruik per aroma:** welke je het meest gebruikt en welke al maanden onaangeroerd staan.
-- [ ] **Coil-levensduur:** per toestel bijhouden hoeveel ml door een coil ging, met waarschuwing.
+- [x] (bestond al) **Coil-levensduur:** per toestel bijhouden hoeveel ml door een coil ging, met waarschuwing.
 - [ ] **Vergelijking met je vorige favoriet:** wat is er anders aan een nieuwe liquid?
 - [x] (bestond al) **Shortfill-hulp:** direct uitrekenen hoeveel ml nicotine je aan een shortfill toevoegt.
 - [x] **Statistiek per merk:** hoeveel je uitgaf en hoeveel je gebruikte.
-- [ ] **Recepten groeperen in mappen** (zomer, desserts, tabak).
+- [x] (bestond al, als tags) **Recepten groeperen in mappen** (zomer, desserts, tabak).
 - [x] **Seizoensoverzicht:** welke smaken je in de zomer of winter het meest gebruikt.
 - [x] **Controle op onlogische waarden:** bv. voorraad -5 ml of een percentage boven 100.
 - [x] (bestond al) **Gewicht van de lege fles** invoeren, zodat de app het netto gewicht kent.
