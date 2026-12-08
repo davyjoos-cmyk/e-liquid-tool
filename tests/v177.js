@@ -26,13 +26,19 @@ ok(await E(()=>new Set([...$('ebBox').querySelectorAll('svg')].map(s=>s.innerHTM
 await E(()=>{switchTab('calc');$('fEb').value='0';ebPick()});
 ok(await E(()=>!!$('ebPic').querySelector('svg')&&/9,1 g/.test($('ebPic').textContent)),'tekening bij het wegen');
 
-// typische 10 ml-flesjes
-await E(()=>{ebSave({l:[{s:10,n:4,min:2},{s:30,n:1,min:1}]});ebRender();ebTyp10()});
-ok(await E(()=>ebLoad().l.filter(x=>x.s===10).length===4),'3 typische 10 ml erbij: '+await E(()=>ebLoad().l.filter(x=>x.s===10).length));
-ok(await E(()=>ebLoad().l.find(x=>x.s===10&&!x.t).n===4),'bestaande 10 ml blijft');
-await E(()=>ebTyp10());
-ok(await E(()=>ebLoad().l.filter(x=>x.s===10).length===4),'niet dubbel toevoegen');
-ok(await E(()=>ebLoad().l.filter(x=>x.s===10&&x.t).every(x=>x.n===0)),'nieuwe flesjes starten op 0');
-ok(await E(()=>{const t=ebLoad().l.filter(x=>x.s===10&&x.t).map(x=>ebStyle(x.t));return t.includes('unicorn')&&t.includes('glas')&&t.includes('slank')}),'10 ml krijgen elk een eigen vorm');
+// flesjes per merk + tarra bij aroma wegen
+await E(()=>{inventory.length=0;inventory.push({id:901,name:'Capella - Mango',ml:8,size:10,price:2},{id:902,name:'TPA - Vanilla',ml:5,size:15,price:2},{id:903,name:'Inawera - Kiwi',ml:10,size:10},{id:904,name:'Capella - Cola',ml:10,size:10},{id:905,name:'Wens - Iets',ml:0,size:10,wish:true});store('vape_inv_master',inventory);ebSave({l:[{s:10,n:4,min:2}]});ebRender();ebBrands()});
+ok(await E(()=>{const t=ebLoad().l.map(x=>x.s+'|'+(x.t||'')).sort().join(';');return t==='10|;10|Capella aromafles;10|Inawera aromafles;15|TPA aromafles'}),'per merk en maat aangemaakt, wens-aroma overgeslagen: '+await E(()=>ebLoad().l.map(x=>x.s+'|'+x.t).join(';')));
+await E(()=>ebBrands());
+ok(await E(()=>ebLoad().l.length===4),'niet dubbel');
+ok(await E(()=>ebLoad().l.filter(x=>x.nw).every(x=>x.n===0&&x.nw===1))&&await E(()=>!/Capella|Inawera|TPA/.test($('ebWarn').textContent)),'geen waarschuwing/bestellijst voor aroma-flesjes');
+await E(()=>{const o=ebLoad();o.l.find(x=>x.t==='Capella aromafles').w=11.4;ebSave(o);ebRender()});
+ok(await E(()=>[...$('wgEb').options].some(o=>/Capella aromafles.*11,4 g/.test(o.textContent))),'keuzelijst bij aroma wegen');
+await E(()=>{wgFill();$('wgSel').value='0';$('wgTare').dataset.it='';wgCalc()});
+ok(await E(()=>+$('wgTare').value===11.4),'tarra automatisch via merk: '+await E(()=>$('wgTare').value));
+await E(()=>{$('wgG').value='20.0';wgCalc()});
+ok(await E(()=>/Inhoud/.test($('wgOut').textContent)),'inhoud berekend');
+await E(()=>{$('wgSel').value='1';$('wgTare').dataset.it='';$('wgTare').value='';wgCalc()});
+ok(await E(()=>$('wgTare').value===''),'geen automatische tarra zonder gewicht voor dat merk');
 ok(errs.length===0,'fouten '+errs.join('|'));
 console.log('v177:',bad?'FAILS '+bad:'NO ERRORS');await b.close()})();
