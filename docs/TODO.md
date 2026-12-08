@@ -106,3 +106,8 @@
 
 ## Nieuwe ideeën 7 (gepland)
 - [ ] **Meer-dan-één-fles-mix:** één recept verdelen over twee of meer flessen met precies dezelfde verhouding.
+
+## Nieuwe ideeën 8 (gepland)
+- [ ] **Vakantie-modus:** een lijst van wat je meeneemt, met een reisformaat van je favorieten.
+- [ ] **Reiscalculator:** hoeveel ml je nodig hebt voor een reis van X dagen, uit je dagverbruik.
+- [ ] **App-dagboek:** een knop "dit werkte niet zoals ik hoopte" die een notitie voor jezelf of voor de ontwikkelaar bewaart.
