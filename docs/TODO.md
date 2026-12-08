@@ -13,7 +13,7 @@
 - [x] (bestond al) **Recept-versies:** aangepast recept bewaren als nieuwe versie, met vergelijking naast het origineel.
 - [x] **Voorraadwaarde:** totaalbedrag in euro van alles wat in huis is.
 - [x] **Kosten per dag vergeleken met vorige maand**, voor pods en coils.
-- [ ] **Recept uit een bestaande liquid afleiden:** een gekochte liquid ingeven en een aroma-mix voorgesteld krijgen die erop lijkt.
+- [x] **Recept uit een bestaande liquid afleiden:** een gekochte liquid ingeven en een aroma-mix voorgesteld krijgen die erop lijkt.
 - [x] **Favoriete combinaties:** aroma's die je vaak samen gebruikt, met een snelle "voeg toe"-knop.
 - [x] **Mengtimer:** timer na het shaken en voor het steepen, per recept in te stellen.
 - [x] **Toelichting bij het aroma:** eigen opmerking zichtbaar in de receptenlijst.
