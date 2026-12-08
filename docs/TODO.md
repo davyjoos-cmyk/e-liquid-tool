@@ -50,8 +50,8 @@
 - [ ] Testen met echte flessen en weegschaal op de telefoon.
 
 ## Algemeen (gepland)
-- [ ] **Sync van Lege flessen:** `vape_emptybt` (en `vape_bttare`) opnemen in de synchronisatie tussen toestellen, zodat flessen, types en gewichten meekomen.
-- [ ] **Back-upherinnering:** melding als er al X dagen geen back-up naar een bestand is gemaakt (de dagelijkse kopieën staan op dezelfde plek als de gegevens en beschermen niet tegen wissen van de opslag).
+- [x] **Sync van Lege flessen:** `vape_emptybt` (en `vape_bttare`) opnemen in de synchronisatie tussen toestellen, zodat flessen, types en gewichten meekomen.
+- [x] **Back-upherinnering:** melding als er al X dagen geen back-up naar een bestand is gemaakt (de dagelijkse kopieën staan op dezelfde plek als de gegevens en beschermen niet tegen wissen van de opslag). (Bleek al te bestaan: melding op Vandaag/Aandachtspunten bij te oude back-up of veel wijzigingen. Nieuw: lege flessen tellen nu ook als wijziging.)
 - [ ] **Opmaak afmaken:** resterende oude kleuren en emoji's in minder gebruikte schermen aanpassen aan de rustige huisstijl.
 - [ ] **Korte uitleg per onderdeel:** een "wat kan ik hier?"-regel bij de zeldzamer gebruikte onderdelen, zodat schermen sneller vindbaar zijn.
 
@@ -60,8 +60,8 @@
 - [ ] **Inventarisronde met de weegschaal:** aroma's één voor één afgaan (tarra via fles-type ingevuld), gewicht typen, automatisch naar het volgende; aan het eind overzicht "app dacht X ml, gewogen Y ml" en alles in één keer toepassen. Bouwt voort op de weeggeschiedenis.
 
 ## Calculator: foutmeldingen (gepland)
-- [ ] **Ongeldig volume:** bij volume 0, negatief of tekst nu een duidelijke melding "Vul een volume in" tonen, in plaats van stil met standaardwaarden door te rekenen.
-- [ ] **Nicotineshot-sterkte 0:** een eigen melding ("sterkte van de nicotineshot is 0") in plaats van de misleidende "de shot neemt 90% van het volume in".
+- [x] **Ongeldig volume:** bij volume 0, negatief of tekst nu een duidelijke melding "Vul een volume in" tonen, in plaats van stil met standaardwaarden door te rekenen.
+- [x] **Nicotineshot-sterkte 0:** een eigen melding ("sterkte van de nicotineshot is 0") in plaats van de misleidende "de shot neemt 90% van het volume in". (De oorspronkelijke melding kwam van de MTL-tool; in de hoofdcalculator werd sterkte 0 stil 20 mg/ml. Nu een duidelijke melding.)
 
 ## Nieuwe ideeën (gepland)
 - [ ] **Flesjes die zich vullen:** in de voorraadlijst bij elk aroma en elke liquid de tekening van het fles-type tonen, gevuld tot het niveau van de resterende ml, met kleur bij "bijna op".
