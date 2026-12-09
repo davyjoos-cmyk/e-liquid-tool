@@ -6,4 +6,10 @@ await E(()=>{liquids.length=0;liquids.push({id:1,t:Date.now(),name:'Eigen mix',m
 ok(await E(()=>!gLqMissing(liquids[0]).includes('brand')),'eigen mix: merk niet verplicht');
 ok(await E(()=>gLqMissing(liquids[1]).includes('brand')),'shortfill: merk wel nodig');
 ok(await E(()=>/Eigen mix ·/.test($('liqs').textContent)),'eigen mix heeft een label in de lijst');
+await E(()=>{liquids.push({id:3,t:Date.now(),name:'Onbekend soort',ml:60,nic:3,vg:70,flavors:[],date:'01/01/2026'});renderLiquids()});
+ok(await E(()=>gLqMissing(liquids[2]).includes('soort')&&gLqMissing(liquids[2]).includes('brand')),'zonder aromas en soort: ontbreekt');
+ok(await E(()=>GOV_SEL.soort.some(x=>x[0]==='mix')),'keuzelijst heeft Eigen mix');
+await E(()=>govSet('L','soort',2,'mix'));
+ok(await E(()=>liquids[2].mixed===true&&!liquids[2].kind&&!gLqMissing(liquids[2]).includes('soort')&&!gLqMissing(liquids[2]).includes('brand')),'Eigen mix gekozen: soort en merk niet meer ontbrekend');
+ok(await E(()=>/Eigen mix ·/.test($('liqs').textContent)&&v69Pass(liquids[2])),'label en filter');
 ok(errs.length===0,'geen JS-fouten');console.log(bad?'FAILS '+bad:'OK');await b.close();process.exit(bad?1:0)})();
