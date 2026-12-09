@@ -12,4 +12,7 @@ ok(await E(()=>GOV_SEL.soort.some(x=>x[0]==='mix')),'keuzelijst heeft Eigen mix'
 await E(()=>govSet('L','soort',2,'mix'));
 ok(await E(()=>liquids[2].mixed===true&&!liquids[2].kind&&!gLqMissing(liquids[2]).includes('soort')&&!gLqMissing(liquids[2]).includes('brand')),'Eigen mix gekozen: soort en merk niet meer ontbrekend');
 ok(await E(()=>/Eigen mix ·/.test($('liqs').textContent)&&v69Pass(liquids[2])),'label en filter');
+await E(()=>{liquids.push({id:4,t:Date.now(),name:'Zonder aroma',ml:60,nic:3,vg:70,flavors:[],date:'01/01/2026'})});
+await E(()=>zcAct('noarom','mixed',4));
+ok(await E(()=>{const l=liquids.find(x=>x.id===4);return l.mixed===true&&!l.ready&&!l.kind}),'knop Eigen mix bij liquids zonder aroma');
 ok(errs.length===0,'geen JS-fouten');console.log(bad?'FAILS '+bad:'OK');await b.close();process.exit(bad?1:0)})();
