@@ -231,3 +231,10 @@ input:focus,select:focus{border-color:var(--ac)!important;box-shadow:0 0 0 3px r
 .ct+.ixi{margin-right:auto}
 body.smd #nav button[data-tab="saved"],body.smd #nav button[data-tab="liq"],body.smd #nav button[data-tab="today"],body.smd #nav button[data-tab="insights"],body.smd #nav button[data-tab="rep"]{display:none}
 body.smdr #nav button[data-tab="saved"]{display:flex}
+#crmBtn{position:fixed;left:10px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:90;width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:1.1rem;opacity:.75;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#crmBtn.on{opacity:1;border-color:var(--ac);box-shadow:0 0 0 3px rgba(34,211,238,.25)}
+#crmBan{pointer-events:none;position:fixed;left:8px;right:8px;bottom:calc(146px + env(safe-area-inset-bottom));z-index:200;padding:8px 12px;border-radius:14px;background:var(--card);border:1px solid var(--ac);font-size:.82rem;display:flex;gap:8px;align-items:center;justify-content:space-between;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#crmSheet{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+#crmSheet .crmbox{width:min(560px,100%);background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px}
+body.crm .card b,body.crm .it b,body.crm .ct{text-decoration:underline dotted;text-underline-offset:3px}
+#crmBan button{pointer-events:auto}

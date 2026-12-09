@@ -8,7 +8,7 @@ await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1500);const E=fn=
 const d=await E(()=>{const x=govData();return{a:Object.keys(x.A),l:Object.keys(x.L),aPrice:x.A.price&&x.A.price.map(y=>y.n),aFull:Object.values(x.A).some(v=>v.some(y=>y.n==='TPA - Cola'))}});
 ok(d.a.includes('rec')&&d.a.includes('price')&&d.aPrice.length===1&&d.aPrice[0]==='Capella - Kaal','aroma-gaten '+JSON.stringify(d));
 ok(!d.aFull,'volledig aroma staat niet in lijst');
-ok(d.l.includes('brand')&&d.l.includes('rv'),'liquid-gaten '+d.l);
+ok(!d.l.includes('brand')&&d.l.includes('rv'),'liquid-gaten '+d.l);
 const h=await E(()=>$('gOv')&&$('gOv').textContent);ok(h&&/Wat ontbreekt/.test(h)&&/Prijs/.test(h)&&/Reviews/.test(h),'overzicht getoond');
 await E(()=>{GOV.open='Aprice';govRender()});ok(await E(()=>/Capella - Kaal/.test($('gOv').textContent)),'namen na tik');
 await E(()=>govGo('A',1));await p.waitForTimeout(600);ok(await E(()=>!!$('inv-1')),'aroma geopend');
