@@ -238,3 +238,12 @@ body.smdr #nav button[data-tab="saved"]{display:flex}
 #crmSheet .crmbox{width:min(560px,100%);background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px}
 body.crm .card b,body.crm .it b,body.crm .ct{text-decoration:underline dotted;text-underline-offset:3px}
 #crmBan button{pointer-events:auto}
+/* v8.51.11: rustiger kopgedeelte: sprongbalk (dubbel met de 📑-knop) verborgen, onderdeel-balk op één regel */
+.pane>.jmp{height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow-x:auto;overflow-y:hidden;visibility:hidden;pointer-events:none}
+.pane>.secbar{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:6px;scrollbar-width:none;margin-bottom:10px}
+.pane>.secbar::-webkit-scrollbar{display:none}
+.pane>.secbar .chip{flex:1 0 auto;text-align:center;white-space:nowrap;padding-left:10px;padding-right:10px}
+.pane>.clrow{margin:0 0 8px!important}
+.pane>.clrow button{font-size:.74rem;padding:5px 10px;min-height:32px;opacity:.85}
+.pane>.secbar{gap:4px;margin-top:0}
+.pane>.secbar .chip{font-size:.72rem;padding:7px 6px;flex:1 1 auto;min-width:0}
