@@ -28,10 +28,10 @@ await E(()=>smdSet('on',1));await E(()=>{switchTab('bkp');smdApply()});ok(await 
 await E(()=>smdSet('on',0));
 // dagboek
 await E(()=>{DGB.length=0;switchTab('calc');switchTab('bkp');elAdd('test','Voorbeeldfout');$('dgbTxt').value='  De knop deed niets  ';dgbAdd()});
-ok(await E(()=>DGB.length===1&&DGB[0].txt==='De knop deed niets'&&/^8\.51\./.test(DGB[0].v)&&DGB[0].tab==='calc'),'notitie met context: '+await E(()=>JSON.stringify(DGB[0])));
+ok(await E(()=>DGB.length===1&&DGB[0].txt==='De knop deed niets'&&/^8\.5\d+\./.test(DGB[0].v)&&DGB[0].tab==='calc'),'notitie met context: '+await E(()=>JSON.stringify(DGB[0])));
 ok(await E(()=>DGB[0].err.includes('Voorbeeldfout')),'laatste fouten meegenomen');
 ok(await E(()=>/De knop deed niets/.test($('dgbList').textContent)&&$('dgbTxt').value===''),'lijst toont notitie en veld leeg');
-ok(await E(()=>/dagboek \(v8\.51\.\d+\)/.test(dgbText())&&/Voorbeeldfout/.test(dgbText())),'tekst voor delen');
+ok(await E(()=>/dagboek \(v8\.5\d+\.\d+\)/.test(dgbText())&&/Voorbeeldfout/.test(dgbText())),'tekst voor delen');
 await E(()=>{$('dgbTxt').value='  ';dgbAdd()});ok(await E(()=>DGB.length===1),'lege notitie wordt geweigerd');
 await E(()=>dgbDel(0));ok(await E(()=>DGB.length===0&&JSON.parse(localStorage.getItem('vape_diary')).length===0),'verwijderen');
 ok(await E(()=>!!$('stzCard')&&!!$('smdCard')&&!!$('dgbCard')),'kaarten bestaan');

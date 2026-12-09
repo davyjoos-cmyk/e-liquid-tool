@@ -117,17 +117,17 @@
 - [x] **Eén-aroma-wereld:** wat kun je allemaal maken met maar één aroma en je basis?
 
 ## Nieuwe ideeën 10 (koppelingen en velden)
-- [ ] **Merk bij liquid:** keuzelijst met bestaande merken (kant-en-klaar, shortfill, longfill), zoals bij aroma's
-- [ ] **Aankoopplek en -datum overal:** ook bij apparaten en materiaal (nu alleen aroma's en bases)
-- [ ] **Zelfde keuzelijsten in alle formulieren:** Soort, Nicotinetype en Carrier overal met dezelfde opties
-- [ ] **Corrigeer-modus uitbreiden:** ook namen van bases, apparaten en materiaal
-- [ ] **Recept ↔ liquid koppelen:** liquid → recept en recept → liquids die ervan gemaakt zijn
-- [ ] **Steeptijd 0 bij liquids:** "meteen klaar" kunnen invullen, leeg blijft ontbrekend (zoals bij aroma's)
+- [x] **Merk bij liquid:** keuzelijst met bestaande merken (kant-en-klaar, shortfill, longfill), zoals bij aroma's (v8.52.0: ook in het bewerkformulier vooraf gekoppeld)
+- [x] **Aankoopplek en -datum overal:** ook bij apparaten en materiaal (datum bestond al; v8.52.0 voegt "gekocht bij" toe bij apparaten, batterijen)
+- [x] **Zelfde keuzelijsten in alle formulieren:** Soort, Nicotinetype en Carrier overal met dezelfde opties
+- [x] **Corrigeer-modus uitbreiden:** ook namen van bases, apparaten en materiaal
+- [x] **Recept ↔ liquid koppelen:** liquid → recept en recept → liquids die ervan gemaakt zijn
+- [x] **Steeptijd 0 bij liquids:** "meteen klaar" kunnen invullen, leeg blijft ontbrekend (zoals bij aroma's)
 
 ## Nieuwe ideeën 11 (automatisch aanvullen)
-- [ ] **Merk uit de naam halen:** "Flavour Art - Tobacco" geeft het merk vóór het streepje; de app stelt voor, jij bevestigt
-- [ ] **Zelfde aroma, zelfde gegevens:** een dubbel aroma (andere fles) neemt merk, aanbevolen % en steeptijd van het eerste over
-- [ ] **Liquid uit het recept:** soort, nicotinetype, carrier en steeptijd uit het recept overnemen (de ontbrekende velden aanvullen)
-- [ ] **Steeptijd van een liquid uit de aroma's:** langste steeptijd van de gebruikte aroma's automatisch invullen
-- [ ] **Leeggewicht per fles automatisch:** na twee wegingen van dezelfde lege fles de tarra bewaren
-- [ ] **Dubbele namen samenvoegen:** "Vanille", "vanille" en "Vanilla" herkennen en samenvoegen
+- [x] **Merk uit de naam halen:** "Flavour Art - Tobacco" geeft het merk vóór het streepje; de app stelt voor, jij bevestigt
+- [x] **Zelfde aroma, zelfde gegevens:** een dubbel aroma (andere fles) neemt merk, aanbevolen % en steeptijd van het eerste over
+- [x] **Liquid uit het recept:** soort, nicotinetype, carrier en steeptijd uit het recept overnemen (de ontbrekende velden aanvullen)
+- [x] **Steeptijd van een liquid uit de aroma's:** langste steeptijd van de gebruikte aroma's automatisch invullen
+- [x] **Leeggewicht per fles automatisch:** na twee wegingen van dezelfde lege fles de tarra bewaren
+- [x] **Dubbele namen samenvoegen:** bestond al (Beheer, dubbelen); de nieuwe kaart toont het aantal groepen en opent die tool
