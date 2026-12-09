@@ -115,3 +115,11 @@
 ## Nieuwe ideeën 9 (gepland)
 - [x] **Nul-verspilling-planner:** een reeks batches die al je restjes precies opmaakt.
 - [x] **Eén-aroma-wereld:** wat kun je allemaal maken met maar één aroma en je basis?
+
+## Nieuwe ideeën 10 (koppelingen en velden)
+- [ ] **Merk bij liquid:** keuzelijst met bestaande merken (kant-en-klaar, shortfill, longfill), zoals bij aroma's
+- [ ] **Aankoopplek en -datum overal:** ook bij apparaten en materiaal (nu alleen aroma's en bases)
+- [ ] **Zelfde keuzelijsten in alle formulieren:** Soort, Nicotinetype en Carrier overal met dezelfde opties
+- [ ] **Corrigeer-modus uitbreiden:** ook namen van bases, apparaten en materiaal
+- [ ] **Recept ↔ liquid koppelen:** liquid → recept en recept → liquids die ervan gemaakt zijn
+- [ ] **Steeptijd 0 bij liquids:** "meteen klaar" kunnen invullen, leeg blijft ontbrekend (zoals bij aroma's)
