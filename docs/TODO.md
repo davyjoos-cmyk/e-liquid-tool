@@ -123,3 +123,11 @@
 - [ ] **Corrigeer-modus uitbreiden:** ook namen van bases, apparaten en materiaal
 - [ ] **Recept ↔ liquid koppelen:** liquid → recept en recept → liquids die ervan gemaakt zijn
 - [ ] **Steeptijd 0 bij liquids:** "meteen klaar" kunnen invullen, leeg blijft ontbrekend (zoals bij aroma's)
+
+## Nieuwe ideeën 11 (automatisch aanvullen)
+- [ ] **Merk uit de naam halen:** "Flavour Art - Tobacco" geeft het merk vóór het streepje; de app stelt voor, jij bevestigt
+- [ ] **Zelfde aroma, zelfde gegevens:** een dubbel aroma (andere fles) neemt merk, aanbevolen % en steeptijd van het eerste over
+- [ ] **Liquid uit het recept:** soort, nicotinetype, carrier en steeptijd uit het recept overnemen (de ontbrekende velden aanvullen)
+- [ ] **Steeptijd van een liquid uit de aroma's:** langste steeptijd van de gebruikte aroma's automatisch invullen
+- [ ] **Leeggewicht per fles automatisch:** na twee wegingen van dezelfde lege fles de tarra bewaren
+- [ ] **Dubbele namen samenvoegen:** "Vanille", "vanille" en "Vanilla" herkennen en samenvoegen
