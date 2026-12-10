@@ -10,7 +10,7 @@ ok(await E(()=>ebName(ebLoad().l[0])==='30 ml'),'oude data zonder type');
 await E(()=>{ebType(0,'Chubby Gorilla Unicorn');ebW(0,'14,25')});
 ok(await E(()=>{const x=ebLoad().l[0];return x.t==='Chubby Gorilla Unicorn'&&x.w===14.25}),'type en gewicht opgeslagen');
 ok(await E(()=>[...$('fEb').options].some(o=>/Unicorn.*14,25 g/.test(o.textContent))),'keuzelijst bij wegen toont fles met gewicht');
-ok(await E(()=>![...$('fEb').options].some(o=>/^60 ml/.test(o.textContent))),'fles zonder gewicht niet in lijst');
+ok(await E(()=>[...$('fEb').options].some(o=>/^60 ml.*gewicht onbekend/.test(o.textContent))),'fles zonder gewicht staat erbij als onbekend');
 // nieuwe fles met type, zelfde grootte
 await E(()=>{$('ebS').value='30';$('ebT').value='Glas druppelflesje';$('ebW').value='18.5';ebNew()});
 ok(await E(()=>ebLoad().l.filter(x=>x.s===30).length===2),'zelfde grootte, ander type toegestaan');

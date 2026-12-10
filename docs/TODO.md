@@ -133,18 +133,18 @@
 - [x] **Dubbele namen samenvoegen:** bestond al (Beheer, dubbelen); de nieuwe kaart toont het aantal groepen en opent die tool
 
 ## Nieuwe ideeën 12 (nieuw recept)
-- [ ] **Knop "🆕 Nieuw recept"** naast de titel Recept: zet naam leeg, nicotine 10 mg, VG 50 %, inhoud 120 ml (Vul flesje blijft "Geen flesje"), vulling 100 %; wist ook aroma-regels, proefnotities en de koppeling met een geladen recept; laat nic shot en base staan; met undo, zonder bevestigingsvraag
-- [ ] **Liquid toevoegen:** knop "🆕 Leegmaken" die alles terugzet naar je standaard (soort, nicotine, VG, steeptijd)
-- [ ] **Aroma toevoegen:** formulier leegmaken na opslaan, met optie "volgend aroma van hetzelfde merk" (merk en fleshoogte blijven) voor bestellingen in één keer
-- [ ] **Nieuw recept op basis van dit recept:** naam leeg, aroma's blijven staan, alleen percentages aanpassen
-- [ ] **Eigen standaardwaarden voor "nieuw":** in de instellingen nicotine, VG, inhoud en vulling vastleggen (de knop Nieuw recept gebruikt ze)
-- [ ] **✖ Wis filters** per lijst (voorraad, liquids, recepten): alle filters in één tik terugzetten
-- [ ] **Wegingen en lege flessen:** na opslaan veld leegmaken en doorschuiven naar de volgende fles
-- [ ] **Bulkbewerking:** "Kies niets" en "Keer selectie om" naast "Kies alles"
-- [ ] **Lege flessen zonder gewicht ook kiesbaar:** in "Vul flesje" (calculator), tarra bij een weging en tarra bij een liquid ook de types zonder bekend leeggewicht tonen ("· gewicht onbekend"); na keuze meteen om het gewicht vragen en bij die fles bewaren
+- [x] **Knop "🆕 Nieuw recept"** naast de titel Recept: zet naam leeg, nicotine 10 mg, VG 50 %, inhoud 120 ml (Vul flesje blijft "Geen flesje"), vulling 100 %; wist ook aroma-regels, proefnotities en de koppeling met een geladen recept; laat nic shot en base staan; met undo, zonder bevestigingsvraag
+- [x] **Liquid toevoegen:** knop "🆕 Leegmaken" die alles terugzet naar je standaard (soort, nicotine, VG, steeptijd)
+- [x] **Aroma toevoegen:** formulier leegmaken na opslaan, met optie "volgend aroma van hetzelfde merk" (merk en fleshoogte blijven) voor bestellingen in één keer
+- [x] **Nieuw recept op basis van dit recept:** naam leeg, aroma's blijven staan, alleen percentages aanpassen
+- [x] **Eigen standaardwaarden voor "nieuw":** in de instellingen nicotine, VG, inhoud en vulling vastleggen (de knop Nieuw recept gebruikt ze)
+- [x] **✖ Wis filters** per lijst (voorraad, liquids, recepten): alle filters in één tik terugzetten
+- [x] **Wegingen en lege flessen:** na opslaan veld leegmaken en doorschuiven naar de volgende fles
+- [x] **Bulkbewerking:** "Kies niets" en "Keer selectie om" naast "Kies alles"
+- [x] **Lege flessen zonder gewicht ook kiesbaar:** in "Vul flesje" (calculator), tarra bij een weging en tarra bij een liquid ook de types zonder bekend leeggewicht tonen ("· gewicht onbekend"); na keuze meteen om het gewicht vragen en bij die fles bewaren
 
 ## Nieuwe ideeën 13 (meer uit de prijscontrole halen)
-- [ ] **Ontbrekende gegevens aanvullen uit de productpagina:** bij een aroma met een link aanbevolen %, steeptijd en merk voorstellen (in de kaart Automatisch aanvullen, jij bevestigt)
-- [ ] **Prijs per ml bijhouden** in de prijshistoriek, zodat verschillende flesgroottes eerlijk vergelijkbaar zijn
-- [ ] **Actie of korting herkennen:** oude en nieuwe prijs van de pagina lezen en een echte korting melden
-- [ ] **Productafbeelding als miniatuur:** uit de productpagina halen (apk), verkleinen tot ±150 px JPEG (5-10 KB), apart van de gewone gegevens bewaren zodat opslaan en back-up snel blijven; plaatjes meenemen in de back-up als aparte optie
+- [x] **Ontbrekende gegevens aanvullen uit de productpagina:** bij een aroma met een link aanbevolen %, steeptijd en merk voorstellen (in de kaart Automatisch aanvullen, jij bevestigt)
+- [x] **Prijs per ml bijhouden** in de prijshistoriek, zodat verschillende flesgroottes eerlijk vergelijkbaar zijn
+- [x] **Actie of korting herkennen:** oude en nieuwe prijs van de pagina lezen en een echte korting melden
+- [x] **Productafbeelding als miniatuur:** uit de productpagina halen (apk), verkleinen tot ±150 px JPEG (5-10 KB), apart van de gewone gegevens bewaren zodat opslaan en back-up snel blijven; plaatjes meenemen in de back-up als aparte optie

@@ -5,7 +5,7 @@ await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1800);const E=f=>
 await E(()=>{ebSave({l:[{id:'g1',s:10,n:0,min:0,t:'Capella aromafles',w:10,nw:1},{id:'g2',s:10,n:0,min:0,t:'TPA aromafles',w:9.5,nw:1}]});
  inventory.length=0;inventory.push({id:1,name:'Capella - Mango',ml:9,size:10,price:2,bt:'g1'},{id:2,name:'TPA - Vanilla',ml:8,size:10,price:2},{id:3,name:'Inawera - Cola',ml:7,size:10,price:2},{id:4,name:'Wens - X',ml:0,size:10,price:2,wish:true});renderInventory();switchTab('inv')});
 // weeggeschiedenis
-await E(()=>{wgFill();$('wgSel').value='0';$('wgTare').dataset.it='';wgCalc();$('wgG').value='19';wgCalc();wgApply()});
+await E(()=>{wgFill();$('wgSel').value='0';$('wgTare').dataset.it='';wgCalc();$('wgG').value='19';wgCalc();if($('wgNext'))$('wgNext').checked=false;wgApply()});
 ok(await E(()=>inventory[0].wh&&inventory[0].wh.length===1&&inventory[0].wh[0].ml===+((19-10)/wgDens(inventory[0])).toFixed(1)),'weging bewaard: '+await E(()=>JSON.stringify(inventory[0].wh)));
 ok(await E(()=>/Laatste wegingen/.test($('wgOut').textContent)),'geschiedenis zichtbaar');
 // verbruik berekenen met nagemaakte oudere wegingen
