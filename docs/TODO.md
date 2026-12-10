@@ -142,3 +142,8 @@
 - [ ] **Wegingen en lege flessen:** na opslaan veld leegmaken en doorschuiven naar de volgende fles
 - [ ] **Bulkbewerking:** "Kies niets" en "Keer selectie om" naast "Kies alles"
 - [ ] **Lege flessen zonder gewicht ook kiesbaar:** in "Vul flesje" (calculator), tarra bij een weging en tarra bij een liquid ook de types zonder bekend leeggewicht tonen ("· gewicht onbekend"); na keuze meteen om het gewicht vragen en bij die fles bewaren
+
+## Nieuwe ideeën 13 (meer uit de prijscontrole halen)
+- [ ] **Ontbrekende gegevens aanvullen uit de productpagina:** bij een aroma met een link aanbevolen %, steeptijd en merk voorstellen (in de kaart Automatisch aanvullen, jij bevestigt)
+- [ ] **Prijs per ml bijhouden** in de prijshistoriek, zodat verschillende flesgroottes eerlijk vergelijkbaar zijn
+- [ ] **Actie of korting herkennen:** oude en nieuwe prijs van de pagina lezen en een echte korting melden
