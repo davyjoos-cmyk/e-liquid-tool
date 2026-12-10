@@ -134,3 +134,10 @@
 
 ## Nieuwe ideeën 12 (nieuw recept)
 - [ ] **Knop "🆕 Nieuw recept"** naast de titel Recept: zet naam leeg, nicotine 10 mg, VG 50 %, inhoud 120 ml (Vul flesje blijft "Geen flesje"), vulling 100 %; wist ook aroma-regels, proefnotities en de koppeling met een geladen recept; laat nic shot en base staan; met undo, zonder bevestigingsvraag
+- [ ] **Liquid toevoegen:** knop "🆕 Leegmaken" die alles terugzet naar je standaard (soort, nicotine, VG, steeptijd)
+- [ ] **Aroma toevoegen:** formulier leegmaken na opslaan, met optie "volgend aroma van hetzelfde merk" (merk en fleshoogte blijven) voor bestellingen in één keer
+- [ ] **Nieuw recept op basis van dit recept:** naam leeg, aroma's blijven staan, alleen percentages aanpassen
+- [ ] **Eigen standaardwaarden voor "nieuw":** in de instellingen nicotine, VG, inhoud en vulling vastleggen (de knop Nieuw recept gebruikt ze)
+- [ ] **✖ Wis filters** per lijst (voorraad, liquids, recepten): alle filters in één tik terugzetten
+- [ ] **Wegingen en lege flessen:** na opslaan veld leegmaken en doorschuiven naar de volgende fles
+- [ ] **Bulkbewerking:** "Kies niets" en "Keer selectie om" naast "Kies alles"
