@@ -23,5 +23,18 @@ ok(/Kiwi aroma/.test(r)&&/3.95/.test(r),'zoeken via nieuwe winkel geeft treffer:
 // url bewerken
 await E(()=>{const n=psShops().findIndex(x=>x.name==='Test Shop');psShopSet(n,'url','https://shop.example/s?q={q}')});
 ok(await E(()=>psShops().find(x=>x.name==='Test Shop').url==='https://shop.example/s?q={q}'),'zoeklink aanpasbaar');
+// rest van de productpagina overnemen
+const PNG='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+const HTML=`<html><head><title>Capella Kiwi 10ml</title><meta property="og:image" content="https://cdn.example.com/k.jpg"></head><body><main><h1>Capella Kiwi 10 ml</h1><p>Brand: Capella</p><p>Recommended use: 3-6%. Steep time: 2 days. PG based</p></main><script type="application/ld+json">{"@type":"Product","name":"Capella Kiwi 10ml","brand":{"name":"Capella"},"offers":{"price":"3.50","priceCurrency":"EUR"}}</script></body></html>`;
+await E(([h,png])=>{NAT._ok=true;window.natGet=async()=>h;window.natP=()=>({request:async()=>({status:200,headers:{'Content-Type':'image/png'},data:png}),schedule:async()=>{}});inventory.length=0;inventory.push({id:7,name:'Kiwi',ml:5,size:0,steep:0});store('vape_inv_master',inventory)},[HTML,PNG]);
+await E(()=>psMore(0,'https://shop.example/p/kiwi'));
+await p.waitForTimeout(400);
+const o=await E(()=>JSON.stringify(inventory[0]));console.log(o);
+ok(await E(()=>inventory[0].brand==='Capella'&&inventory[0].rec===4.5&&inventory[0].max===6),'merk, aanbevolen en maximum overgenomen');
+ok(await E(()=>inventory[0].steep===0),'bestaande waarde (steep 0) niet overschreven');
+ok(await E(()=>/^data:image\/jpeg/.test(imgGet('a7'))&&/<img/.test(aImg(inventory[0]))),'plaatje bij het aroma bewaard en getoond');
+await E(()=>{inventory[0].brand='Eigen';inventory[0].rec=9;store('vape_inv_master',inventory)});
+await E(()=>psMore(0,'https://shop.example/p/kiwi'));
+ok(await E(()=>inventory[0].brand==='Eigen'&&inventory[0].rec===9),'ingevulde waarden blijven staan');
 ok(errs.length===0,'geen pagina-fouten: '+errs.join(' | '));
 console.log(bad?'FAILED '+bad:'OK');await b.close();process.exit(bad?1:0)})();
