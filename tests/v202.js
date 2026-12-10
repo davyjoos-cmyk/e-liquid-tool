@@ -36,5 +36,15 @@ ok(await E(()=>/^data:image\/jpeg/.test(imgGet('a7'))&&/<img/.test(aImg(inventor
 await E(()=>{inventory[0].brand='Eigen';inventory[0].rec=9;store('vape_inv_master',inventory)});
 await E(()=>psMore(0,'https://shop.example/p/kiwi'));
 ok(await E(()=>inventory[0].brand==='Eigen'&&inventory[0].rec===9),'ingevulde waarden blijven staan');
+// bulkkaart: toepassen neemt ook de pagina over
+await E(()=>{inventory.length=0;inventory.push({id:21,name:'Kiwi',ml:5,size:10},{id:22,name:'Kiwi2',ml:5,size:10});store('vape_inv_master',inventory);BP.gap=0;BP.rows=inventory.map(it=>({it,b:{eur:3.5,ml:10,price:3.5,sh:{name:'T',cur:'€'},x:{t:'Kiwi',u:'https://shop.example/p/k'+it.id}}}));bpInit();bpApplyAll()});
+await p.waitForTimeout(1500);
+ok(await E(()=>inventory.every(i=>i.price===3.5&&i.brand==='Capella'&&i.rec===4.5)),'bulk toepassen neemt ook pagina-gegevens over: '+await E(()=>JSON.stringify(inventory)));
+await E(()=>{inventory.forEach(i=>{delete i.brand;delete i.rec;delete i.max});BP.rows=[{it:inventory[0],b:{eur:3.5,ml:10,price:3.5,sh:{name:'T',cur:'€'},x:{t:'Kiwi',u:'https://shop.example/p/k'}}}];$('bpMore').checked=false;bpApply(0)});
+await p.waitForTimeout(600);
+ok(await E(()=>inventory[0].brand===undefined),'met vinkje uit blijft het bij de prijs');
+await E(()=>{BP.rows=[{it:inventory[0],b:{eur:3.5,ml:10,price:3.5,sh:{name:'T',cur:'€'},x:{t:'Kiwi',u:'https://shop.example/p/k'}}}];$('bpMore').checked=true;bpApply(0)});
+await p.waitForTimeout(600);
+ok(await E(()=>inventory[0].brand==='Capella'),'enkel toepassen neemt ook pagina-gegevens over');
 ok(errs.length===0,'geen pagina-fouten: '+errs.join(' | '));
 console.log(bad?'FAILED '+bad:'OK');await b.close();process.exit(bad?1:0)})();
