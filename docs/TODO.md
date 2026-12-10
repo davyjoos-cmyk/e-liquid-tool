@@ -148,3 +148,4 @@
 - [x] **Prijs per ml bijhouden** in de prijshistoriek, zodat verschillende flesgroottes eerlijk vergelijkbaar zijn
 - [x] **Actie of korting herkennen:** oude en nieuwe prijs van de pagina lezen en een echte korting melden
 - [x] **Productafbeelding als miniatuur:** uit de productpagina halen (apk), verkleinen tot ±150 px JPEG (5-10 KB), apart van de gewone gegevens bewaren zodat opslaan en back-up snel blijven; plaatjes meenemen in de back-up als aparte optie
+- [x] **Communitydata (v8.53.5):** gemiddeld %, bereik, aantal recepten, score en flavor notes van AllTheFlavors automatisch ophalen, per 5 aroma's met instelbare pauze (alleen APK). E-Liquid-Recipes verbiedt scrapen: die gegevens per aroma plakken via 📖 Naslag.
