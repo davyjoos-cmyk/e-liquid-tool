@@ -24,6 +24,14 @@ await E(()=>{aaRun()});
 ok(await E(()=>AA.pr.some(p=>p.k==='page'&&p.o.name==='Capella Vanilla Custard'&&p.set.brand==='Capella')),'voorstel uit productpagina');
 await E(()=>aaApply());
 ok(await E(()=>inventory[0].brand==='Capella'),'toegepast na bevestiging');
+// plaatje in aroma-paneel
+ok(await E(()=>{const h=invMixHTML(inventory[0],0);return /<img src="data:image\/jpeg/.test(h)}),'plaatje in aroma-paneel (gekoppeld op naam)');
+ok(await E(()=>!/<img/.test(invMixHTML({name:'Onbekend'},0))),'geen plaatje zonder koppeling');
+// liquid weging: volgende
+await E(()=>{liquids.length=0;liquids.push({id:1,t:1,name:'L1',ml:5,nic:0,vg:70,bottle:10,flavors:[],date:'x'},{id:2,t:1,name:'L2',ml:5,nic:0,vg:70,bottle:10,flavors:[],date:'x'});switchTab('correct');try{grpSet('calc','correct')}catch{}try{v69WlFill&&v69WlFill()}catch{}});
+ok(await E(()=>!!$('lwNext')&&$('lwNext').checked),'lwNext aanwezig');
+await E(()=>{const s=$('lwSel');s.innerHTML='<option value="0">L1</option><option value="1">L2</option>';s.value='0';$('lwTare').value='10';$('lwG').value='20';v69WlApply()});
+ok(await E(()=>$('lwSel').value==='1'&&$('lwG').value===''),'doorgeschoven naar volgende liquid');
 // back-up optie
 ok(await E(()=>!('vape_img' in lsAll())),'plaatjes standaard niet in back-up');
 await E(()=>pwImgBk(true));
