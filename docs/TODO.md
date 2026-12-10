@@ -147,3 +147,4 @@
 - [ ] **Ontbrekende gegevens aanvullen uit de productpagina:** bij een aroma met een link aanbevolen %, steeptijd en merk voorstellen (in de kaart Automatisch aanvullen, jij bevestigt)
 - [ ] **Prijs per ml bijhouden** in de prijshistoriek, zodat verschillende flesgroottes eerlijk vergelijkbaar zijn
 - [ ] **Actie of korting herkennen:** oude en nieuwe prijs van de pagina lezen en een echte korting melden
+- [ ] **Productafbeelding als miniatuur:** uit de productpagina halen (apk), verkleinen tot ±150 px JPEG (5-10 KB), apart van de gewone gegevens bewaren zodat opslaan en back-up snel blijven; plaatjes meenemen in de back-up als aparte optie
