@@ -141,3 +141,4 @@
 - [ ] **✖ Wis filters** per lijst (voorraad, liquids, recepten): alle filters in één tik terugzetten
 - [ ] **Wegingen en lege flessen:** na opslaan veld leegmaken en doorschuiven naar de volgende fles
 - [ ] **Bulkbewerking:** "Kies niets" en "Keer selectie om" naast "Kies alles"
+- [ ] **Lege flessen zonder gewicht ook kiesbaar:** in "Vul flesje" (calculator), tarra bij een weging en tarra bij een liquid ook de types zonder bekend leeggewicht tonen ("· gewicht onbekend"); na keuze meteen om het gewicht vragen en bij die fles bewaren
