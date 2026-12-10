@@ -131,3 +131,6 @@
 - [x] **Steeptijd van een liquid uit de aroma's:** langste steeptijd van de gebruikte aroma's automatisch invullen
 - [x] **Leeggewicht per fles automatisch:** na twee wegingen van dezelfde lege fles de tarra bewaren
 - [x] **Dubbele namen samenvoegen:** bestond al (Beheer, dubbelen); de nieuwe kaart toont het aantal groepen en opent die tool
+
+## Nieuwe ideeën 12 (nieuw recept)
+- [ ] **Knop "🆕 Nieuw recept"** naast de titel Recept: zet naam leeg, nicotine 10 mg, VG 50 %, inhoud 120 ml (Vul flesje blijft "Geen flesje"), vulling 100 %; wist ook aroma-regels, proefnotities en de koppeling met een geladen recept; laat nic shot en base staan; met undo, zonder bevestigingsvraag
