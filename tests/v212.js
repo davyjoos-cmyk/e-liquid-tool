@@ -21,12 +21,12 @@ ok(r.tags&&r.tags.includes('fruit'),'atf tags');ok(r.pair&&r.pair.includes('Crea
 ok(await E(()=>cmHas({tags:['a']})),'cmHas tags');
 // 4 recepten
 await E(()=>{saved.length=0;saved.push({id:5,name:'Test',targetMl:60,targetNic:3,targetVg:70,flavors:[{name:'A',pct:3}]});window.gText=async()=>({'Test':{tags:'fruit, zoet',stpD:7,dvs:'DTL',vars:'minder zoet',notes:'laat steepen'}});xfRTried.clear()});
-await E(()=>xfRecRun());let sv=await E(()=>saved[0]);ok(sv.tags==='fruit, zoet'&&sv.stpD===7&&sv.dvs==='DTL'&&sv.vars&&sv.notes,'recept-meta');
+await E(()=>xfRecRun());let sv=await E(()=>saved[0]);ok(sv.xtags==='fruit, zoet'&&sv.stpD===7&&sv.dvs==='DTL'&&sv.vars&&sv.notes,'recept-meta');
 ok(await E(()=>/steep 7 d/.test(metaHTML(saved[0],0))),'metaHTML toont extra');
-ok(await E(()=>{const m=metaPick({tags:'a',stpD:3,author:'x'});return m.tags==='a'&&m.stpD===3&&m.author==='x'}),'metaPick');
+ok(await E(()=>{const m=metaPick({xtags:'a',stpD:3,author:'x'});return m.xtags==='a'&&m.stpD===3&&m.author==='x'}),'metaPick');
 // gLearn meta → gLoad
-await E(()=>{GR.list=[{name:'L',flavors:[{name:'A',pct:2,ok:1}],meta:{author:'Piet',tags:'dessert',stpD:5}}];gLoad(0)});
-ok(await E(()=>recMeta&&recMeta.author==='Piet'&&recMeta.tags==='dessert'&&recMeta.stpD===5),'gLoad draagt meta');
+await E(()=>{GR.list=[{name:'L',flavors:[{name:'A',pct:2,ok:1}],meta:{author:'Piet',xtags:'dessert',stpD:5}}];gLoad(0)});
+ok(await E(()=>recMeta&&recMeta.author==='Piet'&&recMeta.xtags==='dessert'&&recMeta.stpD===5),'gLoad draagt meta');
 // 5 onderdelen
 await E(()=>{gear.length=0;podinv.length=0;gear.push({id:7,k:'coil',name:'GTX 0.3',qty:1});window.gText=async()=>({'GTX 0.3':{ohm:0.3,typ:'mesh',wLo:18,wHi:25,use:'DTL',life:14,pr:3}});xfPTried.clear()});
 await E(()=>xfPartRun());let g=await E(()=>gear[0]);ok(g.xf&&g.xf.typ==='mesh'&&g.xf.wHi===25&&g.ohm===0.3,'onderdeel-xf '+JSON.stringify(g));
