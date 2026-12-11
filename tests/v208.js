@@ -1,0 +1,14 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const errs=[];const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(2500);const E=(f,a)=>p.evaluate(f,a);
+const RICH=`<html><head><meta property="og:title" content="Vanilla Custard - Capella"></head><body><main><h1>Vanilla Custard - Capella</h1><p>Vendor: Capella</p><p>Recommended dosage: 3-6%</p><p>Steeping time: 7 days</p><p>£1.99</p></main></body></html>`;
+const PLAIN=`<html><head><meta property="og:title" content="Sweet Strawberry - Capella"></head><body><main><h1>Sweet Strawberry - Capella</h1><p>Requires mixing with Propylene Glycol and Vegetable Glycerine.</p><p>£1.99</p></main></body></html>`;
+await E(()=>{NAT._ok=true;inventory.length=0;inventory.push({id:1,name:'Capella - Vanilla Custard'},{id:2,name:'Capella - Sweet Strawberry',brand:'Capella'},{id:3,name:'Capella - Apple',brand:'Capella',rec:3,max:5,steep:7,carrier:'PG'},{id:4,name:'X - Pear'},{id:5,name:'Foo',ml:5});store('vape_inv_master',inventory);switchTab('inv');window.BP=window.BP||{};BP.gap=1});
+await E(([R,P])=>{window.natGet=async u=>{if(/custard/.test(u))return R;if(/strawberry/.test(u))return P;if(/apple/.test(u))return R;if(/foo/.test(u))return '<html><body><main><h1>Foo</h1><p>£2</p></main></body></html>';throw new Error('HTTP 500')}},[RICH,PLAIN]);
+await E(()=>bpMoreRun([{it:inventory[0],u:'https://x/custard'},{it:inventory[1],u:'https://x/strawberry'},{it:inventory[2],u:'https://x/apple'},{it:inventory[3],u:'https://x/pear'},{it:inventory[4],u:'https://x/foo'}]));
+const r=await E(()=>({m:BP.msg,a:inventory[0],b:inventory[1]}));console.log(JSON.stringify(r.b));console.log(r.m);console.log(JSON.stringify(r.a));
+ok(/1 kregen/.test(r.m),'een aroma kreeg extra gegevens');ok(/2 hadden alles al ingevuld/.test(r.m),'al ingevuld geteld');ok(/1 pagina's bevatten alleen naam en prijs/.test(r.m),'pagina zonder extra gegevens uitgelegd');ok(/1 konden niet gelezen worden \(fout: HTTP 500\)/.test(r.m),'fout met reden');
+ok(!('steep' in r.b)||r.b.steep===undefined,'geen steep 0 verzonnen: '+JSON.stringify(r.b));ok(r.a.rec>0&&r.a.steep===7&&r.a.brand==='Capella','velden ingevuld: '+JSON.stringify(r.a));
+ok(errs.length===0,'geen JS-fouten: '+errs.join(' | '));
+console.log(bad?bad+' FOUT(EN)':'ALLES OK');await b.close();process.exit(bad?1:0)})();
