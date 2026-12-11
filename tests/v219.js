@@ -1,0 +1,12 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1500);
+await p.evaluate(()=>{grpSet('auto','fill');ucInit();ucDraw()});
+ok(await p.evaluate(()=>!!$('ucN')&&$('ucN').value==='5'),'veld met standaard 5');
+await p.evaluate(()=>ucN(12));
+ok(await p.evaluate(()=>UC.n===12&&$('ucN').value==='12'&&localStorage.vape_uc_n==='12'&&/ucRun\(UC\.n\)/.test($('ucBox').innerHTML)),'12 gezet en bewaard');
+await p.evaluate(()=>ucN(999));ok(await p.evaluate(()=>UC.n===50),'max 50');
+await p.evaluate(()=>ucN(0));ok(await p.evaluate(()=>UC.n===5),'ongeldig -> 5');
+await p.reload();await p.waitForTimeout(1500);ok(await p.evaluate(()=>UC.n===5),'herladen ok');
+ok(errs.length===0,'geen fouten '+errs.join('|'));console.log(bad?bad+' FOUT(EN)':'ALLES OK');await b.close()})();
