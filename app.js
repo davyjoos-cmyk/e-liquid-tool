@@ -14,7 +14,7 @@ let nicType='freebase',flavors=[{name:'Capella - Sweet Strawberry',pct:6},{name:
 let inventory=load('vape_inv_master',[{id:1,name:'Capella - Sweet Strawberry',ml:30,rec:6,max:10,steep:5,base:'PG'},{id:2,name:'TPA - Bavarian Cream',ml:4,rec:3,max:5,steep:10,base:'PG'},{id:3,name:'Inawera - Custard',ml:50,rec:4,max:8,steep:14,base:'PG'},{id:4,name:'TPA - Peppermint',ml:15,rec:2,max:4,steep:3,base:'PG'}]);
 let steep=load('vape_steep_master',[{id:1,name:'Vanilla Strawberry Custard',date:today(),start:Date.now()-5*864e5,days:14,rating:5,notes:'Heerlijk romig!'}]);
 let saved=load('vape_saved_recipes',[{id:1,name:'Strawberry Bavarian Custard',targetMl:60,targetNic:3,targetVg:70,nicType:'freebase',flavors:[{name:'Capella - Sweet Strawberry',pct:6},{name:'TPA - Bavarian Cream',pct:3}]}]);
-/* v8.57.0: eigen tekst-tags van Gemini stonden in r.tags (daar horen lijsten); verplaatst naar r.xtags */
+/* v8.58.0: eigen tekst-tags van Gemini stonden in r.tags (daar horen lijsten); verplaatst naar r.xtags */
 try{let _mg=0;saved.forEach(r=>{if(r&&typeof r.tags==='string'){r.xtags=r.tags;delete r.tags;_mg++}});if(_mg)store('vape_saved_recipes',saved)}catch(e){}
 const presets=[
  {name:'Vanilla Strawberry Custard',required:['Capella - Sweet Strawberry','TPA - Bavarian Cream'],flavors:[{name:'Capella - Sweet Strawberry',pct:6},{name:'TPA - Bavarian Cream',pct:4},{name:'Inawera - Custard',pct:2}]},
@@ -1856,7 +1856,7 @@ async function gBulkNext(){const L=gTodo().slice(0,25);if(!L.length)return;L.for
 const bkDays=()=>{let v=null;try{v=JSON.parse(localStorage.getItem('vape_bkint'))}catch{}return v==null?7:(+v||0)};
 function domCat(n){const w=catOf(n);if(!w)return null;let b=null,m=0;for(const k in w)if(w[k]>m){m=w[k];b=k}return b}
 function bkSet(v){store('vape_bkint',+v);bkInfo();try{bkCheck()}catch{}}
-function bkInfo(){try{abRender()}catch{}const e=$('bkInfo');if(!e)return;const t=load('vape_lastbackup',0);e.textContent=t?'Laatste back-up: '+new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})+' ('+Math.floor((Date.now()-t)/864e5)+' dagen geleden)':'Nog geen back-up gemaakt.';try{const C=window.Capacitor;e.textContent+=' · Modus: '+(typeof NAT!=='undefined'&&NAT.ok?'✅ APK (Downloads-opslag actief)':'⚠️ browser, geen APK (Capacitor: '+(C?'aanwezig, native='+(C.isNativePlatform?C.isNativePlatform():'?')+', registerPlugin='+typeof C.registerPlugin+', Plugins='+typeof C.Plugins:'niet gevonden')+')')+' · v8.57.0'}catch{}const s=$('bkInt');if(s)s.value=String(bkDays())}
+function bkInfo(){try{abRender()}catch{}const e=$('bkInfo');if(!e)return;const t=load('vape_lastbackup',0);e.textContent=t?'Laatste back-up: '+new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})+' ('+Math.floor((Date.now()-t)/864e5)+' dagen geleden)':'Nog geen back-up gemaakt.';try{const C=window.Capacitor;e.textContent+=' · Modus: '+(typeof NAT!=='undefined'&&NAT.ok?'✅ APK (Downloads-opslag actief)':'⚠️ browser, geen APK (Capacitor: '+(C?'aanwezig, native='+(C.isNativePlatform?C.isNativePlatform():'?')+', registerPlugin='+typeof C.registerPlugin+', Plugins='+typeof C.Plugins:'niet gevonden')+')')+' · v8.58.0'}catch{}const s=$('bkInt');if(s)s.value=String(bkDays())}
 /* noten van je recept */
 const NL=[['top','🌤️ Top (inhale)',['fris','fruit'],'Een fris of fruitig aroma van 0,5 tot 1% geeft een opener.'],['body','🍯 Midden (body)',['drank','frisdrank','zoet','bakkerij'],'Een zoet, bakkerij-, drank- of frisdrankaroma geeft body.'],['base','🪵 Basis (exhale)',['romig','tabak'],'Een romig of tabaksaroma geeft een lange nasmaak.']];
 function nNoten(){const el=$('nNoten');if(!el)return;const fl=curList().filter(f=>f.name&&+f.pct>0);if(!fl.length){el.innerHTML='<p class="note">Vul een recept in de calculator in om de lagen te zien.</p>';return}
@@ -4848,7 +4848,7 @@ function gJson(s){let t=String(s).replace(/[\u201C\u201D\u201E\u201F]/g,'"').rep
    if(t.k==='{')st.push('}');else if(t.k==='[')st.push(']');else if((t.k==='}'||t.k===']')&&st.length)st.pop();o+=t.v}
   if(!hit)return x;if(/[}\]]\s*$/.test(x))while(st.length){const e=st.pop();o+=e==='r'?'}':e}return o};
  let a=t.search(/[{\[]/);if(a>0)t=t.slice(a);t=t.replace(/\s*```[\s\S]*$/,'');
- /* v8.57.0: dubbele :: of ,, buiten tekst (tikfout van Gemini) */
+ /* v8.58.0: dubbele :: of ,, buiten tekst (tikfout van Gemini) */
  const dbl=x=>{let o='',ins=false,es=false,last='';for(const ch of x){if(ins){o+=ch;if(es)es=false;else if(ch==='\\')es=true;else if(ch==='"')ins=false;continue}if(ch==='"'){ins=true;o+=ch;last='"';continue}if((ch===':'||ch===',')&&last===ch)continue;if(!/\s/.test(ch))last=ch;o+=ch}return o};t=dbl(t);
  const c=[t,noTr(t),noTr(noCm(lit(t)))];c.push(noTr(opn(c[2])));c.push(noTr(bal(c[2])),noTr(bal(opn(c[2]))));
  let err;for(let i=0;i<c.length;i++){try{const j=JSON.parse(c[i]);if(i>=4)window._gFix=1;return j}catch(e){if(!err)err=e}}
@@ -6642,7 +6642,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.57.0';
+var APPV='8.58.0';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
@@ -6883,7 +6883,7 @@ function ixRender(){const vt=$('ixVt'),va=$('ixVa');if(vt)vt.className=IX.v==='t
 (function(){const o=srRun;srRun=function(q){const r=o.apply(this,arguments);try{if(!String(q||'').trim()){const el=$('srRes');if(el&&!el.querySelector('.ixOpenB'))el.insertAdjacentHTML('afterbegin','<button class="b1 ixOpenB" style="width:100%;margin-bottom:10px" onclick="ixOpen()">📑 Index: alle functies op een rij</button>')}}catch(e){}return r}})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ixOv')&&$('ixOv').classList.contains('on'))ixClose()});
 
-/* ===== v8.57.0: communitydata — AllTheFlavors automatisch per 5 (alleen apk), E-Liquid-Recipes via plakken ===== */
+/* ===== v8.58.0: communitydata — AllTheFlavors automatisch per 5 (alleen apk), E-Liquid-Recipes via plakken ===== */
 var CMD={rows:[],run:false,stop:false,msg:'',prog:'',log:[]};
 function cmLog(t){CMD.log.push(t);if(CMD.log.length>40)CMD.log.shift();try{cmDraw()}catch{}}
 const CM_ATF_DEF='https://alltheflavors.com/flavors?name_like={q}',CM_ATF_ALT=['https://alltheflavors.com/flavors?search={q}','https://alltheflavors.com/search?q={q}'];
@@ -6989,7 +6989,7 @@ function cmRefHTML(it,i){const c=it.cm||{},row=(a,b)=>`<div class="rr"><span>${a
  if(cmPI===i)h+=`<textarea id="cmP-${i}" rows="5" placeholder="Open de aromapagina op e-liquid-recipes.com, selecteer alles, kopieer en plak hier (zet de link er gerust bij)" style="margin-top:6px"></textarea><button class="b1 sm" style="width:100%;margin-top:6px" onclick="cmPaste(${i})">Verwerken</button>`;return h}
 (function(){const o=refPanel;refPanel=function(it,i){const r=o.apply(this,arguments);try{const x=cmRefHTML(it,i);const k=r.lastIndexOf('</div>');return k>=0?r.slice(0,k)+x+r.slice(k):r+x}catch{return r}}})();
 
-/* ===== v8.57.0: aparte tab "AI & aanvullen": dezelfde kaarten staan ook op hun oude plek (ze worden bij het openen van de tab hierheen gezet en bij het verlaten teruggezet) ===== */
+/* ===== v8.58.0: aparte tab "AI & aanvullen": dezelfde kaarten staan ook op hun oude plek (ze worden bij het openen van de tab hierheen gezet en bij het verlaten teruggezet) ===== */
 const AU_LIST=[['aaCard','fill'],['cmCard','fill'],['bpCard','fill'],['gCard','ai'],['gmCard','ai']];
 function auEl(id){const c=$(id);return c?(c.closest('.mgc')||c):null}
 function auPlace(){const on=((document.querySelector('.pane.on')||{}).id||'')==='tab-auto';
@@ -7148,7 +7148,86 @@ function sfDraw(){const e=$('sfBox');if(!e)return;const P=sfPend();
  ['l','a','r','p'].map(k=>{const T=sfTodo(k).length;return`<details style="margin-top:6px"><summary><b>${SFK[k]}</b> · ${T} te doen</summary><div style="margin:6px 0">${SF_F[k].map(f=>`<label class="sub" style="display:flex;gap:8px;align-items:center;margin:3px 0"><input type="checkbox" class="cbx" ${sfSel(k).includes(f.k)?'checked':''} onchange="sfTog('${k}','${f.k}',this.checked)"> ${f.lab}</label>`).join('')}</div><button class="b2" style="width:100%" ${T?'':'disabled'} onclick="sfRun('${k}')">✨ ${SFK[k]}: volgende ${Math.min(GN(),T)} schatten</button></details>`}).join('')+
  `<details style="margin-top:8px" ${P.length?'open':''}><summary><b>Te bevestigen (${P.length})</b></summary>${P.length?`<div style="display:flex;gap:6px;margin:6px 0"><button class="b1" style="flex:1" onclick="sfAll(true)">✓ Alles klopt</button><button class="b2" style="flex:1" onclick="sfAll(false)">✕ Alles wissen</button></div>`:'<div class="sub">niets openstaand</div>'}${P.slice(0,40).map(x=>`<div style="border-top:1px solid var(--bd);margin-top:6px;padding-top:4px"><div class="sub"><b>${esc(x.o.name)}</b> <span style="opacity:.6">(${SFK[x.k].toLowerCase()})</span></div>${sfHTML(x.o,x.k,x.i)}</div>`).join('')}${P.length>40?`<div class="sub">… en nog ${P.length-40}</div>`:''}</details>`}
 function sfInit(){if($('sfCard'))return;const g=$('sec-g-auto-ai');if(!g)return;g.insertAdjacentHTML('beforeend','<div class="card" id="sfCard"><div class="ch"><span class="ct">✨ Zachte invulling</span></div><div id="sfBox"></div></div>');sfDraw()}
-function xfInit(){if($('xfCard'))return;const g=$('sec-g-auto-ai');if(!g)return;g.insertAdjacentHTML('beforeend','<div class="card" id="xfCard"><div class="ch"><span class="ct">🧬 Extra gegevens</span></div><div id="xfBox"></div></div>');xfDraw();sfInit()}
+/* ===== v8.58: extra bronnen: veiligheidsbladen (SDS), shopcatalogus, winkels toevoegen ===== */
+const EB_CAS={diacetyl:'431-03-8',ap:'600-14-6',cinn:'104-55-2',benz:'100-52-7',vanil:'121-33-5'};
+function casOk(c){const d=String(c).replace(/-/g,''),chk=+d.slice(-1);let s=0,n=0;for(let i=d.length-2;i>=0;i--)s+=(+d[i])*(++n);return s%10===chk}
+function pdfUnesc(s){return s.replace(/\\([nrtbf()\\]|[0-7]{1,3})/g,(m,a)=>a==='n'||a==='r'?' ':a==='t'?' ':a==='b'||a==='f'?'':/^[0-7]/.test(a)?String.fromCharCode(parseInt(a,8)):a)}
+async function pdfText(u8){let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
+ const out=[],re=/stream\r?\n/g;let m,guard=0;
+ while((m=re.exec(s))&&guard++<4000){const a=m.index+m[0].length,b=s.indexOf('endstream',a);if(b<0)break;re.lastIndex=b+9;let tx='';
+  let e=b;if(s[e-1]==='\n')e--;if(s[e-1]==='\r')e--;try{const ds=new DecompressionStream('deflate'),w=ds.writable.getWriter();w.write(u8.subarray(a,e)).catch(()=>{});w.close().catch(()=>{});tx=await new Response(ds.readable).text()}catch(e){tx=s.slice(a,b)}
+  if(!/\bT[jJ]\b/.test(tx))continue;const rx=/\[((?:[^\]\\]|\\.)*)\]\s*TJ|\(((?:[^)\\]|\\.)*)\)\s*(?:Tj|'|")|\bET\b/g;let q,line='';
+  while((q=rx.exec(tx))){if(q[0]==='ET'){if(line.trim())out.push(line.trim());line='';continue}
+   if(q[1]!=null){const r2=/\(((?:[^)\\]|\\.)*)\)|(-?\d+(?:\.\d+)?)/g;let z;while((z=r2.exec(q[1]))){if(z[1]!=null)line+=pdfUnesc(z[1]);else if(+z[2]<-200)line+=' '}}else line+=pdfUnesc(q[2]);line+=' '}
+  if(line.trim())out.push(line.trim())}
+ return out.join('\n')}
+async function sdsBin(u){const r=await natP('CapacitorHttp').request({url:u,method:'GET',headers:{'User-Agent':NAT_UA,'Accept':'application/pdf,text/html,*/*'},responseType:'blob'});if(r.status>=400)throw new Error('HTTP '+r.status);const b=atob(String(r.data||'').replace(/^data:[^,]*,/,'')),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+async function sdsText(u8){if(u8.length>4&&String.fromCharCode(u8[0],u8[1],u8[2],u8[3])==='%PDF')return pdfText(u8);const t=new TextDecoder('utf-8').decode(u8);try{return new DOMParser().parseFromString(t,'text/html').body.textContent.replace(/\s+/g,' ')}catch{return t}}
+function sdsLinks(html,base){const out=[];try{const doc=new DOMParser().parseFromString(String(html||''),'text/html');doc.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href')||'',t=(a.textContent||'')+' '+(a.getAttribute('title')||'');if(/\b(m?sds|safety[\s_-]?data|veiligheid|fiche[\s_-]?de[\s_-]?donn|sicherheitsdaten|datenblatt)/i.test(h+' '+t)||/\.pdf(\?|$)/i.test(h)&&/safety|sds|veilig|msds/i.test(h+t)){try{const u=new URL(h,base).href;if(!out.some(x=>x.u===u))out.push({u,t:t.trim().slice(0,60)})}catch{}}})}catch{}return out.slice(0,3)}
+function sdsParse(t){t=String(t||'');const cas=[...new Set((t.match(/\b\d{2,7}-\d{2}-\d\b/g)||[]).filter(casOk))],r={cas,safe:{},h:[]};
+ for(const k in EB_CAS)if(cas.includes(EB_CAS[k]))r.safe[k]='ja';
+ let m=t.match(/(?:relative density|density|dichtheid|densit[eé]|spezifisches gewicht)[^0-9]{0,40}(\d[.,]\d{1,4})/i);if(m){const v=parseFloat(m[1].replace(',','.'));if(v>=.5&&v<=3)r.dens=v}
+ m=t.match(/flash\s*point[^0-9\-]{0,30}(-?\d{2,3})\s*°?\s*C/i);if(m)r.flash=+m[1];
+ r.h=[...new Set((t.match(/\bH\d{3}[A-Za-z]?\b/g)||[]))].slice(0,12);r.ok=cas.length>0||r.dens!=null||/safety data sheet|veiligheidsinformatieblad|sicherheitsdatenblatt/i.test(t);return r}
+function sdsApply(it,r,u){const x=it.xf=it.xf||{};let c=[];x.sds={u,t:Date.now(),cas:r.cas.slice(0,40),h:r.h,flash:r.flash,dens:r.dens};c.push('veiligheidsblad');
+ const sf=x.safe=x.safe||{};for(const k in r.safe){if(sf[k]!=='ja'){sf[k]='ja';c.push('stof '+k)}}
+ if(r.dens&&(it.dens==null||it.dens===''||+it.dens===0)){it.dens=r.dens;c.push('dichtheid')}it.ai=it.ai;return c}
+async function sdsTry(raw,u,it){const L=sdsLinks(raw,u);for(const l of L){try{const t=await sdsText(await sdsBin(l.u)),r=sdsParse(t);if(r.ok)return sdsApply(it,r,l.u)}catch(e){}}return[]}
+(function(){const o=xfHTML;xfHTML=function(it){let h=o(it);const s=it.xf&&it.xf.sds;if(!s)return h;h=h.replace(/\(AI, controleer\)/g,'(SDS: echt)');
+ return h+`<div class="rr"><span>🧪 Veiligheidsblad</span><span class="rv" style="text-align:right"><a href="${esc(s.u)}" target="_blank" rel="noopener">openen</a> · ${s.cas.length} CAS-nummers${s.dens?' · dichtheid '+s.dens:''}${s.flash!=null?' · vlampunt '+s.flash+' °C':''}${(s.h||[]).length?'<br>'+esc(s.h.join(' ')):''}</span></div>`}})();
+(function(){const o=psMoreIt;psMoreIt=async function(it,u){const r=await o(it,u);if(!r||!NAT.ok||(it.xf&&it.xf.sds))return r;try{const raw=await natGet(u),c=await sdsTry(raw,u,it);if(c.length){r.tx=(r.tx||[]).concat(c);r.why=''}}catch(e){}return r}})();
+/* catalogus van Shopify-winkels */
+var EB={n:Math.max(1,Math.min(25,+load('vape_eb_n',5)||5)),msg:'',run:false,rows:[],sel:new Set(),cs:null,log:[]};var sdsTried=dSet('sds');
+function ebN(v){EB.n=Math.max(1,Math.min(25,Math.round(+v)||5));store('vape_eb_n',EB.n);ebDraw()}
+const sdsTodo=()=>inventory.filter(it=>it&&it.purl&&!it.wish&&!(it.xf&&it.xf.sds)&&!sdsTried.has(sfKey(it)));
+async function sdsRun(){if(!NAT.ok)return toast('ℹ️ Dit werkt alleen in de apk');if(EB.run)return;const L=sdsTodo().slice(0,EB.n);if(!L.length){EB.msg='Geen aroma\'s met productlink zonder veiligheidsblad.';return ebDraw()}
+ EB.run=true;let ok=0,none=0,err=0;undoPush('Veiligheidsbladen');
+ for(let k=0;k<L.length;k++){const it=L[k];sdsTried.add(sfKey(it));EB.msg='⏳ '+(k+1)+' / '+L.length+': '+it.name;ebDraw();
+  try{const raw=await natGet(it.purl),c=await sdsTry(raw,it.purl,it);if(c.length){ok++;EB.log.push('✅ '+it.name+': '+c.join(', '))}else{none++;EB.log.push('– '+it.name+': geen leesbaar veiligheidsblad op de pagina')}}catch(e){err++;EB.log.push('⚠️ '+it.name+': '+String(e&&e.message||e).slice(0,50))}
+  if(k<L.length-1)await cmSleep(cmGap())}
+ EB.run=false;store('vape_inv_master',inventory);try{renderInventory()}catch{}EB.msg='✅ '+ok+' veiligheidsbladen gelezen, '+none+' zonder leesbaar blad'+(err?', '+err+' fouten':'')+'.';ebDraw()}
+const ebShops=()=>psShops().filter(s=>s.shopify);
+function ebCsel(){const a=ebShops();return EB.cs==null?new Set(a.map(s=>s.id)):EB.cs}
+function ebCtog(id,on){const s=ebCsel();on?s.add(id):s.delete(id);EB.cs=s;ebDraw()}
+const ebNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'');
+const EB_X=/bottle|fles\b|nicotine|nic\s?salt|booster|coil|battery|charger|\bkit\b|\bmod\b|tank|\bpod|gift|bundle|e-?liquid|shortfill|syringe|scale|glove|label|\bbox\b|\bbag\b|\bbase\b|sampler|\bset\b|voucher/i;
+async function catRun(){if(!NAT.ok)return toast('ℹ️ Dit werkt alleen in de apk');if(EB.run)return;const S=ebShops().filter(s=>ebCsel().has(s.id));if(!S.length)return toast('⚠️ Kies minstens één winkel');
+ EB.run=true;EB.rows=[];EB.sel=new Set();const have=new Set(),haveT=new Set();inventory.forEach(it=>{have.add(ebNorm(it.name));if(/ - /.test(it.name))haveT.add(ebNorm(it.name.split(' - ').slice(1).join(' ')))});
+ let tot=0,skip=0,upd=0;
+ for(const sh of S){EB.msg='⏳ Catalogus van '+sh.name+'…';ebDraw();try{const host=new URL(String(sh.url).replace('{q}','x')).origin;let P=[];for(let p=1;p<=6;p++){let j;try{j=JSON.parse(await natGet(host+'/products.json?limit=250&page='+p))}catch(e){if(p===1)throw e;break}const a=j.products||[];P=P.concat(a);if(a.length<250)break;await cmSleep(1500)}
+   P.forEach(pr=>{tot++;const ty=(pr.product_type||'')+' '+(pr.title||'');if(EB_X.test(ty)){skip++;return}
+    const title=String(pr.title||'').replace(/\s*[-–(]\s*\d+\s*ml\)?\s*$/i,'').trim(),ven=String(pr.vendor||sh.name).trim();if(!title)return;
+    const name=ebNorm(title).startsWith(ebNorm(ven))?title:ven+' - '+title,nn=ebNorm(name);
+    const V=(pr.variants||[]).filter(v=>+v.price>0&&v.available!==false).map(v=>({v,ml:bpMl(v.title)||bpMl(title)})).filter(x=>x.ml>0).sort((a,b)=>psEur(sh,+a.v.price)/a.ml-psEur(sh,+b.v.price)/b.ml);
+    const b=V[0],ex=inventory.find(it=>ebNorm(it.name)===nn||(haveT.has(ebNorm(title))&&ebNorm(it.name.split(' - ').slice(1).join(' '))===ebNorm(title)));
+    if(ex){const x=ex.xf=ex.xf||{};const vv=(pr.variants||[])[0]||{};let c=0;if(vv.barcode&&!x.ean){x.ean=String(vv.barcode);c++}if(vv.sku&&!x.sku){x.sku=String(vv.sku);c++}if(c)upd++;return}
+    if(!b||have.has(nn)||EB.rows.some(r=>ebNorm(r.name)===nn))return;
+    EB.rows.push({name,brand:ven,ml:b.ml,price:psEur(sh,+b.v.price),u:host+'/products/'+pr.handle,sh:sh.name,cur:sh.cur+(+b.v.price).toFixed(2),ean:b.v.barcode||'',sku:b.v.sku||''})})}catch(e){EB.log.push('⚠️ '+sh.name+': '+String(e&&e.message||e).slice(0,60))}}
+ EB.run=false;EB.rows.forEach((r,i)=>EB.sel.add(i));if(upd){store('vape_inv_master',inventory)}
+ EB.msg='✅ '+tot+' producten gelezen, '+EB.rows.length+' nieuwe aroma\'s gevonden'+(skip?', '+skip+' niet-aroma\'s overgeslagen':'')+(upd?', EAN of artikelnummer bijgewerkt bij '+upd+' aroma\'s':'')+'.';ebDraw()}
+function ebSel(i,on){on?EB.sel.add(i):EB.sel.delete(i);ebDraw()}
+function ebAddAll(){const L=EB.rows.map((r,i)=>({r,i})).filter(x=>EB.sel.has(x.i));if(!L.length)return;undoPush('Catalogus: wensenlijst');let k=0;
+ L.forEach(({r})=>{inventory.push({id:Date.now()+(k++),name:r.name,brand:r.brand,ml:0,size:r.ml,price:r.price,wish:true,purl:r.u,pshop:r.sh,pcur:r.cur,pt:Date.now(),xf:(r.ean||r.sku)?{ean:r.ean||undefined,sku:r.sku||undefined}:undefined})});
+ store('vape_inv_master',inventory);try{renderInventory()}catch{}EB.rows=EB.rows.filter((_,i)=>!EB.sel.has(i));EB.sel=new Set();EB.rows.forEach((_,i)=>EB.sel.add(i));EB.msg='✅ '+L.length+' aroma\'s op je wensenlijst gezet.';ebDraw();toast('✅ '+L.length+' toegevoegd aan de wensenlijst')}
+/* winkel testen en toevoegen */
+async function shopTest(){if(!NAT.ok)return toast('ℹ️ Dit werkt alleen in de apk');let d=($('ebDom')||{}).value||'';d=d.trim().replace(/^https?:\/\//i,'').replace(/\/.*$/,'').toLowerCase();if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d))return toast('⚠️ Geef een domein, bijvoorbeeld flavorah.com');
+ const cur=($('ebCur')||{value:'€'}).value,R={'€':['EUR',1],'£':['GBP',1.15],'$':['USD',0.92]}[cur]||['EUR',1];EB.msg='⏳ '+d+' testen…';ebDraw();
+ try{const j=JSON.parse(await natGet('https://'+d+'/products.json?limit=1'));if(!j||!Array.isArray(j.products))throw new Error('geen Shopify-catalogus');const S=psShops();if(S.some(x=>(x.url||'').indexOf(d)>=0)){EB.msg='ℹ️ '+d+' staat al in je winkels.';return ebDraw()}
+  S.push({id:'u'+Date.now().toString(36),name:d.replace(/^www\./,''),url:'https://'+d+'/search?q={q}&type=product',cur,code:R[0],rate:R[1],shopify:true,on:true});store('vape_shops',S);EB.msg='✅ '+d+' werkt (Shopify) en is toegevoegd. Zet hem aan of uit bij de bronnen.';try{ucDraw()}catch{}}
+ catch(e){EB.msg='❌ '+d+' werkt niet als Shopify-winkel ('+String(e&&e.message||e).slice(0,50)+'). Voeg hem handmatig toe bij je winkels als hij een eigen zoekpagina heeft.'}ebDraw()}
+function ebDraw(){const o=$('ebBox');if(!o)return;const T=sdsTodo().length,W=inventory.filter(it=>it&&it.purl&&!it.wish).length,D=inventory.filter(it=>it&&it.xf&&it.xf.sds).length,CS=ebCsel();
+ o.innerHTML=`<details open><summary><b>🧪 Veiligheidsbladen (SDS)</b></summary><p class="note">Leest de productpagina van aroma's met een winkellink en volgt links naar het veiligheidsblad (pdf of pagina). Uit de CAS-nummers worden diacetyl, acetylpropionyl, cinnamaldehyde, benzaldehyde en vanilline <b>echt</b> herkend, plus dichtheid en vlampunt. Een stof die niet in het blad staat wordt niet als "afwezig" gemarkeerd. ${W} aroma's hebben een winkellink, ${D} hebben al een veiligheidsblad.</p>
+ <div class="fg" style="margin:6px 0"><label>Aantal per keer (1 tot 25)</label><input type="number" id="ebN" min="1" max="25" value="${EB.n}" inputmode="numeric" onchange="ebN(this.value)"></div>
+ <button class="b1" style="width:100%" ${EB.run||!T?'disabled':''} onclick="sdsRun()">🧪 Lees de volgende ${Math.min(EB.n,T)} (${T} te doen)</button></details>
+ <details style="margin-top:8px"><summary><b>📦 Shopcatalogus inlezen</b></summary><p class="note">Leest de hele catalogus van Shopify-winkels en zet aroma's die je nog niet hebt op je wensenlijst, met prijs, flesgrootte, EAN en artikelnummer. Jij kiest wat erbij komt.</p>
+ ${ebShops().map(s=>`<label class="sub" style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" class="cbx" ${CS.has(s.id)?'checked':''} onchange="ebCtog('${esc(s.id)}',this.checked)"> ${esc(s.name)}</label>`).join('')}
+ <button class="b1" style="width:100%;margin-top:6px" ${EB.run?'disabled':''} onclick="catRun()">📦 Catalogus lezen</button>
+ ${EB.rows.length?`<div class="sub" style="margin-top:8px"><b>${EB.rows.length} nieuwe aroma's</b> (eerste 120)</div>${EB.rows.slice(0,120).map((r,i)=>`<label class="sub" style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><input type="checkbox" class="cbx" ${EB.sel.has(i)?'checked':''} onchange="ebSel(${i},this.checked)"><span>${esc(r.name)}<br><span style="opacity:.7">${esc(r.sh)} · ${r.ml} ml · €${r.price.toFixed(2).replace('.',',')}</span></span></label>`).join('')}<button class="b1" style="width:100%;margin-top:8px" onclick="ebAddAll()">➕ Zet ${EB.sel.size} op de wensenlijst</button>`:''}</details>
+ <details style="margin-top:8px"><summary><b>🏪 Winkel testen en toevoegen</b></summary><p class="note">Vul het domein van een webshop in. De app test of hij een leesbare catalogus heeft (Shopify). Zo ja, dan wordt hij een extra bron bij "Alles ophalen" en bij de catalogus.</p>
+ <div style="display:flex;gap:6px"><input id="ebDom" placeholder="bijv. flavorah.com" style="flex:1"><select id="ebCur" style="width:70px"><option>€</option><option>£</option><option>$</option></select></div><button class="b2" style="width:100%;margin-top:6px" ${EB.run?'disabled':''} onclick="shopTest()">🏪 Testen en toevoegen</button></details>
+ ${EB.msg?`<div class="sub" style="margin-top:8px">${esc(EB.msg)}</div>`:''}${EB.log.length?`<details style="margin-top:6px"><summary class="sub">📋 Logboek (${EB.log.length})</summary><div class="sub" style="font-size:11px;line-height:1.4;word-break:break-word">${EB.log.slice(-14).map(esc).join('<br>')}</div></details>`:''}`}
+function ebInit(){if($('ebCard'))return;const g=$('sec-g-auto-fill');if(!g)return;g.insertAdjacentHTML('beforeend','<div class="card" id="ebCard"><div class="ch"><span class="ct">📚 Extra bronnen</span></div><div id="ebBox"></div></div>');ebDraw()}
+function xfInit(){if($('xfCard'))return;const g=$('sec-g-auto-ai');if(!g)return;g.insertAdjacentHTML('beforeend','<div class="card" id="xfCard"><div class="ch"><span class="ct">🧬 Extra gegevens</span></div><div id="xfBox"></div></div>');xfDraw();sfInit();ebInit()}
 (function(){const o=auInit;auInit=function(){const r=o.apply(this,arguments);try{xfInit();xfDraw()}catch{}return r}})();
 setTimeout(()=>{try{xfInit()}catch{}},700);
 
@@ -7191,7 +7270,7 @@ function ucInit(){if($('ucCard'))return;const g=$('sec-g-auto-fill');if(!g)retur
 (function(){const o=auInit;auInit=function(){const r=o.apply(this,arguments);try{ucInit();ucDraw()}catch{}return r}})();
 setTimeout(()=>{try{ucInit()}catch{}},800);
 
-/* ===== v8.57.0: onderbalk altijd bereikbaar (pijltjes + reservesleep) ===== */
+/* ===== v8.58.0: onderbalk altijd bereikbaar (pijltjes + reservesleep) ===== */
 (function(){const nav=$('nav');if(!nav||$('nvL'))return;nav.style.touchAction='pan-x';nav.style.overscrollBehaviorX='contain';
  const mk=(id,t,d)=>{const b=document.createElement('button');b.id=id;b.type='button';b.textContent=t;b.setAttribute('aria-label',d<0?'Balk naar links':'Balk naar rechts');
   b.style.cssText='position:fixed;z-index:6;display:none;width:26px;height:34px;padding:0;align-items:center;justify-content:center;font-size:1.3rem;line-height:1;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);opacity:.95;box-shadow:0 2px 8px rgba(0,0,0,.35)';
