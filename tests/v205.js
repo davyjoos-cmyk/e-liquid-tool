@@ -18,6 +18,13 @@ ok(r.d&&r.d.avg===4.1&&r.d.hi===8&&r.d.n===9100&&r.d.score===4.4,'gegevens gelez
 await E(()=>{CMD.rows=[];window.CALLS=[];window.natGet=async u=>{CALLS.push(u);throw new Error('HTTP 404')}});
 await E(()=>cmRun(1));r=await E(()=>({c:CALLS.slice(),m:CMD.msg,run:CMD.run}));
 ok(r.c.length>=3&&r.c.some(u=>/\/flavors\?/.test(u)),'bij 404 valt het terug op zoeken: '+r.c.length);ok(!r.run,'klaar');
+// 500 op de eerste kandidaat (site geeft 500 voor onbekende pagina): volgende naam proberen
+await E(P=>{CMD.rows=[];window.CALLS=[];window.natGet=async u=>{CALLS.push(u);if(/the-perfumers-apprentice-sweet-strawberry/.test(u))return P;throw new Error('HTTP 500')}},PAGE);
+await E(()=>cmRun(1));r=await E(()=>({rows:CMD.rows.map(x=>x.it.name),c:CALLS.length,m:CMD.msg}));
+ok(r.rows[0]==='TPA - Sweet Strawberry'&&r.c===2,'na 500 de volgende naam geprobeerd: '+JSON.stringify(r));
+// alles 500: geen valse "niet gevonden"-markering, wel nette fout
+await E(()=>{CMD.rows=[];window.natGet=async u=>{throw new Error('HTTP 500')}});await E(()=>cmRun(1));
+r=await E(()=>({m:CMD.msg,miss:inventory.some(i=>i.cm&&i.cm.atfMiss),run:CMD.run}));ok(!r.run&&!r.miss,'alles 500: niet gemarkeerd, run klaar: '+JSON.stringify(r));
 // pagina geladen zonder herkenbare gegevens: stopt met duidelijke melding, niets gemarkeerd
 await E(()=>{CMD.rows=[];inventory.forEach(i=>{if(i.cm)delete i.cm.atfMiss});window.natGet=async u=>'<html><body><div id="app">Loading</div></body></html>'});
 await E(()=>cmRun(3));r=await E(()=>({m:CMD.msg,miss:inventory.some(i=>i.cm&&i.cm.atfMiss),log:CMD.log.join('|')}));console.log(r.m.slice(0,80));
