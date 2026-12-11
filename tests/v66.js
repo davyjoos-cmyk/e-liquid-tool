@@ -11,7 +11,7 @@ await pg.evaluate(()=>{inventory.length=0;liquids.length=0;for(let i=0;i<14;i++)
  inventory.push({id:99,name:'Capella - Sweet Strawberry',ml:20,size:10,price:4,max:5},{id:98,name:'TPA - Bavarian Cream',ml:20,size:10,price:4});
  saved.length=0;steep.length=0;steep.push({id:1,name:'Oud',start:Date.now()-20*864e5,days:7,notes:''},{id:2,name:'Nieuw',start:Date.now()-3*864e5,days:7},{id:3,name:'Zeer oud',start:Date.now()-120*864e5,days:7});
  flavors=[{name:'Capella - Sweet Strawberry',pct:7},{name:'Merk - Aroma nummer 0',pct:2}];renderFlavors();$('recipeName').value='Test';$('targetNic').value='3';calculate();switchTab('suggest')});await w(400);
-for(const [m,t] of [['rev','room en fruit'],['learn','Cheesecake 3%, Onbekend 2%']]){await pg.evaluate(([m])=>{switchTab('suggest');gMode=m;gModes()},[m]);await pg.fill('#gTxt',t);await pg.click('#gIn button.b1');await w(600);R[m]=await pg.evaluate(()=>$('gOut').textContent.replace(/\s+/g,' ').slice(0,200))}
+for(const [m,t] of [['rev','room en fruit'],['learn','Cheesecake 3%, Onbekend 2%']]){await pg.evaluate(([m])=>{switchTab('auto');grpSet('auto','ai');gMode=m;gModes()},[m]);await pg.fill('#gTxt',t);await pg.click('#gIn button.b1');await w(600);R[m]=await pg.evaluate(()=>$('gOut').textContent.replace(/\s+/g,' ').slice(0,200))}
 // opvolging
 R.fu=await pg.evaluate(()=>{switchTab('today');fuRender();const a=fuDue().map(b=>b.name),shown=$('fuCard').style.display!=='none';fuAns(1,'goed');const after=fuDue().map(b=>b.name);fuAns(3,'slecht');return{a,shown,after,fu:steep[0].fu.length}});
 // lade-etiket

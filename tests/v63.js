@@ -18,7 +18,7 @@ R.meer=await pg.evaluate(()=>{$('nDir').value='meer';$('nCat').value='fruit';nSt
 R.nieuw=await pg.evaluate(()=>{switchTab('suggest');$('nDir').value='meer';$('nCat').value='fris';nSteer();return $('nOut').textContent.slice(0,50)});
 R.minder=await pg.evaluate(()=>{$('nDir').value='minder';$('nCat').value='fruit';nSteer();return $('nOut').textContent.slice(0,60)});
 // Gemini-modi
-for(const [m,txt] of [['clone','fruitige room'],['season',''],['mood','regen'],['lab','']]){await pg.evaluate(([m])=>{switchTab('suggest');gMode=m;gModes()},[m]);if(txt)await pg.fill('#gTxt',txt);await pg.click('#gIn button.b1');await w(600);R[m]=await pg.evaluate(()=>$('gOut').textContent.slice(0,90))}
+for(const [m,txt] of [['clone','fruitige room'],['season',''],['mood','regen'],['lab','']]){await pg.evaluate(([m])=>{switchTab('auto');grpSet('auto','ai');gMode=m;gModes()},[m]);if(txt)await pg.fill('#gTxt',txt);await pg.click('#gIn button.b1');await w(600);R[m]=await pg.evaluate(()=>$('gOut').textContent.slice(0,90))}
 R.labItem=await pg.evaluate(()=>JSON.stringify(inventory.find(i=>i.name==='Flavorah - Cheesecake')));
 // inkoop
 R.shop=await pg.evaluate(()=>{switchTab('inv');shopRender();shopFree('ShopA',20);shopRender();return $('shopBody').textContent.replace(/\s+/g,' ').slice(0,300)});

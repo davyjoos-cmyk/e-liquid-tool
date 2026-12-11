@@ -17,7 +17,7 @@
 </head>
 <body>
 <div class="app">
-<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs" id="hdrVer">Master Edition v8.53.12</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="qf" onclick="qfOpen()" aria-label="Opgevuld loggen" title="Opgevuld loggen" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">💧</button><button id="upd" onclick="updManual()" aria-label="Controleer op updates" title="Controleer op updates" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">🔄</button><button id="th" onclick="toggleTheme()">🌙</button><button id="stBtn" onclick="stToggle()" aria-label="Instellingen" title="Instellingen: back-up, synchronisatie, telefoon" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">⚙️</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
+<header><div class="logo">🧪</div><div><div class="bt">E-LIQUID LAB</div><div class="bs" id="hdrVer">Master Edition v8.54.0</div></div><button id="sb" onclick="srOpen()" aria-label="Zoeken">🔍</button><button id="qf" onclick="qfOpen()" aria-label="Opgevuld loggen" title="Opgevuld loggen" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">💧</button><button id="upd" onclick="updManual()" aria-label="Controleer op updates" title="Controleer op updates" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">🔄</button><button id="th" onclick="toggleTheme()">🌙</button><button id="stBtn" onclick="stToggle()" aria-label="Instellingen" title="Instellingen: back-up, synchronisatie, telefoon" style="background:var(--in);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:18px;margin-left:8px">⚙️</button><button id="inst" class="b2 sm" onclick="doInstall()" style="display:none;margin-left:8px">📲 Installeer</button></header>
 
 <div id="tab-calc" class="pane on" data-grps="[[&quot;calc&quot;, &quot;🧪 Calculator&quot;], [&quot;correct&quot;, &quot;🛠️ Bijsturen&quot;], [&quot;fles&quot;, &quot;📏 Fles meten&quot;], [&quot;import&quot;, &quot;📥 Importeren&quot;]]">
 <div id="sec-g-calc-calc" class="grp" data-p="calc" data-g="calc">
@@ -341,6 +341,10 @@ Sweet Strawberry (Capella) | 5"></textarea><button class="b1" style="margin-top:
 <div class="card" id="scCard"><div class="ch"><span class="ct">🗓️ Steepkalender</span></div><div id="scBody"></div></div>
 </div>
 </div>
+<div id="tab-auto" class="pane" data-grps="[[&quot;fill&quot;, &quot;🪄 Aanvullen&quot;], [&quot;ai&quot;, &quot;🤖 Gemini&quot;]]"><div id="sec-g-auto-fill" class="grp wide" data-p="auto" data-g="fill">
+<div class="card"><div class="ch"><span class="ct">🪄 Aanvullen en AI</span></div><p class="note" style="margin:0">Alles wat je gegevens aanvult staat hier bij elkaar: automatisch aanvullen uit je eigen data, communitydata van AllTheFlavors, prijzen en productpagina's uit je winkels, en lege velden door Gemini. Niets wordt opgeslagen zonder jouw bevestiging.</p></div>
+</div>
+<div id="sec-g-auto-ai" class="grp wide" data-p="auto" data-g="ai"></div></div>
 <div id="tab-rep" class="pane" data-grps="[[&quot;rep&quot;, &quot;🖨️ Rapport&quot;]]"><div id="sec-g-rep-rep" class="grp wide" data-p="rep" data-g="rep">
 <div class="card" id="repCard"></div>
 <div class="card"><div class="ch"><span class="ct">⚙️ Opmaak</span></div><div id="repOpt"></div></div>
