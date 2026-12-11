@@ -5,11 +5,11 @@ await p.goto('file://'+process.argv[2]);await p.waitForTimeout(2500);const E=(f,
 await E(()=>{NAT._ok=true;store('vape_cm_gap',3);inventory.length=0;inventory.push({id:1,name:'TPA - Bavarian Cream',ml:10},{id:2,name:'FA - Apple',ml:3},{id:3,name:'FA - Pear',ml:3});store('vape_inv_master',inventory);switchTab('inv');cmInit()});
 ok(await E(()=>/Test met 1 aroma/.test($('cmCard').textContent)),'testknop aanwezig');
 // 1. lege zoekpagina (JS-shell): meteen stoppen, niets als niet gevonden markeren, duidelijke melding + logboek
-await E(()=>{window.CALLS=[];window.natGet=async u=>{CALLS.push(u);return '<html><head><title>AllTheFlavors</title></head><body><div id="app"></div><script>x()</script></body></html>'}});
+await E(()=>{window.CALLS=[];window.natGet=async u=>{CALLS.push(u);if(/alltheflavors\.com\/flavor\//.test(u))throw new Error('HTTP 404');return '<html><head><title>AllTheFlavors</title></head><body><div id="app"></div><script>x()</script></body></html>'}});
 await E(()=>cmRun(5));
 let r=await E(()=>({m:CMD.msg,c:CALLS.length,run:CMD.run,miss:inventory.some(i=>i.cm&&i.cm.atfMiss),log:CMD.log.join('|'),txt:$('cmOut').textContent}));console.log(JSON.stringify(r).slice(0,500));
 ok(/geen lijst met aroma/.test(r.m),'melding bij lege zoekpagina');
-ok(r.c<=3,'hoogstens 3 aanvragen (een per zoeklink): '+r.c);
+ok(r.c<=6,'beperkt aantal aanvragen: '+r.c);
 ok(!r.run,'run afgelopen');ok(!r.miss,'niets als niet gevonden gemarkeerd');
 ok(/0 aromalinks/.test(r.log)&&/AllTheFlavors/.test(r.log),'logboek toont aantal links en paginatitel');
 ok(/Logboek/.test(r.txt),'logboek zichtbaar in de kaart');
