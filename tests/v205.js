@@ -14,17 +14,25 @@ await E(()=>cmRun(1));
 let r=await E(()=>({rows:CMD.rows.map(x=>x.it.name),c:CALLS.slice(),msg:CMD.msg,d:CMD.rows[0]&&CMD.rows[0].d}));console.log(JSON.stringify(r).slice(0,400));
 ok(r.rows[0]==='TPA - Sweet Strawberry','direct gevonden');ok(r.c.length===1&&!/\/flavors\?/.test(r.c[0]),'een aanvraag, geen zoekpagina');
 ok(r.d&&r.d.avg===4.1&&r.d.hi===8&&r.d.n===9100&&r.d.score===4.4,'gegevens gelezen');
-// 404 op eerste kandidaat: tweede proberen, daarna zoeken
+// alle directe pagina's 404, zoeken staat uit
+await E(()=>{store('vape_cm_nosearch',0);inventory.forEach(i=>{if(i.cm)delete i.cm.atfMiss});CMD.rows=[]});
+await E(()=>store('vape_cm_nosearch',1));
 await E(()=>{CMD.rows=[];window.CALLS=[];window.natGet=async u=>{CALLS.push(u);throw new Error('HTTP 404')}});
 await E(()=>cmRun(1));r=await E(()=>({c:CALLS.slice(),m:CMD.msg,run:CMD.run}));
-ok(r.c.length>=3&&r.c.some(u=>/\/flavors\?/.test(u)),'bij 404 valt het terug op zoeken: '+r.c.length);ok(!r.run,'klaar');
+ok(r.c.length===3&&!r.c.some(u=>/\/flavors\?/.test(u)),'alle directe pagina\'s 404: geen zoekpagina, alleen directe pogingen: '+r.c.length);ok(!r.run,'klaar');ok(await E(()=>inventory[0].cm&&inventory[0].cm.atfMiss>0),'als niet gevonden gemarkeerd');
+// zoekpagina zonder lijst (JavaScript) na directe mislukking: niet meer zoeken
+await E(()=>{store('vape_cm_nosearch',0);inventory.forEach(i=>{if(i.cm)delete i.cm.atfMiss});CMD.rows=[];window.CALLS=[];window.natGet=async u=>{CALLS.push(u);if(/\/flavor\//.test(u))throw new Error('HTTP 500');return '<html><body>'+' '.repeat(25000)+'</body></html>'}});
+await E(()=>cmRun(1));r=await E(()=>({c:CALLS.length,m:CMD.msg,f:load('vape_cm_nosearch',0)}));ok(/Klaar|niet gevonden/.test(r.m)&&!/Gestopt/.test(r.m),'run gaat door: '+r.m);
 // 500 op de eerste kandidaat (site geeft 500 voor onbekende pagina): volgende naam proberen
+await E(()=>{store('vape_cm_nosearch',0);inventory.forEach(i=>{if(i.cm)delete i.cm.atfMiss})});
 await E(P=>{CMD.rows=[];window.CALLS=[];window.natGet=async u=>{CALLS.push(u);if(/the-perfumers-apprentice-sweet-strawberry/.test(u))return P;throw new Error('HTTP 500')}},PAGE);
 await E(()=>cmRun(1));r=await E(()=>({rows:CMD.rows.map(x=>x.it.name),c:CALLS.length,m:CMD.msg}));
 ok(r.rows[0]==='TPA - Sweet Strawberry'&&r.c===2,'na 500 de volgende naam geprobeerd: '+JSON.stringify(r));
+await E(()=>{store('vape_cm_nosearch',1);inventory.forEach(i=>{if(i.cm)delete i.cm.atfMiss})});
 // alles 500: geen valse "niet gevonden"-markering, wel nette fout
 await E(()=>{CMD.rows=[];window.natGet=async u=>{throw new Error('HTTP 500')}});await E(()=>cmRun(1));
-r=await E(()=>({m:CMD.msg,miss:inventory.some(i=>i.cm&&i.cm.atfMiss),run:CMD.run}));ok(!r.run&&!r.miss,'alles 500: niet gemarkeerd, run klaar: '+JSON.stringify(r));
+r=await E(()=>({m:CMD.msg,miss:inventory.some(i=>i.cm&&i.cm.atfMiss),run:CMD.run}));ok(!r.run&&r.miss&&/Klaar/.test(r.m),'alles 500 en geen zoeken: als niet gevonden gemarkeerd, run gaat door: '+JSON.stringify(r));
+await E(()=>{store('vape_cm_nosearch',0);inventory.forEach(i=>{if(i.cm)delete i.cm.atfMiss})});
 // pagina geladen zonder herkenbare gegevens: stopt met duidelijke melding, niets gemarkeerd
 await E(()=>{CMD.rows=[];inventory.forEach(i=>{if(i.cm)delete i.cm.atfMiss});window.natGet=async u=>'<html><body><div id="app">Loading</div></body></html>'});
 await E(()=>cmRun(3));r=await E(()=>({m:CMD.msg,miss:inventory.some(i=>i.cm&&i.cm.atfMiss),log:CMD.log.join('|')}));console.log(r.m.slice(0,80));

@@ -1851,7 +1851,7 @@ async function gBulkNext(){const L=gTodo().slice(0,25);if(!L.length)return;L.for
 const bkDays=()=>{let v=null;try{v=JSON.parse(localStorage.getItem('vape_bkint'))}catch{}return v==null?7:(+v||0)};
 function domCat(n){const w=catOf(n);if(!w)return null;let b=null,m=0;for(const k in w)if(w[k]>m){m=w[k];b=k}return b}
 function bkSet(v){store('vape_bkint',+v);bkInfo();try{bkCheck()}catch{}}
-function bkInfo(){try{abRender()}catch{}const e=$('bkInfo');if(!e)return;const t=load('vape_lastbackup',0);e.textContent=t?'Laatste back-up: '+new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})+' ('+Math.floor((Date.now()-t)/864e5)+' dagen geleden)':'Nog geen back-up gemaakt.';try{const C=window.Capacitor;e.textContent+=' · Modus: '+(typeof NAT!=='undefined'&&NAT.ok?'✅ APK (Downloads-opslag actief)':'⚠️ browser, geen APK (Capacitor: '+(C?'aanwezig, native='+(C.isNativePlatform?C.isNativePlatform():'?')+', registerPlugin='+typeof C.registerPlugin+', Plugins='+typeof C.Plugins:'niet gevonden')+')')+' · v8.53.11'}catch{}const s=$('bkInt');if(s)s.value=String(bkDays())}
+function bkInfo(){try{abRender()}catch{}const e=$('bkInfo');if(!e)return;const t=load('vape_lastbackup',0);e.textContent=t?'Laatste back-up: '+new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})+' ('+Math.floor((Date.now()-t)/864e5)+' dagen geleden)':'Nog geen back-up gemaakt.';try{const C=window.Capacitor;e.textContent+=' · Modus: '+(typeof NAT!=='undefined'&&NAT.ok?'✅ APK (Downloads-opslag actief)':'⚠️ browser, geen APK (Capacitor: '+(C?'aanwezig, native='+(C.isNativePlatform?C.isNativePlatform():'?')+', registerPlugin='+typeof C.registerPlugin+', Plugins='+typeof C.Plugins:'niet gevonden')+')')+' · v8.53.12'}catch{}const s=$('bkInt');if(s)s.value=String(bkDays())}
 /* noten van je recept */
 const NL=[['top','🌤️ Top (inhale)',['fris','fruit'],'Een fris of fruitig aroma van 0,5 tot 1% geeft een opener.'],['body','🍯 Midden (body)',['drank','frisdrank','zoet','bakkerij'],'Een zoet, bakkerij-, drank- of frisdrankaroma geeft body.'],['base','🪵 Basis (exhale)',['romig','tabak'],'Een romig of tabaksaroma geeft een lange nasmaak.']];
 function nNoten(){const el=$('nNoten');if(!el)return;const fl=curList().filter(f=>f.name&&+f.pct>0);if(!fl.length){el.innerHTML='<p class="note">Vul een recept in de calculator in om de lagen te zien.</p>';return}
@@ -6635,7 +6635,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.53.11';
+var APPV='8.53.12';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
@@ -6876,7 +6876,7 @@ function ixRender(){const vt=$('ixVt'),va=$('ixVa');if(vt)vt.className=IX.v==='t
 (function(){const o=srRun;srRun=function(q){const r=o.apply(this,arguments);try{if(!String(q||'').trim()){const el=$('srRes');if(el&&!el.querySelector('.ixOpenB'))el.insertAdjacentHTML('afterbegin','<button class="b1 ixOpenB" style="width:100%;margin-bottom:10px" onclick="ixOpen()">📑 Index: alle functies op een rij</button>')}}catch(e){}return r}})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ixOv')&&$('ixOv').classList.contains('on'))ixClose()});
 
-/* ===== v8.53.11: communitydata — AllTheFlavors automatisch per 5 (alleen apk), E-Liquid-Recipes via plakken ===== */
+/* ===== v8.53.12: communitydata — AllTheFlavors automatisch per 5 (alleen apk), E-Liquid-Recipes via plakken ===== */
 var CMD={rows:[],run:false,stop:false,msg:'',prog:'',log:[]};
 function cmLog(t){CMD.log.push(t);if(CMD.log.length>40)CMD.log.shift();try{cmDraw()}catch{}}
 const CM_ATF_DEF='https://alltheflavors.com/flavors?name_like={q}',CM_ATF_ALT=['https://alltheflavors.com/flavors?search={q}','https://alltheflavors.com/search?q={q}'];
@@ -6920,13 +6920,14 @@ async function cmFind(it){const nm=cmFlav(it),q=encodeURIComponent(((cmVenAl(it)
   try{html=await cmGet(u,'pagina '+u.replace(/^https?:\/\//,'').slice(0,70))}catch(e){if(/HTTP (404|410|500|502|504)\b/.test(String(e&&e.message)))continue;throw e}
   const d=cmParse(html);if(cmHas(d)){cmLog('pagina → '+cmSum(d));return{u,t:it.name,...d}}
   cmLog('pagina geladen maar geen gegevens herkend ('+cmInfo(html,300)+')');throw new Error('GEENDATA')}
+ if(tried>0&&load('vape_cm_nosearch',0))return null;   /* directe pagina bestaat niet; zoeken werkt niet (lijst via JavaScript) */
  for(const t of tp){for(const qq of [q2,q]){if(!first)await cmSleep(cmGap());first=false;if(CMD.stop)return null;const u=t.replace('{q}',qq);CMD.prog=it.name+': zoeken op '+u.replace(/^https?:\/\//,'').slice(0,60);try{cmDraw()}catch{}
-   let html;try{html=await cmGet(u,'zoeken '+u.replace(/^https?:\/\//,'').slice(0,70))}catch(e){if(/HTTP (404|410|500|502|504)\b/.test(String(e&&e.message))){srvErr=String(e.message);break}throw e}const LL=cmLinks(html,u);if(LL.length)anyLinks=true;best=cmPick(LL,it);
+   let html;try{html=await cmGet(u,'zoeken '+u.replace(/^https?:\/\//,'').slice(0,70))}catch(e){if(/HTTP (404|410|500|502|504)\b/.test(String(e&&e.message))){srvErr=String(e.message);break}throw e}const LL=cmLinks(html,u);if(LL.length)anyLinks=true;else if(tried>0&&html.length>20000)store('vape_cm_nosearch',1);best=cmPick(LL,it);
    cmLog('zoeken '+u.replace(/^https?:\/\//,'').slice(0,70)+' → '+LL.length+' aromalinks, '+(best?'match: '+best.s.slice(0,40):'geen match')+(LL.length?'':' ('+cmInfo(html)+')'));
    if(best)break;try{elAdd('Communitydata',it.name+': geen passend aroma op '+u+' ('+LL.length+' aromalinks)')}catch{}
    if(!LL.length||qq===q)break}   /* geen links = de pagina bevat geen lijst: tweede zoekterm op dezelfde link heeft geen zin */
   if(best)break}
- if(!best){if(!anyLinks&&srvErr)throw new Error(srvErr);if(!anyLinks)throw new Error('GEENLINKS');return null}
+ if(!best){if(tried>0)return null;if(!anyLinks&&srvErr)throw new Error(srvErr);if(!anyLinks)throw new Error('GEENLINKS');return null}
  await cmSleep(cmGap());if(CMD.stop)return null;CMD.prog=it.name+': aroma-pagina lezen';try{cmDraw()}catch{}const html=await cmGet(best.u,'pagina '+best.u.replace(/^https?:\/\//,'').slice(0,70)),d=cmParse(html);
  cmLog('pagina → '+(cmHas(d)?cmSum(d):'geen herkenbare gegevens ('+cmInfo(html)+')'));return cmHas(d)?{u:best.u,t:best.t,...d}:{u:best.u,t:best.t,empty:true}}
 function cmCands(){const old=Date.now()-30*864e5;return gmAro().filter(it=>{const c=it.cm||{};return!(c.atf&&c.atf.u)&&!(c.atfMiss>old)&&cmFlav(it)})}
@@ -6962,7 +6963,7 @@ function cmDraw(){const o=$('cmOut');if(!o)return;const A=gmAro(),has=A.filter(i
  (CMD.log.length?`<details style="margin-top:8px"${CMD.run||CMD.msg&&/⚠️|⛔/.test(CMD.msg)?' open':''}><summary class="sub">📋 Logboek (${CMD.log.length})</summary><div class="sub" style="opacity:.85;font-size:11px;line-height:1.4;word-break:break-word">${CMD.log.slice(-14).map(x=>esc(x)).join('<br>')}</div></details>`:'')}
 function cmInit(){if($('cmCard'))return;const g=$('sec-g-inv-manage')||$('sec-g-inv-buy');if(!g)return;const gp=Math.round(cmGap()/1000);
  g.insertAdjacentHTML('beforeend',`<div class="card" id="cmCard"><div class="ch"><span class="ct">🌐 Communitydata (AllTheFlavors)</span></div><p class="note">Haalt voor je aroma's het gemiddelde %, het bereik, het aantal recepten, de score en flavor notes op van AllTheFlavors. Per keer 5 aroma's, met een pauze tussen elke aanvraag. Stopt meteen als de site weigert. Jij bevestigt elk resultaat. Werkt alleen in de apk.</p><p class="note">E-Liquid-Recipes verbiedt scrapen. Die gegevens voeg je per aroma toe via 📖 Naslag → Plak ELR-pagina.</p>
- <div class="g2"><div class="fg"><label>Pauze tussen aanvragen</label><select id="cmGapS" onchange="store('vape_cm_gap',+this.value);cmDraw()">${[5,10,20,30,60].map(s=>`<option value="${s}"${s===gp?' selected':''}>${s} seconden</option>`).join('')}</select></div><div class="fg"><label>Zoeklink ({q} = aroma)</label><input id="cmTplI" type="url" value="${esc(cmTpl())}" onchange="if(/\\{q\\}/.test(this.value)){store('vape_cm_atf',this.value.trim());toast('✅ Zoeklink bewaard')}else{toast('⚠️ De link moet {q} bevatten');this.value=cmTpl()}"></div></div>
+ <div class="g2"><div class="fg"><label>Pauze tussen aanvragen</label><select id="cmGapS" onchange="store('vape_cm_gap',+this.value);cmDraw()">${[5,10,20,30,60].map(s=>`<option value="${s}"${s===gp?' selected':''}>${s} seconden</option>`).join('')}</select></div><div class="fg"><label>Zoeklink ({q} = aroma)</label><input id="cmTplI" type="url" value="${esc(cmTpl())}" onchange="if(/\\{q\\}/.test(this.value)){store('vape_cm_atf',this.value.trim());store('vape_cm_nosearch',0);toast('✅ Zoeklink bewaard')}else{toast('⚠️ De link moet {q} bevatten');this.value=cmTpl()}"></div></div>
  <label class="sub" style="display:flex;gap:8px;align-items:center;margin:6px 0 8px"><input type="checkbox" id="cmFill" class="cbx" checked> Lege velden invullen: aanbevolen % = gemiddelde, max % = bovengrens</label>
  <button class="b1" style="width:100%" onclick="cmRun(5)">🌐 Importeer de volgende 5</button><button class="b2 sm" style="width:100%;margin-top:6px" onclick="cmRun(1)">🔍 Test met 1 aroma</button><button class="b2 sm" style="width:100%;margin-top:6px" onclick="cmProbe()">🩺 Verbindingstest</button><button class="b2 sm" style="width:100%;margin-top:6px" onclick="cmRetry()">↻ Niet gevonden opnieuw proberen</button><div id="cmOut"></div></div>`);cmDraw()}
 (function(){const o=switchTab;switchTab=function(id){const r=o.apply(this,arguments);try{if(id==='inv')cmInit()}catch{}return r}})();

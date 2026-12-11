@@ -2,7 +2,7 @@ const {chromium}=require('/opt/npm-tools/node_modules/playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
 const errs=[];const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+process.argv[2]);await p.waitForTimeout(2500);const E=(f,a)=>p.evaluate(f,a);
-await E(()=>{NAT._ok=true;store('vape_cm_gap',3);inventory.length=0;inventory.push({id:1,name:'TPA - Bavarian Cream',ml:10},{id:2,name:'FA - Apple',ml:3},{id:3,name:'FA - Pear',ml:3});store('vape_inv_master',inventory);switchTab('inv');cmInit()});
+await E(()=>{NAT._ok=true;store('vape_cm_gap',3);inventory.length=0;inventory.push({id:1,name:'Bavarian Cream',ml:10},{id:2,name:'Apple',ml:3},{id:3,name:'Pear',ml:3});store('vape_inv_master',inventory);switchTab('inv');cmInit()});
 ok(await E(()=>/Test met 1 aroma/.test($('cmCard').textContent)),'testknop aanwezig');
 // 1. lege zoekpagina (JS-shell): meteen stoppen, niets als niet gevonden markeren, duidelijke melding + logboek
 await E(()=>{window.CALLS=[];window.natGet=async u=>{CALLS.push(u);if(/alltheflavors\.com\/flavor\//.test(u))throw new Error('HTTP 404');return '<html><head><title>AllTheFlavors</title></head><body><div id="app"></div><script>x()</script></body></html>'}});
