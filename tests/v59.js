@@ -24,10 +24,10 @@ await pg.evaluate(()=>{inventory.length=0;inventory.push({id:1,name:'Capella - S
  saved.length=0;saved.push({id:1,name:'Eén',targetMl:60,targetNic:3,targetVg:70,nicType:'freebase',flavors:[{name:'Capella - Sweet Strawberry',pct:6},{name:'TPA - Bavarian Cream',pct:3}]});
  steep.length=0;[1,2,3].forEach(i=>steep.push({id:i,name:'Eén',date:today(),start:Date.now()-5*864e5,days:7,rating:3+i%3,notes:'n'+i}));
  applyR(saved[0]);switchTab('suggest')});await w(300);
-const run=async(mode,fn)=>{await pg.evaluate(([m])=>{switchTab('auto');grpSet('auto','ai');gMode=m;gModes()},[mode]);await fn();await w(500)};
+const run=async(mode,fn)=>{await pg.evaluate(([m])=>{gMode=m;gModes()},[mode]);await fn();await w(500)};
 await run('review',async()=>{await pg.click('#gIn button.b1')});
 R.review=await pg.evaluate(()=>({score:$('gOut').textContent.includes('7/10'),load:!!document.querySelector('#gOut button.b2'),warnUnknown:$('gOut').textContent.includes('niet in voorraad'),foot:$('gOut').textContent.includes('AI-antwoord')}));
-await pg.evaluate(()=>gLoad(0));R.loaded=await pg.evaluate(()=>flavors.map(f=>f.name+f.pct).join(',')+'|'+$('recipeName').value);await pg.evaluate(()=>{switchTab('auto');grpSet('auto','ai')});
+await pg.evaluate(()=>gLoad(0));R.loaded=await pg.evaluate(()=>flavors.map(f=>f.name+f.pct).join(',')+'|'+$('recipeName').value);await pg.evaluate(()=>switchTab('suggest'));
 await run('idea',async()=>{await pg.fill('#gTxt','aardbei en room');await pg.click('#gIn button.b1')});R.idea=await pg.evaluate(()=>$('gOut').textContent.includes('Aardbei Room'));
 await run('adjust',async()=>{await pg.fill('#gTxt','6 mg nicsalt');await pg.click('#gIn button.b1')});await pg.evaluate(()=>gLoad(0));R.adjust=await pg.evaluate(()=>$('targetNic').value+'/'+$('targetVg').value+'/'+nicType);await pg.evaluate(()=>switchTab('suggest'));
 await run('fault',async()=>{await pg.fill('#gTxt','bitter');await pg.click('#gIn button.b1')});R.fault=await pg.evaluate(()=>$('gOut').textContent.includes('Verlaag naar 4%'));
@@ -44,7 +44,7 @@ R.fill=await pg.evaluate(async()=>{const i=inventory.findIndex(x=>x.name==='TPA 
 // alternatief
 R.alt=await pg.evaluate(async()=>{const i=inventory.findIndex(x=>x.name==='TPA - Strawberry (Ripe)');altI=i;renderInventory();await gAlt(i);return $('gAltOut-'+i).textContent.slice(0,80)});
 // annuleren
-await pg.evaluate(()=>{window.__cancel=1;applyR(saved[0]);switchTab('auto');grpSet('auto','ai');gMode='review';gModes()});await w(200);await pg.click('#gIn button.b1');await w(600);R.cancel=await pg.evaluate(()=>$('gOut').textContent.slice(0,60)+'|'+!document.getElementById('gDlg'));
+await pg.evaluate(()=>{window.__cancel=1;applyR(saved[0]);switchTab('suggest');gMode='review';gModes()});await w(200);await pg.click('#gIn button.b1');await w(600);R.cancel=await pg.evaluate(()=>$('gOut').textContent.slice(0,60)+'|'+!document.getElementById('gDlg'));
 await pg.evaluate(()=>{window.__cancel=0;window.__bad=1});await pg.click('#gIn button.b1');await w(900);R.bad=await pg.evaluate(()=>window.__badMsg+'|'+$('gOut').textContent.includes('7/10'));
 // backup bevat geen sleutel/toestemming
 R.dlgGone=await pg.evaluate(()=>!document.getElementById('gDlg'));

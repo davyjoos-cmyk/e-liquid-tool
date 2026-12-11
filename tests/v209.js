@@ -3,19 +3,26 @@ const {chromium}=require('/opt/npm-tools/node_modules/playwright');
 const errs=[];const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+process.argv[2]);await p.waitForTimeout(2500);const E=(f,a)=>p.evaluate(f,a);
 await E(()=>{inventory.length=0;inventory.push({id:1,name:'TPA - Bavarian Cream',ml:10});store('vape_inv_master',inventory)});
-// ook als de oude tabs eerst bezocht worden
-for(const t of ['inv','insights','auto','inv','insights','auto'])await E(t=>switchTab(t),t);
-const r=await E(()=>{const ids=['aaCard','cmCard','bpCard','gBulkCard','gCard','gmCard'];return ids.map(i=>[i,document.querySelectorAll('#'+i).length,($(i)&&$(i).closest('#tab-auto')?1:0)])});console.log(JSON.stringify(r));
-r.forEach(([i,n,inA])=>{ok(n===1,i+' precies één keer');ok(inA===1,i+' staat in de nieuwe tab')});
-ok(await E(()=>document.querySelector('.pane.on').id==='tab-auto'),'tab geopend');
+const IDS=['aaCard','cmCard','bpCard','gCard','gmCard'];
+const where=()=>E(ids=>ids.map(i=>[i,document.querySelectorAll('#'+i).length,$(i).closest('.pane').id]),IDS);
+// in het begin staan de kaarten op hun oude plek
+await E(()=>{switchTab('inv');switchTab('insights')});let r=await where();console.log(JSON.stringify(r));
+ok(r.every(x=>x[1]===1),'elk precies één keer');ok(r.find(x=>x[0]==='cmCard')[2]==='tab-inv'&&r.find(x=>x[0]==='aaCard')[2]==='tab-inv'&&r.find(x=>x[0]==='bpCard')[2]==='tab-inv'&&r.find(x=>x[0]==='gCard')[2]==='tab-insights'&&r.find(x=>x[0]==='gmCard')[2]==='tab-insights','oude plekken bewaard');
+// in de nieuwe tab staan dezelfde kaarten
+await E(()=>switchTab('auto'));r=await where();ok(r.every(x=>x[1]===1&&x[2]==='tab-auto'),'in de nieuwe tab: '+JSON.stringify(r));
+ok(await E(()=>{grpSet('auto','fill');return $('cmCard').offsetParent!==null&&$('aaCard').offsetParent!==null&&$('bpCard').offsetParent!==null}),'aanvulkaarten zichtbaar');
+ok(await E(()=>{grpSet('auto','ai');return $('gCard').offsetParent!==null&&$('gmCard').offsetParent!==null&&$('cmCard').offsetParent===null}),'Gemini-groep zichtbaar, aanvullen verborgen');
+// terug naar de oude tabs: weer op de oude plek, in dezelfde volgorde
+await E(()=>switchTab('inv'));r=await where();ok(r.find(x=>x[0]==='cmCard')[2]==='tab-inv'&&r.find(x=>x[0]==='bpCard')[2]==='tab-inv'&&r.find(x=>x[0]==='aaCard')[2]==='tab-inv','terug onder Voorraad');
+await E(()=>switchTab('insights'));r=await where();ok(r.find(x=>x[0]==='gCard')[2]==='tab-insights','Gemini terug onder Inzichten');
+const o1=await E(()=>[...document.querySelectorAll('#sec-g-inv-manage>.card,#sec-g-inv-manage>.mgc')].map(e=>e.id).join());
+for(let k=0;k<3;k++){await E(()=>switchTab('auto'));await E(()=>switchTab('inv'))}
+const o2=await E(()=>[...document.querySelectorAll('#sec-g-inv-manage>.card,#sec-g-inv-manage>.mgc')].map(e=>e.id).join());ok(o1===o2,'volgorde onder Voorraad blijft gelijk');
+await E(()=>switchTab('inv'));
 ok(await E(()=>navOrder().includes('auto')&&NAVALL.some(t=>t[0]==='auto')),'tab in navigatie');
-ok(await E(()=>{const c=$('cmCard');return c&&c.offsetParent!==null}),'communitykaart zichtbaar');
-ok(await E(()=>{grpSet('auto','ai');const c=$('gCard');return c&&c.offsetParent!==null&&$('cmCard').offsetParent===null}),'groep Gemini toont Gemini, verbergt aanvullen');
-// oude plekken zijn leeg van die kaarten
-ok(await E(()=>!document.querySelector('#tab-inv #cmCard,#tab-inv #aaCard,#tab-inv #bpCard,#tab-inv #gBulkCard,#tab-insights #gCard,#tab-insights #gmCard')),'niet meer op de oude plekken');
-// Meer-menu toont de tab
 ok(await E(()=>{navMore();const r=/AI & aanvullen/.test($('nvBody').textContent);navClose();return r}),'naam zichtbaar in Meer-menu');
-// functies werken nog vanuit de nieuwe tab
-ok(await E(()=>{switchTab('auto');grpSet('auto','fill');aaDraw();cmDraw();return /Communitydata/.test($('cmCard').textContent)&&!!$('aaBox')}),'kaarten blijven werken');
+// werkt in beide plekken
+await E(()=>{switchTab('auto');cmDraw();aaDraw()});ok(await E(()=>/Communitydata/.test($('cmCard').textContent)&&!!$('aaBox')),'kaarten werken in de nieuwe tab');
+await E(()=>{switchTab('inv');grpSet('inv','manage')});ok(await E(()=>/Communitydata/.test($('cmCard').textContent)&&$('cmCard').offsetParent!==null),'en onder Voorraad');
 ok(errs.length===0,'geen JS-fouten: '+errs.join(' | '));
 console.log(bad?bad+' FOUT(EN)':'ALLES OK');await b.close();process.exit(bad?1:0)})();

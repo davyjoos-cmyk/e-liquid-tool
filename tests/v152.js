@@ -15,6 +15,6 @@ ok(sw.every(Boolean),'wisselen toont 1 paneel '+sw);
 const d=await E(()=>{const m={};document.querySelectorAll('[id]').forEach(e=>m[e.id]=(m[e.id]||0)+1);return Object.keys(m).filter(k=>m[k]>1)});ok(d.length===0,'dubbele ids '+d);
 // verplaatste kaarten zitten in het juiste tabblad
 const pn=await E(()=>({ord:document.getElementById('ordCard').closest('.pane').id,gb:document.getElementById('gBulkCard').closest('.pane').id,tp:document.getElementById('tpCard').closest('.pane').id,fx:document.getElementById('ftCard').closest('.pane').id}));
-ok(pn.ord==='tab-inv'&&pn.gb==='tab-auto'&&pn.tp==='tab-insights'&&pn.fx==='tab-saved','panen '+JSON.stringify(pn));
+ok(pn.ord==='tab-inv'&&pn.gb==='tab-insights'&&pn.tp==='tab-insights'&&pn.fx==='tab-saved','panen '+JSON.stringify(pn));
 ok(errs.length===0,'fouten '+errs.join('|'));
 console.log('v152:',bad?'FAILS '+bad:'NO ERRORS');await b.close()})();

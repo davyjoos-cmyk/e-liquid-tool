@@ -29,7 +29,7 @@ R.noKey=await pg.evaluate(async()=>{try{await gText('x')}catch(e){return e.messa
 await pg.evaluate(()=>{cfg.key='AIzaTEST';store('vape_cfg',cfg)});
 R.noOk=await pg.evaluate(async()=>{try{await gText('x')}catch(e){return e.message}});
 await pg.evaluate(()=>{$('gOk').checked=true;gSave()});
-const run=async(mode,fn)=>{await pg.evaluate(([m])=>{switchTab('auto');grpSet('auto','ai');gMode=m;gModes()},[mode]);await fn();await w(500)};
+const run=async(mode,fn)=>{await pg.evaluate(([m])=>{gMode=m;gModes()},[mode]);await fn();await w(500)};
 await run('review',async()=>{await pg.click('#gIn button.b1')});
 R.review=await pg.evaluate(()=>({score:$('gOut').textContent.includes('7/10'),load:!!document.querySelector('#gOut button.b2'),warnUnknown:$('gOut').textContent.includes('niet in voorraad'),foot:$('gOut').textContent.includes('AI-antwoord')}));
 await pg.evaluate(()=>gLoad(0));R.loaded=await pg.evaluate(()=>flavors.map(f=>f.name+f.pct).join(',')+'|'+$('recipeName').value);await pg.evaluate(()=>switchTab('suggest'));
