@@ -1,0 +1,12 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const errs=[];const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(2500);const E=(f,a)=>p.evaluate(f,a);
+const T=async(s)=>E(s=>{try{return JSON.stringify(gJson(s))}catch(e){return 'ERR '+e.message}},s);
+let r=await T('{\n  "namen":: {\n    "Vaporesso - Cartouches Luxe XR Max (DTL)": "pod",\n    "Vaporesso - Résistances GTX Dual Mesh 0.3 Ohm": "coil"\n  }\n}');console.log(r);
+ok(r==='{"namen":{"Vaporesso - Cartouches Luxe XR Max (DTL)":"pod","Vaporesso - Résistances GTX Dual Mesh 0.3 Ohm":"coil"}}','dubbele dubbele punt hersteld');
+r=await T('```json\n{"a":: 1,, "b": "x:: y,, z", "c": [1,, 2,],}\n```');console.log(r);
+ok(r==='{"a":1,"b":"x:: y,, z","c":[1,2]}','dubbele komma en tekst in strings blijft intact');
+r=await T('{"a": 1, "b": {"c":: "d"}}');ok(r==='{"a":1,"b":{"c":"d"}}','geneste fout');
+r=await T('{"a": "http://x.com::80"}');ok(r==='{"a":"http://x.com::80"}','geldige JSON blijft ongewijzigd');
+ok(errs.length===0,'geen JS-fouten');console.log(bad?bad+' FOUT(EN)':'ALLES OK');await b.close();process.exit(bad?1:0)})();
