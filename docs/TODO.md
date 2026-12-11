@@ -149,3 +149,9 @@
 - [x] **Actie of korting herkennen:** oude en nieuwe prijs van de pagina lezen en een echte korting melden
 - [x] **Productafbeelding als miniatuur:** uit de productpagina halen (apk), verkleinen tot ±150 px JPEG (5-10 KB), apart van de gewone gegevens bewaren zodat opslaan en back-up snel blijven; plaatjes meenemen in de back-up als aparte optie
 - [x] **Communitydata (v8.53.5):** gemiddeld %, bereik, aantal recepten, score en flavor notes van AllTheFlavors automatisch ophalen, per 5 aroma's met instelbare pauze (alleen APK). E-Liquid-Recipes verbiedt scrapen: die gegevens per aroma plakken via 📖 Naslag.
+
+## Extra data via Gemini-import en sites (ideeën, 2026-12-11)
+Aroma's: 1 smaakfamilie/tags, 2 smaakprofiel-score (zoet/zuur/fris/romig/…), 3 beste combinaties (partner-aroma's), 4 slechte combinaties, 5 smaakbeschrijving per fase (top/midden/basis), 6 sterkte/dosering (laag/hoog), 7 geschikt voor MTL/DTL, 8 base PG/VG/water/alcohol van het concentraat, 9 stabiliteit (verkleuring, nicotine-versnelling), 10 kleurende aroma, 11 sweetener-effect (verstopt coils), 12 veiligheid (diacetyl/acetyl-propionyl/cinnamaldehyde/benzaldehyde/vanilline-gehalte), 13 allergenen, 14 haalbaarheid/gemeenschapsscore + aantal stemmen, 15 populaire recepten met aandeel, 16 vervangers/gelijkaardige aroma's, 17 THT/verkrijgbaarheid per shop, 18 prijs per ml en per 10 ml, 19 inhoud/flesgrootte, 20 EAN/artikelnummer, 21 afbeelding, 22 bio/vegan/kosher/halal, 23 houdbaarheid/bewaartips, 24 land/fabrikant.
+Recepten: aroma's-lijst met %, totaal-%, steep-tijd, VG/PG, nicotine, geschikt apparaat, rating, auteur, tags, notities/opmerkingen, link, variaties.
+Apparaten/coils/pods: weerstand (Ω), type (mesh/rond), wattage-bereik, MTL/DTL, capaciteit pod, coil-levensduur, compatibiliteit, prijs, afbeelding.
+Nicotine/base: sterkte, PG/VG, type (vrij/zout/synthetisch), batchnr., THT.
