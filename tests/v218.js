@@ -1,0 +1,12 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const ctx=await b.newContext();const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1500);
+await p.evaluate(()=>{gTried.add('x1');xfTried.add('y1')});
+ok(await p.evaluate(()=>gTried.has('x1')&&xfTried.has('y1')),'zit erin');
+await p.reload();await p.waitForTimeout(1500);
+ok(await p.evaluate(()=>gTried.has('x1')&&xfTried.has('y1')),'blijft na herladen (zelfde dag)');
+await p.evaluate(()=>{const o=JSON.parse(localStorage.vape_tried_g);o.d='2000-01-01';localStorage.vape_tried_g=JSON.stringify(o)});
+await p.reload();await p.waitForTimeout(1500);
+ok(await p.evaluate(()=>!gTried.has('x1')&&xfTried.has('y1')),'oude dag wordt gewist');
+ok(errs.length===0,'geen fouten '+errs.join('|'));console.log(bad?bad+' FOUT(EN)':'ALLES OK');await b.close()})();
