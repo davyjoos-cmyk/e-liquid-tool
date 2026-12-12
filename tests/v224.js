@@ -1,11 +1,20 @@
 const {chromium}=require('/opt/npm-tools/node_modules/playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
-const p=await (await b.newContext()).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1500);
-await p.evaluate(()=>{inventory.length=0;['Policy Maker - Rocket Man 0mg','Oil4Vap - Watermelon Jelly 0mg','Capella - Sweet Strawberry','Tropical - Kabuki'].forEach((n,i)=>inventory.push({id:i+1,name:n,ml:10,size:10,price:3}));});
-ok(await p.evaluate(()=>govData().A.carrier.length===4&&govMixBtn(govData().A.carrier).includes('2 short')),'knop telt 2 fills');
+await p.evaluate(()=>{liquids.length=0;inventory.length=0;[['Policy Maker - Rocket Man 0mg',50,60,12],['Oil4Vap - Watermelon Jelly 0mg',50,60,11],['Capella - Sweet Strawberry',10,10,3],['Tropical - Kabuki',0,60,9],['Brand - Mango 70VG longfill',30,60,8]].forEach(([n,ml,size,price],i)=>inventory.push({id:i+1,name:n,ml,size,price}))});
 ok(await p.evaluate(()=>LST.car.some(x=>x[0]==='MIX')),'MIX keuze');
+ok(await p.evaluate(()=>govMixBtn(govData().A.carrier).includes('3 short')),'knop telt 3 fills');
 await p.evaluate(()=>govMix());
-ok(await p.evaluate(()=>inventory[0].carrier==='MIX'&&inventory[1].carrier==='MIX'&&!inventory[2].carrier&&govData().A.carrier.length===2),'2 gezet, rest blijft open');
-ok(await p.evaluate(()=>{govSet('A','carrier',3,'MIX');return inventory[3].carrier==='MIX'}),'handmatig kiezen via dropdown');
+const r=await p.evaluate(()=>({inv:inventory.map(i=>i.name),liq:liquids.map(l=>({n:l.name,b:l.brand,k:l.kind,ml:l.ml,bo:l.bottle,vg:l.vg,nic:l.nic,pr:l.price}))}));
+ok(r.inv.length===2&&r.inv.includes('Capella - Sweet Strawberry')&&r.inv.includes('Tropical - Kabuki'),'aroma blijft, fills weg');
+const rm=r.liq.find(l=>l.n==='Rocket Man 0mg'),mg=r.liq.find(l=>l.n==='Mango 70VG longfill');
+ok(rm&&rm.b==='Policy Maker'&&rm.k==='short'&&rm.ml===50&&rm.bo===60&&rm.nic===0&&rm.pr===12,'shortfill-velden '+JSON.stringify(rm));ok(mg&&mg.k==='long'&&mg.vg===70,'longfill + VG uit naam '+JSON.stringify(mg));
+await p.evaluate(()=>govFill(1,'short'));ok(await p.evaluate(()=>liquids.some(l=>/Kabuki/.test(l.name)&&l.kind==='short')&&!inventory.some(i=>/Kabuki/.test(i.name))),'handmatig verplaatst');
+// mixer laden
+await p.evaluate(()=>{const i=liquids.findIndex(l=>l.name==='Mango 70VG longfill');sfFromLiq(i)});
+ok(await p.evaluate(()=>$('sfName').value==='Mango 70VG longfill'&&$('sfC').value==='30'&&$('sfB').value==='60'&&$('sfVg').value==='70'&&sfKind==='long'&&$('sfOut').innerHTML.length>20),'geladen in mixer');
+await p.evaluate(()=>{const i=liquids.findIndex(l=>l.name==='Rocket Man 0mg');sfFromLiq(i)});
+ok(await p.evaluate(()=>sfKind==='short'&&$('sfC').value==='50'&&/nicshot/.test($('sfOut').innerHTML)),'shortfill rekent nicshots');
+ok(await p.evaluate(()=>document.getElementById('liqs').innerHTML.includes('In mixer laden')),'knop op liquidkaart');
 ok(errs.length===0,'geen fouten '+errs.join('|'));console.log(bad?bad+' FOUT(EN)':'ALLES OK');await b.close()})();
