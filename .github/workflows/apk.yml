@@ -14,6 +14,25 @@ permissions:
   contents: write
 
 jobs:
+  test:
+    # Draait naast de build. Wordt dit rood, dan zit er een fout in de app: kijk eerst naar dit lijstje.
+    # Wil je dat een mislukte test ook de apk blokkeert? Zet bij de build-job: needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Testgereedschap klaarzetten
+        run: |
+          sudo mkdir -p /opt/npm-tools && sudo chown "$USER" /opt/npm-tools
+          npm install --prefix /opt/npm-tools playwright-core
+          ln -sfn playwright-core /opt/npm-tools/node_modules/playwright
+          google-chrome --version
+      - name: Tests
+        run: bash tests/ci.sh
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30

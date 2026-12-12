@@ -1,0 +1,13 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1500);
+await p.evaluate(()=>{localStorage.removeItem('vape_recent_scr');inventory.length=0;inventory.push({id:5,name:'Slecht - Een',ml:5,size:10,price:-3,max:45,steep:120},{id:6,name:'Capella - Mango',ml:5,size:10},{id:7,name:'Capella Mango',ml:5,size:10});store('vape_inv_master',inventory);switchTab('today')});
+await p.waitForTimeout(400);
+ok(await p.evaluate(()=>!!$('inbCard')&&/te bevestigen/i.test($('inbCard').innerText)),'inbox kaart');
+const t=await p.evaluate(()=>$('inbCard').innerText);ok(/zelfcontrole/i.test(t)&&/Dubbele aroma/.test(t),'items '+t.replace(/\n/g,'|'));
+await p.evaluate(()=>{switchTab('inv');grpSet('inv','aroma');switchTab('liq');switchTab('saved')});
+const rec=await p.evaluate(()=>JSON.parse(localStorage.getItem('vape_recent_scr')||'[]'));ok(rec.length>=2,'recent '+JSON.stringify(rec));
+await p.evaluate(()=>snOpen());ok(await p.evaluate(()=>/Recent bekeken/.test($('snBody').innerText)),'snelstart recent');
+await p.evaluate(()=>{snClose();inGo('zcBox')});await p.waitForTimeout(500);ok(await p.evaluate(()=>!!document.querySelector('.pane.on')&&$('zcBox').closest('.pane').classList.contains('on')),'inGo springt naar zelfcontrole');
+ok(errs.length===0,'errs '+errs);console.log(bad?'FOUT':'ALLES OK');await b.close()})();

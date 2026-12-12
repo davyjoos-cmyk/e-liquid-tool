@@ -1,0 +1,14 @@
+#!/bin/bash
+# Snelle controle voor GitHub Actions: syntaxis + smoke + een reeks kerntests.
+# Gebruik: bash tests/ci.sh   (vanuit de repo-root)
+set -u
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+node --check app.js || { echo "❌ app.js heeft een syntaxfout"; exit 1; }
+fail=0
+for t in smoke v220 v223 v224 v225 v226 v227 v228 v229; do
+  [ -f "tests/$t.js" ] || continue
+  out=$(timeout 180 node "tests/$t.js" "$ROOT/index.html" 2>&1)
+  if echo "$out" | grep -qE "ALLES OK|SMOKE OK|NO ERRORS"; then echo "✅ $t"; else echo "❌ $t"; echo "$out" | grep -v "agent-proxy" | tail -5; fail=1; fi
+done
+exit $fail
