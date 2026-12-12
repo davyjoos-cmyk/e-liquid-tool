@@ -1,0 +1,15 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1500);
+await p.evaluate(()=>{liquids.length=0;const m=(n,x)=>Object.assign({id:Math.random(),name:n,ml:50,nic:0,vg:70,nt:'freebase',flavors:[],date:'2026-12-01'},x);liquids.push(m('Fill A',{kind:'short',bottle:60}),m('Fill B',{kind:'long',bottle:60,mx:'done'}),m('Eigen',{mixed:true,flavors:[{name:'x',pct:5}]}),m('Kant',{ready:true}));svLiq();renderLiquids()});
+let h=await p.evaluate(()=>$('liqs').innerText);
+ok(/Nog niet gemengd/.test(h)&&/Reeds gemengd/.test(h),'badges');
+ok(await p.evaluate(()=>liquids.filter(mxRaw).length)===1,'1 raw');
+await p.evaluate(()=>setMX('raw'));h=await p.evaluate(()=>$('liqs').innerText);
+ok(h.includes('Fill A')&&!h.includes('Fill B')&&!h.includes('Eigen')&&!h.includes('Kant'),'filter raw');
+await p.evaluate(()=>setMX('done'));h=await p.evaluate(()=>$('liqs').innerText);
+ok(h.includes('Fill B')&&h.includes('Eigen')&&!h.includes('Fill A')&&!h.includes('Kant'),'filter done');
+await p.evaluate(()=>{setMX('done');mxSet(0,1)});ok(await p.evaluate(()=>liquids[0].mx)==='done','markeer');
+await p.evaluate(()=>mxSet(0,0));ok(await p.evaluate(()=>liquids[0].mx)===undefined,'terug');
+ok(errs.length===0,'errs '+errs);console.log(bad?'FOUT':'ALLES OK');await b.close()})();
