@@ -1,0 +1,11 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const p=await (await b.newContext()).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1500);
+await p.evaluate(()=>{inventory.length=0;['Policy Maker - Rocket Man 0mg','Oil4Vap - Watermelon Jelly 0mg','Capella - Sweet Strawberry','Tropical - Kabuki'].forEach((n,i)=>inventory.push({id:i+1,name:n,ml:10,size:10,price:3}));});
+ok(await p.evaluate(()=>govData().A.carrier.length===4&&govMixBtn(govData().A.carrier).includes('2 short')),'knop telt 2 fills');
+ok(await p.evaluate(()=>LST.car.some(x=>x[0]==='MIX')),'MIX keuze');
+await p.evaluate(()=>govMix());
+ok(await p.evaluate(()=>inventory[0].carrier==='MIX'&&inventory[1].carrier==='MIX'&&!inventory[2].carrier&&govData().A.carrier.length===2),'2 gezet, rest blijft open');
+ok(await p.evaluate(()=>{govSet('A','carrier',3,'MIX');return inventory[3].carrier==='MIX'}),'handmatig kiezen via dropdown');
+ok(errs.length===0,'geen fouten '+errs.join('|'));console.log(bad?bad+' FOUT(EN)':'ALLES OK');await b.close()})();
