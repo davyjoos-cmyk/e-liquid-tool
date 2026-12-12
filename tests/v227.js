@@ -1,0 +1,18 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1500);
+await p.evaluate(()=>{localStorage.removeItem('vape_use_mode');inventory.length=0;inventory.push({id:1,name:'Capella - Mango',ml:10,size:10},{id:2,name:'TPA - Vanilla',ml:10,size:10});liquids.length=0;liquids.push({id:7,name:'L1',ml:50,nic:3,vg:70,nt:'freebase',flavors:[],date:'2026-12-01'});log.length=0;store('vape_inv_master',inventory);svLiq();renderInventory()});
+await p.evaluate(()=>updInv(0,'6'));
+ok(await p.evaluate(()=>!!$('useSheet')),'vraag verschijnt');ok(await p.evaluate(()=>inventory[0].ml)===6,'ml aangepast');
+await p.evaluate(()=>useAns('use'));
+ok(await p.evaluate(()=>inventory[0].use&&inventory[0].use[0].ml)===4,'verbruik 4 ml');ok(await p.evaluate(()=>!$('useSheet')),'sheet weg');
+await p.evaluate(()=>updInv(1,'7'));await p.evaluate(()=>useAns('fix'));
+ok(await p.evaluate(()=>!inventory[1].use),'correctie geen log');
+await p.evaluate(()=>updInv(1,'9'));ok(await p.evaluate(()=>!$('useSheet')),'verhoging geen vraag');
+await p.evaluate(()=>updLiq(0,'40'));ok(await p.evaluate(()=>USE_S&&USE_S.k==='liq'&&USE_S.d===10),'liquid vraag');await p.evaluate(()=>useAns('use'));ok(await p.evaluate(()=>liquids[0].use[0].ml)===10,'liquid verbruik');
+const fc=await p.evaluate(()=>fcRows().filter(r=>r.kind==='aroma').map(r=>r.name+':'+r.rate.toFixed(3)));ok(fc.some(x=>x.startsWith('Capella - Mango')),'voorspelling '+fc);
+await p.evaluate(()=>store('vape_use_mode','use'));await p.evaluate(()=>updInv(0,'2'));ok(await p.evaluate(()=>inventory[0].use.length)===2&&await p.evaluate(()=>!$('useSheet')),'altijd verbruik');
+await p.evaluate(()=>store('vape_use_mode','fix'));await p.evaluate(()=>updInv(0,'1'));ok(await p.evaluate(()=>inventory[0].use.length)===2,'altijd correctie');
+await p.evaluate(()=>{switchTab('bkp')});ok(await p.evaluate(()=>!!document.querySelector('#useCard select')),'instelling zichtbaar');
+ok(errs.length===0,'errs '+errs);console.log(bad?'FOUT':'ALLES OK');await b.close()})();
