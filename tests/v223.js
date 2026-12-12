@@ -1,0 +1,13 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const p=await (await b.newContext({viewport:{width:393,height:873},deviceScaleFactor:2})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1500);
+await p.evaluate(()=>{steep.length=0;steep.push({id:1,name:'Gambit',start:Date.now()-7*864e5,days:14,flavors:[{name:'TPA - X',pct:3}],ml:30});try{store('vape_steep',steep)}catch{};switchTab('steep');try{renderSteep()}catch{}});
+await p.waitForTimeout(800);
+const r=await p.evaluate(()=>({n:document.querySelectorAll('.icl').length,labs:[...new Set([...document.querySelectorAll('.icl')].map(e=>e.textContent))],bad:[...document.querySelectorAll('button')].filter(b=>!b.closest('nav')&&!/[A-Za-z0-9]/.test(b.textContent.replace(/\s/g,''))&&!b.dataset.icl).length}));
+console.log(JSON.stringify(r));ok(r.n>0,'labels aanwezig');
+await p.screenshot({path:'/tmp/icl.png'});
+await p.evaluate(()=>iclSet(false));ok(await p.evaluate(()=>!document.querySelector('.icl')),'uitzetten werkt');
+await p.evaluate(()=>iclSet(true));ok(await p.evaluate(()=>!!document.querySelector('.icl')),'aanzetten werkt');
+ok(await p.evaluate(()=>!!document.getElementById('iclCard')),'schakelaar in instellingen');
+ok(errs.length===0,'geen fouten '+errs.join('|'));console.log(bad?bad+' FOUT(EN)':'ALLES OK');await b.close()})();

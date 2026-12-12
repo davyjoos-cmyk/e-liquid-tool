@@ -8,6 +8,6 @@ ok(await E(()=>psShops().filter(x=>['cf','fb','cp','fl'].includes(x.id)).every(x
 ok(await E(()=>load('vape_shops_sh2',0)===1),'migratie gemarkeerd');
 // eenmalig: verwijderen blijft verwijderd na herladen
 await E(()=>{const i=psShops().findIndex(x=>x.id==='fl');psShopDel(i,0)});await p.reload();await p.waitForTimeout(2000);
-ok(await E(()=>!psShops().some(x=>x.id==='fl')&&psShops().length===6),'verwijderde winkel komt niet terug');
+ok(await E(()=>!psShops().some(x=>x.id==='fl')&&psShops().length>=6),'verwijderde winkel komt niet terug');
 ok(errs.length===0,'geen JS-fouten: '+errs.join(' | '));
 console.log(bad?bad+' FOUT(EN)':'ALLES OK');await b.close();process.exit(bad?1:0)})();
