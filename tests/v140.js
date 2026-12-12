@@ -25,7 +25,7 @@ ok(got,'toast afsluiten na terugloop');
 // vegen
 await E(()=>switchTab('today'));await p.waitForTimeout(200);
 const sw=async(dx)=>p.evaluate(dx=>{const t=document.querySelector('#tab-today .card')||document.body;const mk=(x,y)=>new Touch({identifier:1,target:t,clientX:x,clientY:y});t.dispatchEvent(new TouchEvent('touchstart',{touches:[mk(250,300)],bubbles:true,cancelable:true}));t.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[mk(250+dx,305)],bubbles:true,cancelable:true}))},dx);
-await sw(-200);await p.waitForTimeout(300);ok(await E(()=>navActive())!=='today','veeg wisselt tab '+await E(()=>navActive()));
+await E(()=>{SW.on=1});await sw(-200);await p.waitForTimeout(300);ok(await E(()=>navActive())!=='today','veeg wisselt tab '+await E(()=>navActive()));
 // naar boven
 await E(()=>{switchTab('inv')});await p.waitForTimeout(300);
 await E(()=>{document.body.style.minHeight='4000px';scrollTo(0,1500)});await p.waitForTimeout(400);await E(()=>scrollTo(0,1400));await p.waitForTimeout(400);
