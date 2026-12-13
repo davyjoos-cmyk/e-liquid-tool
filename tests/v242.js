@@ -1,0 +1,10 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1500);
+ok(await p.evaluate(()=>!!document.getElementById('ebCgBtn')),'knop bestaat');
+await p.evaluate(()=>{store('vape_emptybt',{l:[{id:'x1',s:60,n:2,min:0,t:'Chubby Gorilla Unicorn V3',m:'plastic',w:0},{id:'x2',s:30,n:1,min:0,t:'Chubby Gorilla Unicorn V3',m:'plastic',w:12.5}]});ebCG()});
+const r=await p.evaluate(()=>ebLoad().l.filter(x=>/Chubby/.test(x.t)).map(x=>x.s+':'+x.w+':'+x.n).sort().join(','));
+ok(r==='120:24:0,30:12.5:1,60:16.2:2','60 bijgewerkt, 30 behouden, 120 nieuw: '+r);
+await p.evaluate(()=>ebCG());ok(await p.evaluate(()=>ebLoad().l.filter(x=>/Chubby/.test(x.t)).length)===3,'tweede keer geen dubbels');
+ok(errs.length===0,'errs '+errs);console.log(bad?'FOUT':'ALLES OK');await b.close()})();
