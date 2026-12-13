@@ -293,3 +293,7 @@ input.bad{border-color:var(--no)!important;box-shadow:0 0 0 3px rgba(251,113,133
 
 /* v8.71.2: Wissen-knop met tekst past in de rij */
 button.x[data-lb]{width:auto;min-width:36px;height:auto;min-height:36px;padding:6px 12px;white-space:nowrap;font-weight:600;font-size:inherit}
+
+/* v8.71.4: knoppenrijen in een raster mogen krimpen (geen horizontale scroll bij brede lettertypes) */
+.g2>button{min-width:0;overflow-wrap:anywhere}
+@media(max-width:480px){.g2>button.sm{padding-left:6px;padding-right:6px;font-size:.8rem}}
