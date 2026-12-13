@@ -274,3 +274,6 @@ input.bad{border-color:var(--no)!important;box-shadow:0 0 0 3px rgba(251,113,133
 .fg,.g2>*,.g3>*{min-width:0}
 .stp{flex-wrap:wrap}.stp>input{flex:1 1 100%;order:0}.stp>button{order:1;flex:1 1 0;width:auto;height:34px;font-size:1.1rem;line-height:1}
 #fTab .pill{display:inline-block;white-space:nowrap;padding:4px 10px;font-size:.85rem;border-radius:14px;margin:3px}
+.ssq{width:100%;box-sizing:border-box;margin:0 0 4px;font-size:16px;padding:8px 10px}
+.ssq.ssnone{border-color:var(--rd,#f87171)}
+.ssw{display:block}
