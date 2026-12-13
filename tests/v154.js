@@ -2,7 +2,7 @@ const {chromium}=require('/opt/npm-tools/node_modules/playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
 const errs=[];const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1800);
-const H={mgBuyIn:3,mgPrice:2,mgCoil:3,mgData:3,mgClean:2,mgFlask:2,mgPlan:2,mgFun:3,mgPat:2,mgRest:3,mgRadar:2};
+const H={mgBuyIn:3,mgPrice:2,mgCoil:3,mgData:3,mgClean:2,mgFlask:2,mgPlan:2,mgFun:3,mgPat:2,mgRest:4,mgRadar:2};
 const rr=await p.evaluate(H=>Object.fromEntries(Object.keys(H).map(k=>{const e=document.getElementById(k);return[k,e?e.querySelector('.mgbar').children.length:-1]})),H);
 for(const k in H)ok(rr[k]===H[k],'host '+k+' '+rr[k]);
 const ids=['prCard','v84Mail','pwCard','wsCard','cdCard','tfCard','csCard','locCard','dupCard','v69cd4','v69cd5','impCard','pkCard','spCard','scCard','trCard','hmCard','qzCard','dbExtCard','rpCard','zcCard'];

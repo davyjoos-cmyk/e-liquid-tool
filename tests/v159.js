@@ -29,7 +29,7 @@ ok(await E(()=>gLqMissing(liquids[0]).length===0),'liquid volledig '+await E(()=
 // 7 samengevoegde kaarten
 const ids=['mgWgA','mgWgL','mgRef','mgDisc','mgAna'];
 const h=await E(()=>['mgWgA','mgWgL','mgRef','mgDisc','mgAna'].map(i=>{const e=$(i);return e?e.querySelectorAll('.mgin').length:-1}));
-ok(JSON.stringify(h)==='[2,2,2,3,2]','hosts '+JSON.stringify(h));
+ok(JSON.stringify(h)==='[4,2,2,3,2]','hosts '+JSON.stringify(h));
 ok(await E(()=>$('mgWgA').contains($('wgCard'))&&$('mgWgL').contains($('lwCard'))&&$('mgDisc').contains($('spfCard'))&&$('mgDisc').contains($('dsCard'))),'kaarten in host');
 await E(()=>{srOpen();$('srQ').value='aroma wegen';srRun('aroma wegen')});
 ok(await E(()=>{const el=[...$('srRes').querySelectorAll('.it')].find(x=>/Aroma wegen/.test(x.textContent));if(!el)return false;el.click();return true}),'functiezoeker vindt samengevoegde kaart');
