@@ -290,3 +290,6 @@ input.bad{border-color:var(--no)!important;box-shadow:0 0 0 3px rgba(251,113,133
  nav{padding-left:34px!important;padding-right:34px!important;scroll-snap-type:x proximity;scroll-padding:0 34px}
  nav button{flex:0 0 calc((100% - 6px)/4)!important;scroll-snap-align:start}
 }
+
+/* v8.71.2: Wissen-knop met tekst past in de rij */
+button.x[data-lb]{width:auto;min-width:36px;height:auto;min-height:36px;padding:6px 12px;white-space:nowrap;font-weight:600;font-size:inherit}
