@@ -1,0 +1,13 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1500);
+const r=await p.evaluate(()=>{devs.length=0;devs.push({id:'d1',name:'Wenax toestel met lange naam',status:'act'},{id:'d2',name:'Geekvape Legend 3 Pro Max',status:'act'},{id:'d3',name:'Oud',status:'sold'});
+ podinv.length=0;podinv.push({id:'p1',name:'Vaporesso - Luxe XR DTL Pod',qty:2});gear.length=0;gear.push({id:'g1',k:'coil',name:'Geekvape - Resistencia Wenax M1 0,80 Ohm',qty:1,dv:['d2']});
+ const h=gzMatrix();const box=document.createElement('div');box.id='mxT';box.innerHTML=h;document.body.appendChild(box);
+ const chips=[...box.querySelectorAll('.chip')];window.scrollTo(0,0);
+ const w=box.getBoundingClientRect().width,over=chips.some(c=>c.getBoundingClientRect().right>innerWidth+1);
+ gzTog('p','p1','d1');const l=podinv[0].dv;
+ return {n:chips.length,txt:chips.map(c=>c.textContent),over,sw:document.documentElement.scrollWidth,dv:l,linked:box.textContent.includes('Gekoppeld aan 1 van 2')}});
+console.log(JSON.stringify(r));
+ok(r.n===4,'4 chips (2 items x 2 actieve toestellen)');ok(!r.over,'chips binnen scherm');ok(r.sw<=393,'geen horizontale scroll');ok(r.dv&&r.dv.includes('d1'),'tik koppelt');ok(r.linked,'telling');ok(r.txt.some(t=>t.includes('✓ Geekvape Legend 3 Pro Max')),'volledige naam');
+ok(errs.length===0,'errs '+errs);console.log(bad?'FOUT':'ALLES OK');await b.close()})();
