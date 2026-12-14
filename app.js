@@ -14,7 +14,7 @@ let nicType='freebase',flavors=[{name:'Capella - Sweet Strawberry',pct:6},{name:
 let inventory=load('vape_inv_master',[{id:1,name:'Capella - Sweet Strawberry',ml:30,rec:6,max:10,steep:5,base:'PG'},{id:2,name:'TPA - Bavarian Cream',ml:4,rec:3,max:5,steep:10,base:'PG'},{id:3,name:'Inawera - Custard',ml:50,rec:4,max:8,steep:14,base:'PG'},{id:4,name:'TPA - Peppermint',ml:15,rec:2,max:4,steep:3,base:'PG'}]);
 let steep=load('vape_steep_master',[{id:1,name:'Vanilla Strawberry Custard',date:today(),start:Date.now()-5*864e5,days:14,rating:5,notes:'Heerlijk romig!'}]);
 let saved=load('vape_saved_recipes',[{id:1,name:'Strawberry Bavarian Custard',targetMl:60,targetNic:3,targetVg:70,nicType:'freebase',flavors:[{name:'Capella - Sweet Strawberry',pct:6},{name:'TPA - Bavarian Cream',pct:3}]}]);
-/* v8.72.0: eigen tekst-tags van Gemini stonden in r.tags (daar horen lijsten); verplaatst naar r.xtags */
+/* v8.73.0: eigen tekst-tags van Gemini stonden in r.tags (daar horen lijsten); verplaatst naar r.xtags */
 try{let _mg=0;saved.forEach(r=>{if(r&&typeof r.tags==='string'){r.xtags=r.tags;delete r.tags;_mg++}});if(_mg)store('vape_saved_recipes',saved)}catch(e){}
 const presets=[
  {name:'Vanilla Strawberry Custard',required:['Capella - Sweet Strawberry','TPA - Bavarian Cream'],flavors:[{name:'Capella - Sweet Strawberry',pct:6},{name:'TPA - Bavarian Cream',pct:4},{name:'Inawera - Custard',pct:2}]},
@@ -54,21 +54,21 @@ function calcNow(){$('vgSlider').value=num('targetVg');
  flavors.forEach(f=>{const L=findInv(f.name);cost+=c.ml*Math.max(0,+f.pct||0)/100*(L&&L.price&&L.size?L.price/L.size:P.fl)});
  const it=blend.filter(x=>x.ml>0&&liq(x.id)).map(x=>{const L=liq(x.id),v=L.vg/100;return['var(--pk)',`🍶 ${esc(L.name)}`,x.ml,D.VG*v+D.PG*(1-v)]});if(c.nicMl>0){if(c.nm)c.nm.forEach(p=>it.push(['var(--pu)',`Nic ${p.t==='salts'?'Salt':'Freebase'} ${p.mg}mg · ${(p.ml/10).toFixed(1)}×10ml`,p.ml,D.NIC]));else it.push(['var(--pu)',`Nic ${nicType==='salts'?'Salt':'Freebase'} ${c.bm}mg · ${(c.nicMl/10).toFixed(1)}×10ml`,c.nicMl,D.NIC])}
  flavors.forEach(f=>it.push(['var(--am)',`${esc(f.name||'Aroma')} (${f.pct}%${' · '+flDr(f)+' dr'}${aVg(f.name)>=1?' · VG':aVg(f.name)>0?' · '+Math.round(aVg(f.name)*100)+'% VG':''})`,c.ml*Math.max(0,+f.pct||0)/100,(+(findInv(f.name)||{}).dens>0?+findInv(f.name).dens:D.FL)]));
- const base=[...(c.mixMl>0?[['var(--tl)',`Premix ${c.mixVgPct}VG/${100-c.mixVgPct}PG`,c.mixMl,D.VG*c.mixVgPct/100+D.PG*(1-c.mixVgPct/100)]]:[]),['var(--ok)','VG',c.vgMl,D.VG],['var(--ac)','PG',c.pgMl,D.PG]],G=mode==='g',all=it.concat(G?base.slice().sort((a,b)=>rk(a[1])-rk(b[1])):base);let cum=0;
+ const base=[...(c.mixMl>0?[['var(--tl)',`Voorgemengde base ${c.mixVgPct}VG/${100-c.mixVgPct}PG`,c.mixMl,D.VG*c.mixVgPct/100+D.PG*(1-c.mixVgPct/100)]]:[]),['var(--ok)','VG',c.vgMl,D.VG],['var(--ac)','PG',c.pgMl,D.PG]],G=mode==='g',all=it.concat(G?base.slice().sort((a,b)=>rk(a[1])-rk(b[1])):base);let cum=0;
  $('res').innerHTML=(G?'<div class="note" style="padding-top:8px">⚖️ Zet de fles op de weegschaal en vul aan tot het cumulatieve gewicht (niet tarreren). Dikke VG als laatste.</div>':'')+all.map(([col,l,ml,d],n)=>{const g=ml*d;cum+=g;return`<div class="rr"${G?' onclick="this.classList.toggle(\'dn\');chk()" style="cursor:pointer"':''}><span style="color:${col};font-weight:700">${G?(n+1)+'. ':''}${l}</span>${G?`<span class="rv" style="color:${col}">+${gf(g)} g <small style="color:var(--mu)">→ ${gf(cum)} g</small></span>`:`<span class="rv" style="color:${col}">${ml.toFixed(2)} ml / ${g.toFixed(2)} g</span>`}</div>`}).join('');
- const seg=[['nic',c.nicMl,'var(--pu)'],['aroma',c.flMl,'var(--am)'],['VG',c.vgMl,'var(--ok)'],['PG',c.pgMl,'var(--ac)'],['premix',c.mixMl,'var(--tl)'],['liquids',c.bMl,'var(--pk)']],tot=seg.reduce((s,x)=>s+x[1],0)||1;
+ const seg=[['nicshot',c.nicMl,'var(--pu)'],['aroma',c.flMl,'var(--am)'],['VG',c.vgMl,'var(--ok)'],['PG',c.pgMl,'var(--ac)'],['voorgemengde base',c.mixMl,'var(--tl)'],['gemengde liquids',c.bMl,'var(--pk)']],tot=seg.reduce((s,x)=>s+x[1],0)||1;
  $('bar').innerHTML=seg.map(s=>`<div style="width:${s[1]/tot*100}%;background:${s[2]}"></div>`).join('');
  $('leg').innerHTML=seg.map(s=>`<span><i style="background:${s[2]}"></i>${s[0]} ${(s[1]/tot*100).toFixed(1)}%</span>`).join('');
  lastCost=cost;showMax();costGoalRender(c,cost);resRender(c);drawBottle();showAfter();drawRadar();renderMtl();renderBuild();renderNicConv();$('sNic').textContent=(c.nic*c.ml).toFixed(0);$('sFl').textContent=c.flPct.toFixed(1)+'%';$('sCost').textContent='€'+cost.toFixed(2);$('sMl').textContent='€'+(c.ml?cost/c.ml:0).toFixed(3);
  const w=[];
  if(!(num('targetMl')>0))w.push(['e','Vul een volume in (groter dan 0 ml). Zonder volume is er niets te berekenen.']);
- if(c.nic>0&&!(num('nicBaseMg',20)>0))w.push(['e','De sterkte van de nicotineshot is 0 of leeg. De berekening gebruikt 20 mg/ml. Vul de echte sterkte van je shot in.']);
+ if(c.nic>0&&!(num('nicBaseMg',20)>0))w.push(['e','De sterkte van de nicshot is 0 of leeg. De berekening gebruikt 20 mg/ml. Vul de echte sterkte van je shot in.']);
  if(c.oor)w.push(['e','Een ingevulde waarde ligt buiten het bereik (VG% en shot-VG% van 0 tot 100, nicotine, volume en aroma% niet negatief). De berekening gebruikt de begrensde waarde.']);
- if(c.vN<0)w.push(['e','Nic-shot bevat meer VG dan het doel toelaat. Verlaag shot-VG% of verhoog doel-VG%.']);
- if(c.pN<0)w.push(['e','Nic-shot en aroma\'s nemen meer PG in dan beschikbaar. Verhoog PG of verlaag aroma%.']);
+ if(c.vN<0)w.push(['e','Nicshot bevat meer VG dan het doel toelaat. Verlaag shot-VG% of verhoog doel-VG%.']);
+ if(c.pN<0)w.push(['e','Nicshot en aroma\'s nemen meer PG in dan beschikbaar. Verhoog PG of verlaag aroma%.']);
  if(c.flPct>25)w.push(['','Hoog aromapercentage ('+c.flPct.toFixed(1)+'%): kan smaak verzadigen en zwaar aanvoelen.']);
  if(c.nic>nicMax())w.push(['e','Nicotine '+(+c.nic.toFixed(2))+' mg/ml ligt boven je grens van '+nicMax()+' mg/ml.'+(c.nic>=nicMax()*2?' Dat is meer dan het dubbele: controleer op een typefout (komma, extra cijfer).':' Controleer of dit klopt.')]);
- if(c.nicMl>0&&c.nicMl>c.ml*.5)w.push(['','Meer dan de helft van de batch is nic-shot.']);
+ if(c.nicMl>0&&c.nicMl>c.ml*.5)w.push(['','Meer dan de helft van de batch is nicshot.']);
  let rs=0;const nF=flavors.filter(f=>f.name&&+f.pct>0).length;let sumR=0,nR=0;flavors.forEach(f=>{const L=findInv(f.name);if(!L)return;const ref=mixRef(L,nF);if(L.rec>0&&+f.pct>0){sumR+=f.pct/L.rec;nR++}if(L.max&&f.pct>L.max)w.push(['e',`${esc(f.name)}: ${f.pct}% ligt boven het maximum van ${L.max}%.`]);else if(ref&&f.pct>ref*1.5)w.push(['',nF>1?`${esc(f.name)}: ${f.pct}% is ruim boven het aanbevolen ≈${ref}% in een mix (solo ${L.rec}%).`:`${esc(f.name)}: ${f.pct}% is ruim boven het aanbevolen ${L.rec}%.`]);rs=Math.max(rs,L.steep||0)});if(nF>=2&&nR>=2&&sumR>2)w.push(['',`Samen zijn je aroma's ≈ ${sumR.toFixed(1).replace('.',',')}× het solo-percentage van één aroma. In een mix is dat vaak te veel: verlaag een paar aroma's.`]);recSteep=rs;
  let rsE=false;{const g=steepGuess();if(g>rs){rs=g;rsE=true}}recSteep=rs;
  if(rs)w.push(['i',`⏳ ${rsE?'Geschatte':'Aanbevolen'} steep: ${rs} dagen${rsE?' (op smaakcategorie)':''} (tik om te gebruiken)`]);
@@ -280,7 +280,7 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Enter'){e.preventDefault();acChoose(acI)}else if(e.key==='Escape')acHide()});
 
 let bases=load('vape_bases',[{id:11,kind:'vg',name:'VG (glycerine)',ml:500},{id:12,kind:'pg',name:'PG (propyleenglycol)',ml:500},{id:13,kind:'mix',name:'Base 70VG/30PG',ml:250,vg:70},{id:14,kind:'nic',name:'Nic shot 20mg 50VG/50PG',ml:100,vg:50,mg:20,nt:'freebase'}]),bNt='freebase';
-const KIND={vg:['🟢','Pure VG'],pg:['🔵','Pure PG'],mix:['🧪','Voorgemengd'],nic:['💜','Nicotine']},LOW={vg:100,pg:100,mix:100,nic:20};
+const KIND={vg:['🟢','Pure VG'],pg:['🔵','Pure PG'],mix:['🧪','Voorgemengd'],nic:['💜','Nicshot (nicotine)']},LOW={vg:100,pg:100,mix:100,nic:20};
 ['nicBaseMg','nicBaseVg'].forEach(id=>$(id).addEventListener('input',()=>{$('nicSel').value=''}));
 function bKindUI(){const k=$('bKind').value;$('bVg').style.display=k==='mix'||k==='nic'?'':'none';$('bMg').style.display=k==='nic'?'':'none';if($('bQty'))$('bQty').style.display=k==='nic'?'':'none';if($('bPrice'))$('bPrice').style.display=k==='nic'?'':'none';$('bMl').placeholder=k==='nic'?'ml/flesje':'Volume (ml)';$('bNt').style.display=k==='nic'?'':'none'}
 function bSetNt(t){bNt=t;$('bnf').className=t==='freebase'?'fb':'';$('bns').className=t==='salts'?'salt':''}
@@ -308,7 +308,7 @@ function pickNic(){const b=bases.find(x=>String(x.id)===$('nicSel').value);if(!b
 function showAfter(){
  const c=calc(),p=[];
  [['vg',c.vgMl,'VG'],['pg',c.pgMl,'PG']].forEach(([k,v,l])=>{const s=bases.filter(b=>b.kind===k);if(s.length)p.push(`${l} ${Math.max(0,s.reduce((a,b)=>a+b.ml,0)-v).toFixed(0)} ml`)});
- const px=bases.find(b=>b.kind==='mix'&&String(b.id)===$('mixSel').value);if(px)p.push(`premix ${Math.max(0,px.ml-c.mixMl).toFixed(0)} ml`);
+ const px=bases.find(b=>b.kind==='mix'&&String(b.id)===$('mixSel').value);if(px)p.push(`voorgemengde base ${Math.max(0,px.ml-c.mixMl).toFixed(0)} ml`);
  const nb=bases.find(b=>b.kind==='nic'&&String(b.id)===$('nicSel').value);if(nb)p.push(`nic ${Math.max(0,nb.ml-(c.nm?c.nm[0].ml:c.nicMl)).toFixed(0)} ml`);
  $('afterMix').innerHTML=p.length?`🧴 Voorraad na dit mengsel: ${p.join(' · ')}`:''}
 function takeKind(kind,ml,label,miss){
@@ -326,13 +326,13 @@ const liq=id=>liquids.find(l=>String(l.id)===String(id)),svLiq=()=>store('vape_l
 const parseFl=t=>t.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(.*?)[,:;\s]+(\d+(?:[.,]\d+)?)\s*%?$/);return m?{name:m[1].trim(),pct:parseFloat(m[2].replace(',','.'))}:{name:x,pct:0}});
 function aromaProfile(){const c=calc(),m={};blend.forEach(x=>{const L=liq(x.id);if(L&&x.ml>0)L.flavors.forEach(f=>{m[f.name]=(m[f.name]||0)+x.ml*f.pct/100})});flavors.forEach(f=>{if(f.name)m[f.name]=(m[f.name]||0)+c.ml*(+f.pct||0)/100});return Object.entries(m).map(([name,v])=>({name,pct:+(v/c.ml*100).toFixed(2)}))}
 function lSetNt(t){lNt=t;$('lnf').className=t==='freebase'?'fb':'';$('lns').className=t==='salts'?'salt':''}
-function renderBlend(){$('blend').innerHTML=blend.map((x,i)=>`<div class="fr"><select style="flex:2" onchange="setBlend(${i},'id',this.value)">${liquids.map(l=>`<option value="${l.id}"${String(l.id)===String(x.id)?' selected':''}>${esc(l.name)} (${l.ml} ml)</option>`).join('')}</select><input type="number" value="${x.ml}" min="0" step="1" oninput="setBlend(${i},'ml',parseFloat(this.value)||0)"><span class="sub">ml</span><button class="x" onclick="rmBlend(${i})">✕</button></div>`).join('')||'<p class="note">Nog geen liquids toegevoegd.</p>'}
+function renderBlend(){$('blend').innerHTML=blend.map((x,i)=>`<div class="fr"><select style="flex:2" onchange="setBlend(${i},'id',this.value)">${liquids.map(l=>`<option value="${l.id}"${String(l.id)===String(x.id)?' selected':''}>${esc(l.name)}${lqKindLbl(l)?' · '+lqKindLbl(l):''}${mxRaw(l)?' · ⏳ nog niet gemengd':''} (${l.ml} ml)</option>`).join('')}</select><input type="number" value="${x.ml}" min="0" step="1" oninput="setBlend(${i},'ml',parseFloat(this.value)||0)"><span class="sub">ml</span><button class="x" onclick="rmBlend(${i})">✕</button></div>${blendNote(x)}`).join('')||'<p class="note">Nog geen liquids toegevoegd.</p>'}
 function addBlend(){if(!liquids.length)return toast('⚠️ Voeg eerst liquids toe in de tab Liquids');blend.push({id:liquids[0].id,ml:10});renderBlend();calculate()}
 const setBlend=(i,k,v)=>{blend[i][k]=k==='id'?+v:v;calculate()};
 const rmBlend=i=>{blend.splice(i,1);renderBlend();calculate()};
 function renderLiquids(){
  locDL();const q=($('lq').value||'').toLowerCase();if(!$('liqLoc')){$('lq').insertAdjacentHTML('afterend','<div id="liqLoc" class="chips" style="margin-bottom:10px"></div>')}$('liqLoc').innerHTML=locSel('liq')+mxChips()+((q||roomLF||caseLF||liqMX)?wfChip('wfLiq'):'');$('liqCount').textContent=`${liquids.length} liquids · ${liquids.reduce((a,l)=>a+l.ml,0).toFixed(0)} ml`;
- $('liqs').innerHTML=liquids.map((l,i)=>[l,i]).filter(([l])=>(!roomLF||l.room===roomLF)&&(!caseLF||l.case===caseLF)&&mxPass(l)&&(!q||(l.name+' '+(l.room||'')+' '+(l.case||'')+' '+l.flavors.map(f=>f.name).join(' ')).toLowerCase().includes(q)||fzHit(l.name,q))).map(([l,i])=>`<div class="it" style="flex-wrap:wrap">${qeChk('liq',i)}${recArt(l.flavors)}<div style="flex:1;min-width:0"><b style="font-size:.88rem">${esc(l.name)}</b><div class="sub">${l.kind?(l.kind==='short'?'🧴 Shortfill ':'🧪 Longfill ')+l.ml+'/'+(l.bottle||l.ml)+' ml · ':((l.mixed||(l.flavors&&l.flavors.length))&&!l.ready&&!l.kind?'🧑‍🔬 Eigen mix · ':'')}${l.nic} mg/ml · ${l.vg}VG/${100-l.vg}PG · ${l.nt==='salts'?'salt':'freebase'} · ${esc(l.date||'')}</div>${mxBadge(l,i)}<div class="sub" style="color:var(--am)">${l.flavors.map(f=>`${esc(f.name)} ${f.pct}%`).join(' · ')||"geen aroma's"}</div>${l.note?`<div class="sub">📝 ${esc(l.note)}</div>`:''}${l.rv?`<div class="sub">👥 ${esc(l.rv)} <span style="opacity:.6">(AI-samenvatting van reviews)</span></div>`:''}${sfHTML(l,'l',i)}${(l.kind==='short'||l.kind==='long')?`<button class="b2 sm" style="margin-top:6px" onclick="sfFromLiq(${i})">🧴 In mixer laden</button>`:''}${(l.room||l.case)?`<div class="sub">📍 ${esc(locOf(l))}</div>`:''}</div><div style="display:flex;align-items:center;gap:6px"><input type="number" value="${l.ml}" onchange="updLiq(${i},this.value)" style="width:76px;text-align:center"><span class="sub">ml</span></div><div style="flex-basis:100%;display:flex;gap:6px;margin-top:8px"><button class="b2 sm" style="flex:1" onclick="liqToRecipe(${i})">✏️ Laden als recept</button><button class="b2 sm" style="flex:1" onclick="liqToBlend(${i})">🍶 In mix</button><button class="b2 sm" onclick="qeTog('liq',${i})" title="Snel bewerken">✏️</button><button class="b2 sm" onclick="liqEdit(${i})">⚙️</button><button class="b2 sm" onclick="vpTog(${i})" title="Dampgedrag">💨</button><button class="x" onclick="rmLiq(${i})">✕</button></div>${liqLocHTML(l,i)}${qePanel('liq',i)}${vpI===i?vpPanel(l,i):vpSum(l)}</div>`).join('')||'<p class="note">Geen liquids gevonden.</p>'}
+ $('liqs').innerHTML=liquids.map((l,i)=>[l,i]).filter(([l])=>(!roomLF||l.room===roomLF)&&(!caseLF||l.case===caseLF)&&mxPass(l)&&(!q||(l.name+' '+(l.room||'')+' '+(l.case||'')+' '+l.flavors.map(f=>f.name).join(' ')).toLowerCase().includes(q)||fzHit(l.name,q))).map(([l,i])=>`<div class="it" style="flex-wrap:wrap">${qeChk('liq',i)}${recArt(l.flavors)}<div style="flex:1;min-width:0"><b style="font-size:.88rem">${esc(l.name)}</b><div class="sub">${l.kind?(l.kind==='short'?'🧴 Shortfill ':'🧪 Longfill ')+l.ml+'/'+(l.bottle||l.ml)+' ml · ':((l.mixed||(l.flavors&&l.flavors.length))&&!l.ready&&!l.kind?'🧑‍🔬 Eigen mix · ':'')}${lqSpec(l)} · ${esc(l.date||'')}</div>${mxBadge(l,i)}<div class="sub" style="color:var(--am)">${l.flavors.map(f=>`${esc(f.name)} ${f.pct}%`).join(' · ')||(l.kind==='long'?'smaak zit in het concentraat':l.kind==='short'?'smaak zit al in de liquid':"geen aroma's")}</div>${l.note?`<div class="sub">📝 ${esc(l.note)}</div>`:''}${l.rv?`<div class="sub">👥 ${esc(l.rv)} <span style="opacity:.6">(AI-samenvatting van reviews)</span></div>`:''}${sfHTML(l,'l',i)}${(l.kind==='short'||l.kind==='long')?`<button class="b2 sm" style="margin-top:6px" onclick="sfFromLiq(${i})">🧴 In mixer laden</button>`:''}${(l.room||l.case)?`<div class="sub">📍 ${esc(locOf(l))}</div>`:''}</div><div style="display:flex;align-items:center;gap:6px"><input type="number" value="${l.ml}" onchange="updLiq(${i},this.value)" style="width:76px;text-align:center"><span class="sub">ml</span></div><div style="flex-basis:100%;display:flex;gap:6px;margin-top:8px"><button class="b2 sm" style="flex:1" onclick="liqToRecipe(${i})">✏️ Laden als recept</button><button class="b2 sm" style="flex:1" onclick="liqToBlend(${i})">🍶 In mix</button><button class="b2 sm" onclick="qeTog('liq',${i})" title="Snel bewerken">✏️</button><button class="b2 sm" onclick="liqEdit(${i})">⚙️</button><button class="b2 sm" onclick="vpTog(${i})" title="Dampgedrag">💨</button><button class="x" onclick="rmLiq(${i})">✕</button></div>${liqLocHTML(l,i)}${qePanel('liq',i)}${vpI===i?vpPanel(l,i):vpSum(l)}</div>`).join('')||'<p class="note">Geen liquids gevonden.</p>'}
 var USE_S=null;
 function useAsk(k,it,o,n){try{if(!(n<o-0.0001)||!it)return;const m=load('vape_use_mode','ask');if(m==='fix')return;const d=+(o-n).toFixed(2);if(m==='use'){useRec(k,it.id,d);return}USE_S={k,id:it.id,d,name:it.name};useDraw()}catch(e){}}
 function useRec(k,id,d){const arr=k==='inv'?inventory:liquids,it=arr.find(x=>x.id===id);if(!it)return;(it.use=it.use||[]).push({t:Date.now(),ml:d});it.use=it.use.slice(-60);if(k==='inv')store('vape_inv_master',inventory);else svLiq();toast('🍶 '+String(d).replace('.',',')+' ml als verbruik genoteerd')}
@@ -805,7 +805,7 @@ function renderMtl(){
  const p=mtlPlan(),w=[],t=[],st=p.tot<8?['laag','var(--am)']:p.tot>18?['hoog','#fb7185']:['goed','var(--ok)'];
  if(p.vN<-.01||p.pN<-.01)w.push('⛔ Past niet: aroma en nicotine nemen meer PG/VG in dan beschikbaar. Verlaag de nicotine of het aroma-percentage, of verhoog PG.');
  if(p.nic>nicMax())w.push('⚠️ Boven '+nicMax()+' mg/ml (je ingestelde grens; de EU-limiet voor verkochte liquids is 20): dit wordt snel scherp.');
- if(p.shot>40)w.push(`⚠️ De nicotineshot neemt ${p.shot.toFixed(0)}% van het volume in. De rest wordt zo dun dat aroma's relatief verdund aanvoelen. Gebruik een sterkere shot (nu ${p.bm} mg/ml) of kies een lagere sterkte.`);
+ if(p.shot>40)w.push(`⚠️ De nicshot neemt ${p.shot.toFixed(0)}% van het volume in. De rest wordt zo dun dat aroma's relatief verdund aanvoelen. Gebruik een sterkere shot (nu ${p.bm} mg/ml) of kies een lagere sterkte.`);
  if(p.tot<8)t.push(`Je totale aroma (${p.tot.toFixed(1)}%) is laag voor MTL. Op een kleine coil bij lage wattage komt weinig smaak door. Streef naar 8 tot 18%.`);
  if(p.tot>18)t.push('Boven 18% aroma kan het bitter of chemisch worden en de coil sneller vervuilen.');
  if(p.nic>=12&&!p.salts)t.push('Bij 12 mg of meer is nicotinezout vaak zachter in de keel dan freebase.');
@@ -1873,7 +1873,7 @@ async function gBulkNext(){const L=gTodo().slice(0,25);if(!L.length)return;L.for
 const bkDays=()=>{let v=null;try{v=JSON.parse(localStorage.getItem('vape_bkint'))}catch{}return v==null?7:(+v||0)};
 function domCat(n){const w=catOf(n);if(!w)return null;let b=null,m=0;for(const k in w)if(w[k]>m){m=w[k];b=k}return b}
 function bkSet(v){store('vape_bkint',+v);bkInfo();try{bkCheck()}catch{}}
-function bkInfo(){try{abRender()}catch{}const e=$('bkInfo');if(!e)return;const t=load('vape_lastbackup',0);e.textContent=t?'Laatste back-up: '+new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})+' ('+Math.floor((Date.now()-t)/864e5)+' dagen geleden)':'Nog geen back-up gemaakt.';try{const C=window.Capacitor;e.textContent+=' · Modus: '+(typeof NAT!=='undefined'&&NAT.ok?'✅ APK (Downloads-opslag actief)':'⚠️ browser, geen APK (Capacitor: '+(C?'aanwezig, native='+(C.isNativePlatform?C.isNativePlatform():'?')+', registerPlugin='+typeof C.registerPlugin+', Plugins='+typeof C.Plugins:'niet gevonden')+')')+' · v8.72.0'}catch{}const s=$('bkInt');if(s)s.value=String(bkDays())}
+function bkInfo(){try{abRender()}catch{}const e=$('bkInfo');if(!e)return;const t=load('vape_lastbackup',0);e.textContent=t?'Laatste back-up: '+new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})+' ('+Math.floor((Date.now()-t)/864e5)+' dagen geleden)':'Nog geen back-up gemaakt.';try{const C=window.Capacitor;e.textContent+=' · Modus: '+(typeof NAT!=='undefined'&&NAT.ok?'✅ APK (Downloads-opslag actief)':'⚠️ browser, geen APK (Capacitor: '+(C?'aanwezig, native='+(C.isNativePlatform?C.isNativePlatform():'?')+', registerPlugin='+typeof C.registerPlugin+', Plugins='+typeof C.Plugins:'niet gevonden')+')')+' · v8.73.0'}catch{}const s=$('bkInt');if(s)s.value=String(bkDays())}
 /* noten van je recept */
 const NL=[['top','🌤️ Top (inhale)',['fris','fruit'],'Een fris of fruitig aroma van 0,5 tot 1% geeft een opener.'],['body','🍯 Midden (body)',['drank','frisdrank','zoet','bakkerij'],'Een zoet, bakkerij-, drank- of frisdrankaroma geeft body.'],['base','🪵 Basis (exhale)',['romig','tabak'],'Een romig of tabaksaroma geeft een lange nasmaak.']];
 function nNoten(){const el=$('nNoten');if(!el)return;const fl=curList().filter(f=>f.name&&+f.pct>0);if(!fl.length){el.innerHTML='<p class="note">Vul een recept in de calculator in om de lagen te zien.</p>';return}
@@ -3604,7 +3604,7 @@ function rbRun(){const el=$('rbOut');if(!el)return;
   hint=f?`Zo kan het niet. Het lukt vanaf een eindinhoud van <b>${f.toFixed(1)} ml</b> (dan moet je meer bijmaken).`:'Zo kan het niet, ook niet met een grotere eindinhoud. Je liquid heeft te veel nicotine of aroma voor dit doel, of de VG-verhouding klopt niet.'}
  const row=(l,v,s)=>`<div class="it"><div style="min-width:0"><b style="font-size:.86rem">${l}</b>${s?`<div class="sub">${s}</div>`:''}</div><b style="margin-left:auto">${Math.max(0,v).toFixed(2)} ml</b></div>`;
  const sum=Math.max(0,r.nic)+Math.max(0,r.ar)+Math.max(0,r.vg)+Math.max(0,r.pg);
- el.innerHTML=(hint?`<p class="note" style="color:var(--am)">${hint}</p>`:'')+row('Nicotineshot',r.nic,`${r.bm} mg/ml, ${r.bv}% VG (${RBB?'uit je voorraad: '+esc(RBB.name):'uit je calculator'})`)+row('Extra aroma',r.ar,'aangenomen: aroma op PG-basis')+row('VG',r.vg)+row('PG',r.pg)+
+ el.innerHTML=(hint?`<p class="note" style="color:var(--am)">${hint}</p>`:'')+row('Nicshot',r.nic,`${r.bm} mg/ml, ${r.bv}% VG (${RBB?'uit je voorraad: '+esc(RBB.name):'uit je calculator'})`)+row('Extra aroma',r.ar,'aangenomen: aroma op PG-basis')+row('VG',r.vg)+row('PG',r.pg)+
   `<div class="sub" style="margin-top:8px">Toevoegen: ${sum.toFixed(2)} ml bij je ${p.V} ml, samen ${(p.V+sum).toFixed(1)} ml.</div>`}
 function rbFill(){const c=calc();$('rbTMl').value=c.ml;$('rbTNic').value=c.nic;$('rbTVg').value=c.vg;$('rbTAr').value=+c.flPct.toFixed(2);rbRun()}
 
@@ -4112,7 +4112,7 @@ function lmCalc(){const el=$('lmOut');if(!el)return;const r=lmRecipe();if(!(r.V>
  const dv=D.VG,dp=D.PG,g=(ml,d)=>(ml*d).toFixed(2),nbd=(r.bv/100)*dv+(1-r.bv/100)*dp,row=(n,ml,d)=>'<div class="rr"><span>'+n+'</span><span class="rv">'+Math.max(0,ml).toFixed(2)+' ml · '+g(Math.max(0,ml),d)+' g</span></div>';
  const bad=r.vgMl<-.005||r.pgMl<-.005,tot=r.fl.reduce((a,f)=>a+f.pct,0);
  let w='';try{w=recCheck({targetMl:r.V,targetNic:r.nic,targetVg:r.vg,nicType:LM.nt,flavors:r.fl}).map(x=>'<div class="sub" style="margin-top:3px">'+(x.l==='e'?'⛔':'⚠️')+' '+x.t+'</div>').join('')}catch(e){}
- el.innerHTML='<div class="sub"><b>Recept voor '+r.V+' ml</b> (aroma '+tot.toFixed(1)+'%)</div>'+(r.nic>0?row('Nicotineshot ('+r.bm+' mg/ml)',r.nicMl,nbd):'')+r.aro.map(a=>row(esc(a.name||'Aroma'),a.ml,dp)).join('')+row('VG',r.vgMl,dv)+row('PG',r.pgMl,dp)+(bad?'<div class="sub" style="color:var(--am);margin-top:4px">⚠️ Deze verhoudingen kloppen niet met de nicotineshot en het VG% die je opgaf: VG of PG komt negatief uit. Controleer VG%, nicotineshot en aroma\'s.</div>':'')+w}
+ el.innerHTML='<div class="sub"><b>Recept voor '+r.V+' ml</b> (aroma '+tot.toFixed(1)+'%)</div>'+(r.nic>0?row('Nicshot ('+r.bm+' mg/ml)',r.nicMl,nbd):'')+r.aro.map(a=>row(esc(a.name||'Aroma'),a.ml,dp)).join('')+row('VG',r.vgMl,dv)+row('PG',r.pgMl,dp)+(bad?'<div class="sub" style="color:var(--am);margin-top:4px">⚠️ Deze verhoudingen kloppen niet met de nicshot en het VG% die je opgaf: VG of PG komt negatief uit. Controleer VG%, nicshot en aroma\'s.</div>':'')+w}
 function lmFromRecipe(){const c=calc();$('lmName').value=$('recipeName').value;$('lmMl').value=c.ml;$('lmV').value=c.ml;$('lmNic').value=c.nic;$('lmVg').value=c.vg;lmNt(nicType);if($('nicBaseMg')&&$('nicBaseMg').value)$('lmBm').value=$('nicBaseMg').value;if($('nicBaseVg')&&$('nicBaseVg').value)$('lmBv').value=$('nicBaseVg').value;
  LM.rows=curList().filter(f=>f.name).map(f=>({name:f.name,pct:String(f.pct)}));if(!LM.rows.length)LM.rows=[{name:'',pct:''}];lmRowsRender();lmCalc()}
 function lmAdd(){const name=$('lmName').value.trim();if(!name)return toast('⚠️ Geef de liquid een naam');const r=lmRecipe();if(!(r.ml>0)&&!(r.V>0))return toast('⚠️ Vul het volume in');
@@ -4465,7 +4465,7 @@ function xiGo(){const L=impItems();if(!L.length)return toast('⚠️ Niets om te
 function trA(){const V=v6n($('trV').value),nic=v6n($('trNic').value),vg=v6n($('trVg').value,70),ap=v6n($('trAp').value),bm=v6n($('trBm').value,20)||20,bv=v6n($('trBv').value,50);
  const el=$('trOutA');if(!(V>0)){el.innerHTML='<p class="note">Vul het volume in.</p>';return null}
  const nicMl=nic>0?V*nic/bm:0,aMl=V*ap/100,vgMl=V*vg/100-nicMl*bv/100,pgMl=V-nicMl-aMl-vgMl,r=(n,v)=>'<div class="rr"><span>'+n+'</span><span class="rv">'+Math.max(0,v).toFixed(2)+' ml</span></div>';
- el.innerHTML=r('Nicotineshot ('+bm+' mg/ml, '+bv+'% VG)',nicMl)+r('Aroma ('+ap+'%)',aMl)+r('VG',vgMl)+r('PG',pgMl)+((vgMl<-.005||pgMl<-.005)?'<div class="sub" style="color:var(--am)">⚠️ Dit klopt niet met je nicotineshot en VG%: VG of PG komt negatief uit.</div>':'<div class="sub">Schatting uit je invoer. Wijkt je echte recept af, pas dan de basis aan.</div>');return{V,nic,vg,ap,bm,bv}}
+ el.innerHTML=r('Nicshot ('+bm+' mg/ml, '+bv+'% VG)',nicMl)+r('Aroma ('+ap+'%)',aMl)+r('VG',vgMl)+r('PG',pgMl)+((vgMl<-.005||pgMl<-.005)?'<div class="sub" style="color:var(--am)">⚠️ Dit klopt niet met je nicshot en VG%: VG of PG komt negatief uit.</div>':'<div class="sub">Schatting uit je invoer. Wijkt je echte recept af, pas dan de basis aan.</div>');return{V,nic,vg,ap,bm,bv}}
 function trToRecipe(){const a=trA();if(!a)return;$('lmMl').value=a.V;$('lmV').value=a.V;$('lmNic').value=a.nic;$('lmVg').value=a.vg;$('lmBm').value=a.bm;$('lmBv').value=a.bv;LM.rows=[{name:'Aroma',pct:String(a.ap)}];lmRowsRender();lmCalc();toast('✅ Overgenomen in "Liquid toevoegen"');try{$('lmCard').scrollIntoView({behavior:'smooth'})}catch{}}
 const TRB=[{n:'Shortfill',ml:50,vg:70,nic:0,ar:1},{n:'Nicshot',ml:10,vg:50,nic:18,ar:0}];
 function trBRender(){$('trRows').innerHTML=TRB.map((x,i)=>'<div class="it" style="gap:6px;flex-wrap:wrap;align-items:center"><input value="'+esc(x.n)+'" style="width:96px" onchange="TRB['+i+'].n=this.value"><input type="number" step="any" value="'+x.ml+'" style="width:64px" onchange="TRB['+i+'].ml=v6n(this.value);trB()"><span class="sub">ml</span><input type="number" step="any" value="'+x.vg+'" style="width:56px" onchange="TRB['+i+'].vg=v6n(this.value);trB()"><span class="sub">%VG</span><input type="number" step="any" value="'+x.nic+'" style="width:56px" onchange="TRB['+i+'].nic=v6n(this.value);trB()"><span class="sub">mg/ml</span><label class="sub"><input type="checkbox" '+(x.ar?'checked':'')+' onchange="TRB['+i+'].ar=this.checked?1:0;trB()"> aroma</label><button class="b2 sm" onclick="TRB.splice('+i+',1);trBRender();trB()">🗑️</button></div>').join('');trB()}
@@ -4587,7 +4587,7 @@ function qzGen(){try{tasteSel.clear();(QS.top||[]).slice(0,3).forEach(c=>tasteSe
 function v680Init(){
  v6card('sec-g-inv-manage','ebCard','🍼 Lege flessen','<p class="note">Hou je lege flessen bij voor hergebruik. Het lege gewicht is van de fles mét dop (en tip). Fles-type en leeg gewicht gelden voor aroma\'s (elke grootte), liquids, shortfills en longfills: bij ⚖️ Aroma wegen en ⚖️ Liquid wegen rekent de app er de inhoud mee uit. Bij elke nieuwe liquid gaat er automatisch een af (zelfde grootte). Onder het minimum krijg je een melding en komt het op je bestellijst.</p><div id="ebWarn" class="sub" style="color:var(--am)"></div><div id="ebBox"></div><button class="b2 sm" style="width:100%;margin-top:8px" onclick="ebLinkTog()">🔗 Bestaande liquids, aroma’s en opmetingen koppelen aan een fles</button><div id="ebLinkBox"></div><div style="display:flex;gap:6px;margin-top:8px"><input id="ebS" type="number" inputmode="numeric" placeholder="Grootte (ml)" style="flex:1;min-width:0"><input id="ebT" list="ebTypes" placeholder="Type" style="flex:2;min-width:0"><input id="ebW" type="number" inputmode="decimal" step="0.01" placeholder="Leeg met dop (g)" style="flex:1;min-width:0"><button class="b2 sm" onclick="ebNew()">➕ Toevoegen</button></div><button class="b2 sm" style="width:100%;margin-top:8px" onclick="ebMats()">🧪 Plastic aromaflesjes per grootte aanmaken uit je aroma\'s</button><button class="b2 sm" style="width:100%;margin-top:6px" onclick="ebMerge()">🔀 Bestaande merk-aromaflesjes samenvoegen</button>');
  v6card('sec-steep','tsCard','🕖 Proefmoment','<div id="tsBox"></div>');
- v6card('sec-g-inv-manage','impCard','⬇️ Importeren uit andere app of Excel','<p class="note">Plak je lijst of kies een CSV-bestand. De eerste regel moet kolomnamen hebben. Uit Excel: Opslaan als CSV. Dubbels (zelfde naam) sla ik over. Je kunt het ongedaan maken.</p><textarea id="impTxt" rows="4" placeholder="Naam;Merk;ml;Prijs&#10;Strawberry;Capella;30;4,5" style="width:100%"></textarea><div style="display:flex;gap:6px;margin:6px 0;flex-wrap:wrap"><button class="b2 sm" onclick="xiParse($(\'impTxt\').value)">🔍 Lezen</button><label class="b2 sm" style="cursor:pointer">📂 Bestand<input type="file" accept=".csv,.txt,.tsv,.xlsx,.xls" style="display:none" onchange="impFile(this)"></label></div><div id="impMap"></div>');
+ v6card('sec-g-inv-manage','impCard','⬇️ Importeren uit andere app of Excel','<p class="note">Plak je lijst of kies een CSV-bestand. De eerste regel moet kolomnamen hebben. Uit Excel: Opslaan als CSV. Voor het importeren zie je hoeveel nieuw is en wat er al staat. Dubbels (zelfde naam, ook met andere hoofdletters of accenten) sla ik over. Je kunt het ongedaan maken.</p><textarea id="impTxt" rows="4" placeholder="Naam;Merk;ml;Prijs&#10;Strawberry;Capella;30;4,5" style="width:100%"></textarea><div style="display:flex;gap:6px;margin:6px 0;flex-wrap:wrap"><button class="b2 sm" onclick="xiParse($(\'impTxt\').value)">🔍 Lezen</button><label class="b2 sm" style="cursor:pointer">📂 Bestand<input type="file" accept=".csv,.txt,.tsv,.xlsx,.xls" style="display:none" onchange="impFile(this)"></label></div><div id="impMap"></div>');
  v6card('sec-g-inv-manage','wgCard','⚖️ Aroma wegen','<p class="note">Weeg de fles op een keukenweegschaal, de app rekent het om naar ml met de dichtheid van het aroma. Sla eerst één keer het gewicht van de lege fles op (tarra).</p><div class="fg"><label>Aroma</label><select id="wgSel" onchange="wgCalc()"></select></div><div class="fg"><label>Gewicht lege fles met dop (g)</label><input id="wgTare" type="number" step="any" inputmode="decimal" oninput="wgCalc()"></div><div class="fg"><label>…of kies een lege fles uit je lijst Lege flessen</label><select id="wgEb" onchange="wgEbPick()"><option value="">Kies een lege fles…</option></select></div><div class="fg"><label>Gewicht volle fles (g)</label><input id="wgG" type="number" step="any" inputmode="decimal" oninput="wgCalc()"></div><div id="wgOut"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><label class="sub" style="display:flex;gap:8px;align-items:center;width:100%"><input type="checkbox" id="wgNext" class="cbx" checked> ➡️ Daarna het volgende aroma kiezen</label><button class="b2 sm" onclick="wgSaveTare()">💾 Tarra opslaan</button><button class="b1 sm" onclick="wgApply()">✅ Voorraad bijwerken</button></div>');
  v6card('sec-correct','mxCard','⚖️ Mixen met bijsturen','<p class="note">Giet je te veel van iets in? Vul het gewicht in en de app rekent uit wat er nog bij moet, of hoe groot de batch dan wordt.</p><button class="b1" style="width:100%" onclick="mxLoad()">📋 Laad het recept uit de calculator</button><div id="mxBox"></div>');
  v6card('sec-g-insights-stats','ndCard','💨 Nicotine per dag','<div id="ndBox"></div>');ndDraw();
@@ -4762,19 +4762,19 @@ function v70Unknown(){const miss={};const add=f=>{if(f&&f.name&&!findInv(f.name)
 function v70Map(u,c){const x=V70.U[u];if(!x||!x.c[c])return;undoPush('Aroma-naam gekoppeld (backup)');renameAroma(x.n,x.c[c]);v70Persist();try{renderFlavors();calculate();renderSaved();renderLiquids()}catch{}toast('🔗 "'+x.n+'" gekoppeld aan "'+x.c[c]+'"');scShow()}
 (function(){const o=scShow;scShow=function(){const r=o.apply(this,arguments);try{const el=$('zcBox');if(!el)return r;V70.U=v70Unknown();const L=V70.U.filter(x=>x.c.length);if(L.length)el.insertAdjacentHTML('beforeend','<div class="sub" style="margin-top:10px"><b>🔗 Namen koppelen</b></div><p class="note">Deze namen staan in recepten of liquids maar niet in je voorraad. Als ze eigenlijk hetzelfde aroma zijn, koppel je ze hier. Dat past de naam in alle recepten en liquids aan.</p>'+L.map(x=>{const u=V70.U.indexOf(x);return'<div class="it" style="flex-direction:column;align-items:stretch;gap:6px"><b style="font-size:.85rem">'+esc(x.n)+'</b>'+x.c.map((c,j)=>'<button class="b2 sm" onclick="v70Map('+u+','+j+')">→ '+esc(c)+'</button>').join('')+'</div>'}).join(''));return r}catch(e){return r}}})();
 
-/* --- nicotinemix: tweede nicotineshot --- */
+/* --- nicotinemix: tweede nicshot --- */
 (function(){const o=lmRecipe;lmRecipe=function(){const r=o.apply(this,arguments),mx=$('lmMx');if(!mx||!mx.checked||!(r.nic>0))return r;
  const bm2=Math.max(.1,v6n($('lmBm2').value,20)),bv2=Math.min(100,Math.max(0,v6n($('lmBv2').value,50))),sh=Math.min(100,Math.max(0,v6n($('lmSh').value,50)))/100,n1=r.V*r.nic*(1-sh)/r.bm,n2=r.V*r.nic*sh/bm2;
  r.nicMl1=n1;r.nicMl2=n2;r.nicMl=n1+n2;r.vgMl=r.V*r.vg/100-(n1*r.bv/100+n2*bv2/100);r.pgMl=r.V-r.nicMl-r.aSum-r.vgMl;r.mix={t2:$('lmNt2').value,bm2,bv2,sh};return r}})();
-(function(){const o=lmCalc;lmCalc=function(){const r=o.apply(this,arguments);try{const mx=$('lmMx');if(!mx||!mx.checked)return r;const q=lmRecipe();if(!q.mix||!(q.V>0))return r;const el=$('lmOut'),rows=[...el.querySelectorAll('.rr')],nr=rows.find(x=>/^Nicotineshot/.test(x.textContent));if(!nr)return r;
+(function(){const o=lmCalc;lmCalc=function(){const r=o.apply(this,arguments);try{const mx=$('lmMx');if(!mx||!mx.checked)return r;const q=lmRecipe();if(!q.mix||!(q.V>0))return r;const el=$('lmOut'),rows=[...el.querySelectorAll('.rr')],nr=rows.find(x=>/^Nicshot/.test(x.textContent));if(!nr)return r;
   const dens=v=>(v/100)*D.VG+(1-v/100)*D.PG,row=(n,ml,d)=>'<div class="rr"><span>'+n+'</span><span class="rv">'+Math.max(0,ml).toFixed(2)+' ml · '+(Math.max(0,ml)*d).toFixed(2)+' g</span></div>',tn=t=>t==='salts'?'nic salt':'freebase';
-  nr.outerHTML=row('Nicotineshot 1: '+tn(LM.nt)+' ('+q.bm+' mg/ml)',q.nicMl1,dens(q.bv))+row('Nicotineshot 2: '+tn(q.mix.t2)+' ('+q.mix.bm2+' mg/ml)',q.nicMl2,dens(q.mix.bv2))}catch(e){}return r}})();
+  nr.outerHTML=row('Nicshot 1: '+tn(LM.nt)+' ('+q.bm+' mg/ml)',q.nicMl1,dens(q.bv))+row('Nicshot 2: '+tn(q.mix.t2)+' ('+q.mix.bm2+' mg/ml)',q.nicMl2,dens(q.mix.bv2))}catch(e){}return r}})();
 (function(){const o=lmAdd;lmAdd=function(){const mx=$('lmMx'),on=!!(mx&&mx.checked),q=on?lmRecipe():null,n=liquids.length,r=o.apply(this,arguments);
  if(on&&q&&q.mix&&liquids.length>n){const l=liquids[0];l.nt2=q.mix.t2;l.nb2={mg:q.mix.bm2,vg:q.mix.bv2,share:Math.round(q.mix.sh*100)};if(l.rcp){l.rcp.nicMl1=+q.nicMl1.toFixed(3);l.rcp.nicMl2=+q.nicMl2.toFixed(3)}svLiq();mx.checked=false;try{renderLiquids()}catch{}}return r}})();
 (function(){const o=v69Pass;v69Pass=function(l){if(V69.nt&&l.nt2){const s=V69.nt;V69.nt='';let ok;try{ok=o(l)}finally{V69.nt=s}return ok&&((l.nt==='salts'?'salts':'freebase')===s||l.nt2===s)}return o(l)}})();
-(function(){const o=renderLiquids;renderLiquids=function(){const r=o.apply(this,arguments);try{[...$('liqs').children].forEach(it=>{if(!it.classList.contains('it'))return;const m=(it.innerHTML.match(/v69Upd\((\d+),/)||[])[1],l=m==null?null:liquids[+m];if(l&&l.nt2){const sp=it.querySelector('div>div.sub');if(sp)sp.insertAdjacentHTML('beforeend',' · 🧂 mix: '+(l.nt==='salts'?'salt':'freebase')+' + '+(l.nt2==='salts'?'salt':'freebase')+' ('+l.nb2.share+'% uit nicotineshot 2)')}})}catch(e){}return r}})();
+(function(){const o=renderLiquids;renderLiquids=function(){const r=o.apply(this,arguments);try{[...$('liqs').children].forEach(it=>{if(!it.classList.contains('it'))return;const m=(it.innerHTML.match(/v69Upd\((\d+),/)||[])[1],l=m==null?null:liquids[+m];if(l&&l.nt2){const sp=it.querySelector('div>div.sub');if(sp)sp.insertAdjacentHTML('beforeend',' · 🧂 mix: '+(l.nt==='salts'?'salt':'freebase')+' + '+(l.nt2==='salts'?'salt':'freebase')+' ('+l.nb2.share+'% uit nicshot 2)')}})}catch(e){}return r}})();
 function v700Init(){const c=$('lmCard');if(!c||$('lmMx'))return;const g=$('lmBm').closest('.g2');
- g.insertAdjacentHTML('afterend','<details style="margin:6px 0"><summary class="sub" style="cursor:pointer">🧪 Mix van twee nicotineshots (freebase + nic salt)</summary><label style="display:flex;gap:8px;align-items:center;font-size:.82rem;margin:6px 0"><input type="checkbox" id="lmMx" style="width:auto" onchange="lmCalc()"> Gebruik een tweede nicotineshot</label><div class="g2"><div class="fg"><label>Type nicotineshot 2</label><select id="lmNt2" onchange="lmCalc()"><option value="salts">Nic salt</option><option value="freebase">Freebase</option></select></div><div class="fg"><label>Sterkte nicotineshot 2 (mg/ml)</label><input type="number" id="lmBm2" value="20" step="0.5" inputmode="decimal" oninput="lmCalc()"></div><div class="fg"><label>VG % van nicotineshot 2</label><input type="number" id="lmBv2" value="50" inputmode="decimal" oninput="lmCalc()"></div><div class="fg"><label>Aandeel nicotine uit nicotineshot 2 (%)</label><input type="number" id="lmSh" value="50" inputmode="decimal" oninput="lmCalc()"></div></div><p class="note">Het type van nicotineshot 1 kies je met de knoppen Freebase / Nic Salt hierboven.</p></details>')}
+ g.insertAdjacentHTML('afterend','<details style="margin:6px 0"><summary class="sub" style="cursor:pointer">🧪 Mix van twee nicshots (freebase + nic salt)</summary><label style="display:flex;gap:8px;align-items:center;font-size:.82rem;margin:6px 0"><input type="checkbox" id="lmMx" style="width:auto" onchange="lmCalc()"> Gebruik een tweede nicshot</label><div class="g2"><div class="fg"><label>Type nicshot 2</label><select id="lmNt2" onchange="lmCalc()"><option value="salts">Nic salt</option><option value="freebase">Freebase</option></select></div><div class="fg"><label>Sterkte nicshot 2 (mg/ml)</label><input type="number" id="lmBm2" value="20" step="0.5" inputmode="decimal" oninput="lmCalc()"></div><div class="fg"><label>VG % van nicshot 2</label><input type="number" id="lmBv2" value="50" inputmode="decimal" oninput="lmCalc()"></div><div class="fg"><label>Aandeel nicotine uit nicshot 2 (%)</label><input type="number" id="lmSh" value="50" inputmode="decimal" oninput="lmCalc()"></div></div><p class="note">Het type van nicshot 1 kies je met de knoppen Freebase / Nic Salt hierboven.</p></details>')}
 v700Init();
 
 /* ===== v7.1.0: nicotinemix in de gewone calculator ===== */
@@ -4795,7 +4795,7 @@ function nb2Out(){const el=$('nb2Out');if(!el)return;if(!NB2.on){el.textContent=
 (function(){const o=applyR;applyR=function(r){const x=o.apply(this,arguments);try{if(r&&r.nb2){Object.assign(NB2,{x:[]},r.nb2,{on:1})}else if(NB2.on){NB2.on=0;$('nicBaseMg').value=NB2.mg1;$('nicBaseVg').value=NB2.vg1}nb2Save();nb2Fill();nb2Apply(1)}catch(e){}return x}})();
 (function(){const o=lmFromRecipe;lmFromRecipe=function(){const r=o.apply(this,arguments);try{if(NB2.on){const S=nb2Shots(),T=S.reduce((a,p)=>a+p.s,0)||1,R=S.slice(1),sR=R.reduce((a,p)=>a+p.s,0),w=R.map(p=>p.s/Math.max(.1,p.mg)),wt=w.reduce((a,b)=>a+b,0)||1,big=R.slice().sort((a,b)=>b.s-a.s)[0];$('lmBm').value=NB2.mg1;$('lmBv').value=NB2.vg1;$('lmMx').checked=true;if(R.length>1){$('lmNt2').value=big.t;$('lmBm2').value=+((sR||1)/wt).toFixed(4);$('lmBv2').value=+(R.reduce((a,p,i)=>a+w[i]*p.vg,0)/wt).toFixed(3);$('lmSh').value=+(sR/T*100).toFixed(4)}else{$('lmNt2').value=NB2.t2;$('lmBm2').value=NB2.mg2;$('lmBv2').value=NB2.vg2;$('lmSh').value=NB2.share}}else if($('lmMx'))$('lmMx').checked=false;lmCalc()}catch(e){}return r}})();
 function v710Init(){if($('nb2On'))return;const g=$('nicBaseMg').closest('.g2');
- g.insertAdjacentHTML('afterend','<div id="nb2Box" style="margin:8px 0"><label style="display:flex;gap:8px;align-items:center;font-size:.85rem"><input type="checkbox" id="nb2On" style="width:auto" onchange="nb2Toggle()"> 🧪 Mix van meerdere nicotineshots (freebase + nic salt)</label><div id="nb2F" style="display:none;margin-top:8px"><div class="sub"><b>Nicotineshot 1</b></div><div class="g2"><div class="fg"><label>Type</label><select id="nb2t1" onchange="setNicType(this.value)"><option value="freebase">Freebase</option><option value="salts">Nic salt</option></select></div><div class="fg"><label>Sterkte (mg/ml)</label><input type="number" id="nb2m1" step="any" inputmode="decimal" oninput="nb2In()"></div><div class="fg"><label>VG %</label><input type="number" id="nb2v1" step="any" inputmode="decimal" oninput="nb2In()"></div></div><div class="sub"><b>Nicotineshot 2</b></div><div class="g2"><div class="fg"><label>Type</label><select id="nb2t" onchange="nb2In()"><option value="salts">Nic salt</option><option value="freebase">Freebase</option></select></div><div class="fg"><label>Sterkte (mg/ml)</label><input type="number" id="nb2m2" step="any" inputmode="decimal" oninput="nb2In()"></div><div class="fg"><label>VG %</label><input type="number" id="nb2v2" step="any" inputmode="decimal" oninput="nb2In()"></div><div class="fg"><label>Aandeel nicotine uit nicotineshot 2 (%)</label><input type="number" id="nb2s" step="any" inputmode="decimal" oninput="nb2In()"></div></div><div class="fg"><label>Voorraad nicotineshot 2 (aftrekken bij mengen)</label><select id="nicSel2" onchange="nb2Pick2()"></select></div><div class="sub">Hoeveel je van elke base nodig hebt:</div><div id="nb2Out" class="sub"></div></div></div>');
+ g.insertAdjacentHTML('afterend','<div id="nb2Box" style="margin:8px 0"><label style="display:flex;gap:8px;align-items:center;font-size:.85rem"><input type="checkbox" id="nb2On" style="width:auto" onchange="nb2Toggle()"> 🧪 Mix van meerdere nicshots (freebase + nic salt)</label><div id="nb2F" style="display:none;margin-top:8px"><div class="sub"><b>Nicshot 1</b></div><div class="g2"><div class="fg"><label>Type</label><select id="nb2t1" onchange="setNicType(this.value)"><option value="freebase">Freebase</option><option value="salts">Nic salt</option></select></div><div class="fg"><label>Sterkte (mg/ml)</label><input type="number" id="nb2m1" step="any" inputmode="decimal" oninput="nb2In()"></div><div class="fg"><label>VG %</label><input type="number" id="nb2v1" step="any" inputmode="decimal" oninput="nb2In()"></div></div><div class="sub"><b>Nicshot 2</b></div><div class="g2"><div class="fg"><label>Type</label><select id="nb2t" onchange="nb2In()"><option value="salts">Nic salt</option><option value="freebase">Freebase</option></select></div><div class="fg"><label>Sterkte (mg/ml)</label><input type="number" id="nb2m2" step="any" inputmode="decimal" oninput="nb2In()"></div><div class="fg"><label>VG %</label><input type="number" id="nb2v2" step="any" inputmode="decimal" oninput="nb2In()"></div><div class="fg"><label>Aandeel nicotine uit nicshot 2 (%)</label><input type="number" id="nb2s" step="any" inputmode="decimal" oninput="nb2In()"></div></div><div class="fg"><label>Voorraad nicshot 2 (aftrekken bij mengen)</label><select id="nicSel2" onchange="nb2Pick2()"></select></div><div class="sub">Hoeveel je van elke base nodig hebt:</div><div id="nb2Out" class="sub"></div></div></div>');
  $('nb2F').querySelector('.g2').insertAdjacentHTML('afterend','<div id="nbxS1"></div>');nb2Fill();nb2Apply(1)}
 v710Init();
 
@@ -4803,7 +4803,7 @@ v710Init();
 function nbxFind(mg,vg,t){return bases.filter(b=>b.kind==='nic'&&Math.abs((+b.mg)-(+mg))<.01&&Math.abs((+b.vg)-(+vg))<.5&&(b.nt||'freebase')===t).sort((a,b)=>b.ml-a.ml)[0]}
 function nbxSlot(){const s=$('nicSel'),fg=s&&s.closest('.fg');if(!fg)return;if(!NBX.home)NBX.home={p:fg.parentNode,n:fg.nextSibling};const slot=$('nbxS1');
  if(NB2.on&&slot){if(fg.parentNode!==slot)slot.appendChild(fg)}else if(fg.parentNode!==NBX.home.p)NBX.home.p.insertBefore(fg,NBX.home.n);
- const lb=fg.querySelector('label');if(lb)lb.textContent=NB2.on?'Voorraad nicotineshot 1 (aftrekken bij mengen)':'Nicotine uit voorraad'}
+ const lb=fg.querySelector('label');if(lb)lb.textContent=NB2.on?'Voorraad nicshot 1 (aftrekken bij mengen)':'Nicotine uit voorraad'}
 function nbxOpts(){const L=bases.filter(b=>b.kind==='nic');
  const fill=(s,A,first)=>{if(!s)return;const cur=s.value;s.innerHTML='<option value="">'+first+'</option>'+A.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+' ('+(+b.ml).toFixed(0)+' ml)</option>').join('');s.value=cur;if(s.selectedIndex<0)s.value=''};
  fill($('nicSel'),NB2.on?L.filter(b=>(b.nt||'freebase')===nicType):L,'Handmatig (geen voorraad)');
@@ -4812,7 +4812,7 @@ function nbxOpts(){const L=bases.filter(b=>b.kind==='nic');
 function nbxMatch(){const s1=$('nicSel'),s2=$('nicSel2');if(!s1)return;
  if(NB2.on){const b1=nbxFind(NB2.mg1,NB2.vg1,nicType),b2=nbxFind(NB2.mg2,NB2.vg2,NB2.t2);s1.value=b1?String(b1.id):'';if(s1.selectedIndex<0)s1.value='';if(s2){s2.value=b2?String(b2.id):'';if(s2.selectedIndex<0)s2.value=''}nbxX().forEach((e,j)=>{const b=nbxFind(e.mg,e.vg,e.t);e.sel=b?String(b.id):'';const q=$('nicSelX'+j);if(q){q.value=e.sel;if(q.selectedIndex<0){q.value='';e.sel=''}}})}
  else{const b=nbxFind(num('nicBaseMg',20),num('nicBaseVg',50),nicType);s1.value=b?String(b.id):'';if(s1.selectedIndex<0)s1.value=''}}
-/* ===== v8.25.0: meer dan 2 nicotineshots in één mix (tot 6) ===== */
+/* ===== v8.25.0: meer dan 2 nicshots in één mix (tot 6) ===== */
 function nbxX(){return NB2.x||(NB2.x=[])}
 function nb2Shots(){const x=nbxX(),sh2=Math.max(0,+NB2.share||0),ex=x.map(e=>Math.max(0,+e.share||0)),s1=Math.max(0,100-sh2-ex.reduce((a,b)=>a+b,0));
  return[{t:nicType,mg:+NB2.mg1||20,vg:+NB2.vg1||0,s:s1},{t:NB2.t2,mg:+NB2.mg2||20,vg:+NB2.vg2||0,s:sh2}].concat(x.map((e,i)=>({t:e.t,mg:+e.mg||20,vg:+e.vg||0,s:ex[i]})))}
@@ -4824,9 +4824,9 @@ function nbxBaseFor(i){const v=i===0?$('nicSel').value:i===1?(($('nicSel2')||{})
 function nbxDeduct(c,miss){const L=c.nm||[{ml:c.nicMl}],T=L.reduce((a,p)=>a+p.ml,0)||1;L.forEach((p,i)=>{const b=nbxBaseFor(i),n=c.nicMl*p.ml/T;if(b&&n>0){const t=Math.min(b.ml,n);b.ml=+(b.ml-t).toFixed(2);if(n-t>.05)miss.push(`${b.name} (${(n-t).toFixed(1)} ml tekort)`)}})}
 function nbxWarn(c,w){const L=c.nm||[{ml:c.nicMl}],need=new Map();L.forEach((p,i)=>{const b=nbxBaseFor(i);if(b)need.set(b,(need.get(b)||0)+p.ml)});need.forEach((n,b)=>{if(n>b.ml)w.push(['e',`${esc(b.name)}: voorraad ${b.ml} ml, nodig ${n.toFixed(1)} ml.`])})}
 function nb2xRender(){const box=$('nb2X');if(!box)return;const x=nbxX();
- box.innerHTML=x.map((e,j)=>`<div class="nbxe" style="margin-top:8px"><div class="sub" style="display:flex;justify-content:space-between;align-items:center"><b>Nicotineshot ${j+3}</b><button class="x" onclick="nb2DelShot(${j})">✕</button></div><div class="g2"><div class="fg"><label>Type</label><select id="nbxt${j}" onchange="nb2xIn()"><option value="salts"${e.t==='salts'?' selected':''}>Nic salt</option><option value="freebase"${e.t==='freebase'?' selected':''}>Freebase</option></select></div><div class="fg"><label>Sterkte (mg/ml)</label><input type="number" id="nbxm${j}" step="any" inputmode="decimal" value="${e.mg}" oninput="nb2xIn()"></div><div class="fg"><label>VG %</label><input type="number" id="nbxv${j}" step="any" inputmode="decimal" value="${e.vg}" oninput="nb2xIn()"></div><div class="fg"><label>Aandeel nicotine uit shot ${j+3} (%)</label><input type="number" id="nbxs${j}" step="any" inputmode="decimal" value="${e.share}" oninput="nb2xIn()"></div></div><div class="fg"><label>Voorraad nicotineshot ${j+3} (aftrekken bij mengen)</label><select id="nicSelX${j}" onchange="nb2xPick(${j})"></select></div><div class="fg"><label>Flesjes shot ${j+3}</label><input type="number" id="nb2n${j+3}" min="0" step="1" inputmode="numeric" onchange="nb2Bot()"></div></div>`).join('')+(x.length<4?'<button class="b2" onclick="nb2AddShot()" style="margin-top:8px">➕ Nicotineshot toevoegen</button>':'')}
+ box.innerHTML=x.map((e,j)=>`<div class="nbxe" style="margin-top:8px"><div class="sub" style="display:flex;justify-content:space-between;align-items:center"><b>Nicshot ${j+3}</b><button class="x" onclick="nb2DelShot(${j})">✕</button></div><div class="g2"><div class="fg"><label>Type</label><select id="nbxt${j}" onchange="nb2xIn()"><option value="salts"${e.t==='salts'?' selected':''}>Nic salt</option><option value="freebase"${e.t==='freebase'?' selected':''}>Freebase</option></select></div><div class="fg"><label>Sterkte (mg/ml)</label><input type="number" id="nbxm${j}" step="any" inputmode="decimal" value="${e.mg}" oninput="nb2xIn()"></div><div class="fg"><label>VG %</label><input type="number" id="nbxv${j}" step="any" inputmode="decimal" value="${e.vg}" oninput="nb2xIn()"></div><div class="fg"><label>Aandeel nicotine uit shot ${j+3} (%)</label><input type="number" id="nbxs${j}" step="any" inputmode="decimal" value="${e.share}" oninput="nb2xIn()"></div></div><div class="fg"><label>Voorraad nicshot ${j+3} (aftrekken bij mengen)</label><select id="nicSelX${j}" onchange="nb2xPick(${j})"></select></div><div class="fg"><label>Flesjes shot ${j+3}</label><input type="number" id="nb2n${j+3}" min="0" step="1" inputmode="numeric" onchange="nb2Bot()"></div></div>`).join('')+(x.length<4?'<button class="b2" onclick="nb2AddShot()" style="margin-top:8px">➕ Nicshot toevoegen</button>':'')}
 function nb2xIn(){nbxX().forEach((e,j)=>{if(!$('nbxt'+j))return;e.t=$('nbxt'+j).value;e.mg=v6n($('nbxm'+j).value,20);e.vg=Math.min(100,Math.max(0,v6n($('nbxv'+j).value,50)));e.share=Math.min(100,Math.max(0,v6n($('nbxs'+j).value,20)))});nb2Save();nb2Apply(1)}
-function nb2AddShot(){const x=nbxX();if(x.length>=4)return;x.push({t:'freebase',mg:20,vg:50,share:20,sel:''});nb2Save();nb2Fill();nb2Apply(1);toast('➕ Nicotineshot '+(x.length+2)+' toegevoegd · pas het aandeel (%) aan')}
+function nb2AddShot(){const x=nbxX();if(x.length>=4)return;x.push({t:'freebase',mg:20,vg:50,share:20,sel:''});nb2Save();nb2Fill();nb2Apply(1);toast('➕ Nicshot '+(x.length+2)+' toegevoegd · pas het aandeel (%) aan')}
 function nb2DelShot(j){nbxX().splice(j,1);nb2Save();nb2Fill();nb2Apply(1)}
 function nb2xPick(j){const e=nbxX()[j],q=$('nicSelX'+j);if(!e||!q)return;const b=bases.find(x=>x.kind==='nic'&&String(x.id)===q.value);if(!b){e.sel='';nb2Save();return calculate()}e.mg=+b.mg;e.vg=+b.vg;e.t=b.nt||'freebase';e.sel=String(b.id);nb2Save();nb2Fill();nb2Apply()}
 (function(){const o=nb2Fill;nb2Fill=function(){const r=o.apply(this,arguments);nb2xRender();return r}})();
@@ -4876,7 +4876,7 @@ function gJson(s){let t=String(s).replace(/[\u201C\u201D\u201E\u201F]/g,'"').rep
    if(t.k==='{')st.push('}');else if(t.k==='[')st.push(']');else if((t.k==='}'||t.k===']')&&st.length)st.pop();o+=t.v}
   if(!hit)return x;if(/[}\]]\s*$/.test(x))while(st.length){const e=st.pop();o+=e==='r'?'}':e}return o};
  let a=t.search(/[{\[]/);if(a>0)t=t.slice(a);t=t.replace(/\s*```[\s\S]*$/,'');
- /* v8.72.0: dubbele :: of ,, buiten tekst (tikfout van Gemini) */
+ /* v8.73.0: dubbele :: of ,, buiten tekst (tikfout van Gemini) */
  const dbl=x=>{let o='',ins=false,es=false,last='';for(const ch of x){if(ins){o+=ch;if(es)es=false;else if(ch==='\\')es=true;else if(ch==='"')ins=false;continue}if(ch==='"'){ins=true;o+=ch;last='"';continue}if((ch===':'||ch===',')&&last===ch)continue;if(!/\s/.test(ch))last=ch;o+=ch}return o};t=dbl(t);
  const c=[t,noTr(t),noTr(noCm(lit(t)))];c.push(noTr(opn(c[2])));c.push(noTr(bal(c[2])),noTr(bal(opn(c[2]))));
  let err;for(let i=0;i<c.length;i++){try{const j=JSON.parse(c[i]);if(i>=4)window._gFix=1;return j}catch(e){if(!err)err=e}}
@@ -4992,7 +4992,7 @@ function leF(k,v){if(k==='soort')V69.soort=V69.soort===v?'':v;else V69[k]=V69[k]
 function leF0(){V69.soort='';V69.nobrand=0;V69.stock=0;V69.empty=0;V69.miss=0;V69.nt='';V69.brand='';V69.lowOn=0;V69.inc=0;v69Save();renderLiquids()}
 (function(){const o=v69Pass;v69Pass=function(l){if(!o(l))return false;if(V69.nobrand&&(l.brand||brandOf({name:l.name})))return false;if(V69.stock&&!(+l.ml>0))return false;if(V69.empty&&+l.ml>0)return false;if(V69.miss&&!gLqMissing(l).length)return false;return true}})();
 (function(){const o=v69FBar;v69FBar=function(){o.apply(this,arguments);const el=$('lqF');if(!el)return;const c=(on,t,js)=>'<span class="chip'+(on?' on':'')+'" onclick="'+js+'">'+t+'</span>',any=V69.soort||V69.nobrand||V69.stock||V69.empty||V69.miss;
- el.insertAdjacentHTML('afterbegin','<div class="chips" style="margin-bottom:8px">'+c(!any,'Alle','leF0()')+c(V69.soort==='short','Shortfill',"leF('soort','short')")+c(V69.soort==='long','Longfill',"leF('soort','long')")+c(V69.soort==='ready','Kant-en-klaar',"leF('soort','ready')")+c(V69.soort==='mix','Eigen mix',"leF('soort','mix')")+c(V69.stock,'Op voorraad',"leF('stock')")+c(V69.empty,'Op',"leF('empty')")+c(V69.nobrand,'Zonder merk',"leF('nobrand')")+c(V69.miss,'Mist gegevens',"leF('miss')")+'</div>')}})();
+ el.insertAdjacentHTML('afterbegin','<div class="chips" style="margin-bottom:8px">'+c(!any,'Alle','leF0()')+c(V69.soort==='short','Shortfill',"leF('soort','short')")+c(V69.soort==='long','Longfill',"leF('soort','long')")+c(V69.soort==='ready','Kant-en-klaar',"leF('soort','ready')")+c(V69.soort==='mix','Eigen mix',"leF('soort','mix')")+c(V69.stock,'Op voorraad',"leF('stock')")+c(V69.empty,'Op',"leF('empty')")+c(V69.nobrand,'Zonder merk',"leF('nobrand')")+c(V69.miss,'Mist gegevens',"leF('miss')")+c(false,'📖 Begrippen','begrOpen()')+'</div>')}})();
 try{renderLiquids()}catch(e){}
 
 /* ===== v7.5.0: voortgang invoer + Vandaag aangevuld met liquids en bestellijst */
@@ -5041,7 +5041,7 @@ function dupHTML(){const G=dupGroups();if(!G.length)return'<p class="note">Geen 
 /* gegevenscontrole */
 function lqIssues(l){const o=[],k=l.ready?'ready':l.kind||'',bt=+l.bottle,ml=+l.ml,nic=+l.nic,vg=+l.vg,fl=l.flavors||[],P=(c,t)=>o.push({c,t});
  if(ml<0)P('neg','Negatieve inhoud');if(!(vg>=0&&vg<=100)||l.vg==null)P('vg','VG % ontbreekt of is niet logisch ('+(l.vg==null?'leeg':l.vg)+')');
- if(nic>50)P('nic50','Nicotine '+nic+' mg/ml is erg hoog');else if(l.nt==='salts'&&nic>20)P('salt20','Nic salt boven 20 mg/ml ('+nic+')');else if(nic>20)P('nic20','Nicotine '+nic+' mg/ml: is dit een nicotineshot?');
+ if(nic>50)P('nic50','Nicotine '+nic+' mg/ml is erg hoog');else if(l.nt==='salts'&&nic>20)P('salt20','Nic salt boven 20 mg/ml ('+nic+')');else if(nic>20)P('nic20','Nicotine '+nic+' mg/ml: is dit een nicshot?');
  if(k==='short'&&nic>0)P('sfnic','Shortfill met '+nic+' mg/ml: klopt dat? Meestal 0 mg');
  if(bt>0&&ml>bt+0.001)P('over','Inhoud ('+ml+' ml) is groter dan de flesgrootte ('+bt+' ml)');
  if((k==='short'||k==='long'||k==='ready')&&!(bt>0))P('nobt','Flesgrootte ontbreekt');
@@ -5595,7 +5595,7 @@ var GLS=[
 ['Aroma % (solo of in mix)','Een aroma dat je alleen gebruikt, heeft vaak een ander ideaal percentage dan hetzelfde aroma in een recept met meerdere aroma\'s. In een mix is het aandeel meestal lager.'],
 ['Steep / rijpen','Een gemengde liquid laten rusten (dop open of dicht) zodat de smaak zich zet. Fruit weinig dagen, room en tabak vaak langer.'],
 ['Shake & vape','Meteen gebruiken zonder te steepen. Kan kloppen voor lichte fruitsmaken.'],
-['Shortfill','Fles met aroma en base en extra ruimte: je voegt zelf een nicotineshot toe. De verhouding op de fles is de samenstelling zonder die shot.'],
+['Shortfill','Fles met aroma en base en extra ruimte: je voegt zelf een nicshot toe. De verhouding op de fles is de samenstelling zonder die shot.'],
 ['Longfill','Geconcentreerd aroma in een grote fles: je vult zelf aan met base en nicotine tot het gewenste volume.'],
 ['Verhouding (ratio)','PG/VG, bijvoorbeeld 30/70. De eerste waarde is PG, de tweede VG.'],
 ['MTL (mouth to lung)','Eerst in de mond en dan inhaleren, zoals bij een sigaret. Past bij hoger nicotine, laag vermogen en meer PG.'],
@@ -6301,10 +6301,10 @@ try{lbFix()}catch(e){}
 /* --- mixen met bijsturen --- */
 var MX={rows:[],V:0,note:''};
 function mxLoad(){const c=calc();MX.note='';MX.rows=[];MX.V=c.ml;
- if(blend.length||c.mixMl>0||c.nm){MX.note='Dit werkt voor een recept met losse aroma’s, één nicotineshot, VG en PG. Bij een premix, gemengde liquids of een mix van twee shots is er geen bijsturing.';mxDraw();return}
+ if(blend.length||c.mixMl>0||c.nm){MX.note='Dit werkt voor een recept met losse aroma’s, één nicshot, VG en PG. Bij een premix, gemengde liquids of een mix van twee shots is er geen bijsturing.';mxDraw();return}
  if(!(c.ml>0)){MX.note='Vul eerst een volume en een recept in bij de calculator.';mxDraw();return}
  const bv=Math.min(100,Math.max(0,num('nicBaseVg')));
- if(c.nicMl>0)MX.rows.push({k:'nic',name:'Nicotineshot '+c.bm+' mg/ml',ml:c.nicMl,d:D.NIC,vgf:bv/100,wf:0,g:''});
+ if(c.nicMl>0)MX.rows.push({k:'nic',name:'Nicshot '+c.bm+' mg/ml',ml:c.nicMl,d:D.NIC,vgf:bv/100,wf:0,g:''});
  flavors.forEach((f,i)=>{if(!f.name||!(+f.pct>0))return;const dd=+(findInv(f.name)||{}).dens>0?+findInv(f.name).dens:D.FL;MX.rows.push({k:'a'+i,name:f.name+' ('+f.pct+'%)',ml:c.ml*(+f.pct)/100,d:dd,vgf:aVg(f.name),wf:aW(f.name),g:''})});
  MX.rows.push({k:'vg',name:'VG',ml:c.vgMl,d:D.VG,vgf:1,wf:0,g:'',solve:1});MX.rows.push({k:'pg',name:'PG',ml:c.pgMl,d:D.PG,vgf:0,wf:0,g:'',solve:1});
  MX.vg=c.vg;MX.nic=c.nic;MX.bm=c.bm;MX.bv=bv;mxDraw()}
@@ -6540,7 +6540,7 @@ v8512Init();
 
 
 /* ===== v8.51.3: receptorganisatie (basis, sjablonen, ketens, cadeaus, seizoen) ===== */
-Object.assign(IXD,{"standaardbasis":["Onthoudt welke nicotineshot (mg en VG) je voor dit recept gebruikt en zet die terug als je het recept laadt.","basis shot nicotine vg pg onthouden recept"],"receptsjablonen":["Je eigen startinstellingen (bijvoorbeeld 60 ml, 3 mg, 70/30) waar een nieuw recept mee begint.","sjabloon template standaard start nieuw recept"],"receptketen":["Koppel recepten achter elkaar: als dit goed is, probeer dan dit.","keten volgende vorige reeks probeer"],"weggegevenliquids":["Houd bij welke liquids je aan wie weggaf, en haal ze desgewenst van je voorraad af.","cadeau weggeven gift liquid voorraad"],"seizoenstips":["Welke recepten je in dit seizoen het vaakst mixte, en wat je rond deze tijd vorig jaar maakte.","seizoen winter zomer recepten tips"]});
+Object.assign(IXD,{"standaardbasis":["Onthoudt welke nicshot (mg en VG) je voor dit recept gebruikt en zet die terug als je het recept laadt.","basis shot nicotine vg pg onthouden recept"],"receptsjablonen":["Je eigen startinstellingen (bijvoorbeeld 60 ml, 3 mg, 70/30) waar een nieuw recept mee begint.","sjabloon template standaard start nieuw recept"],"receptketen":["Koppel recepten achter elkaar: als dit goed is, probeer dan dit.","keten volgende vorige reeks probeer"],"weggegevenliquids":["Houd bij welke liquids je aan wie weggaf, en haal ze desgewenst van je voorraad af.","cadeau weggeven gift liquid voorraad"],"seizoenstips":["Welke recepten je in dit seizoen het vaakst mixte, en wat je rond deze tijd vorig jaar maakte.","seizoen winter zomer recepten tips"]});
 /* standaard-basis */
 function bsrCur(){return{mg:num('nicBaseMg',20),vg:num('nicBaseVg',100),t:nicType}}
 function bsrFind(){const n=String($('recipeName').value||'').trim().toLowerCase();return saved.find(x=>String(x.name).trim().toLowerCase()===n)}
@@ -6548,9 +6548,9 @@ function bsrStamp(){const r=bsrFind();if(!r)return;r.base=bsrCur();store('vape_s
 function bsrKeep(){const r=bsrFind();if(!r)return toast('⚠️ Sla het recept eerst op');bsrStamp();bsrRender();toast('✅ Basis onthouden voor "'+r.name+'"')}
 function bsrBack(){const r=bsrFind();if(!r||!r.base)return;$('nicBaseMg').value=r.base.mg;$('nicBaseVg').value=r.base.vg;if(r.base.t&&r.base.t!==nicType)setNicType(r.base.t);else calculate();bsrRender()}
 function bsrRender(){const el=$('bsrBox');if(!el)return;const r=bsrFind(),c=bsrCur(),f=b=>b.mg+' mg · '+b.vg+'% VG · '+(b.t==='salts'?'nic-zouten':'freebase');
- if(!r){el.innerHTML='<div class="sub">Huidige nicotineshot: '+f(c)+'.</div><p class="note">Sla het recept op om de basis ervoor te onthouden.</p>';return}
+ if(!r){el.innerHTML='<div class="sub">Huidige nicshot: '+f(c)+'.</div><p class="note">Sla het recept op om de basis ervoor te onthouden.</p>';return}
  const same=r.base&&r.base.mg===c.mg&&r.base.vg===c.vg&&(r.base.t||'freebase')===c.t;
- el.innerHTML='<div class="sub">Huidige nicotineshot: '+f(c)+'.</div>'+(r.base?'<div class="sub">Onthouden voor dit recept: '+f(r.base)+(same?' ✅':'')+'</div>':'<div class="sub">Voor dit recept is nog geen basis onthouden.</div>')+'<div class="g2" style="margin-top:6px"><button class="b2" onclick="bsrKeep()">💾 Onthoud nu</button><button class="b2" onclick="bsrBack()"'+(r.base&&!same?'':' disabled')+'>↩️ Herstel</button></div>'}
+ el.innerHTML='<div class="sub">Huidige nicshot: '+f(c)+'.</div>'+(r.base?'<div class="sub">Onthouden voor dit recept: '+f(r.base)+(same?' ✅':'')+'</div>':'<div class="sub">Voor dit recept is nog geen basis onthouden.</div>')+'<div class="g2" style="margin-top:6px"><button class="b2" onclick="bsrKeep()">💾 Onthoud nu</button><button class="b2" onclick="bsrBack()"'+(r.base&&!same?'':' disabled')+'>↩️ Herstel</button></div>'}
 (function(){const o=saveRecipeV;saveRecipeV=function(){const r=o.apply(this,arguments);try{bsrStamp();bsrRender()}catch(e){}return r}})();
 (function(){const o=applyR;applyR=function(r){const x=o.apply(this,arguments);try{if(r&&r.base){$('nicBaseMg').value=r.base.mg;$('nicBaseVg').value=r.base.vg;if(r.base.t&&r.base.t!==nicType)setNicType(r.base.t);else calculate()}bsrRender()}catch(e){}return x}})();
 /* sjablonen */
@@ -6698,7 +6698,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.72.0';
+var APPV='8.73.0';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
@@ -6941,7 +6941,7 @@ function ixRender(){const vt=$('ixVt'),va=$('ixVa');if(vt)vt.className=IX.v==='t
 (function(){const o=srRun;srRun=function(q){const r=o.apply(this,arguments);try{if(!String(q||'').trim()){const el=$('srRes');if(el&&!el.querySelector('.ixOpenB'))el.insertAdjacentHTML('afterbegin','<button class="b1 ixOpenB" style="width:100%;margin-bottom:10px" onclick="ixOpen()">📑 Index: alle functies op een rij</button>')}}catch(e){}return r}})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ixOv')&&$('ixOv').classList.contains('on'))ixClose()});
 
-/* ===== v8.72.0: communitydata — AllTheFlavors automatisch per 5 (alleen apk), E-Liquid-Recipes via plakken ===== */
+/* ===== v8.73.0: communitydata — AllTheFlavors automatisch per 5 (alleen apk), E-Liquid-Recipes via plakken ===== */
 var CMD={rows:[],run:false,stop:false,msg:'',prog:'',log:[]};
 function cmLog(t){CMD.log.push(t);if(CMD.log.length>40)CMD.log.shift();try{cmDraw()}catch{}}
 const CM_ATF_DEF='https://alltheflavors.com/flavors?name_like={q}',CM_ATF_ALT=['https://alltheflavors.com/flavors?search={q}','https://alltheflavors.com/search?q={q}'];
@@ -7047,7 +7047,7 @@ function cmRefHTML(it,i){const c=it.cm||{},row=(a,b)=>`<div class="rr"><span>${a
  if(cmPI===i)h+=`<textarea id="cmP-${i}" rows="5" placeholder="Open de aromapagina op e-liquid-recipes.com, selecteer alles, kopieer en plak hier (zet de link er gerust bij)" style="margin-top:6px"></textarea><button class="b1 sm" style="width:100%;margin-top:6px" onclick="cmPaste(${i})">Verwerken</button>`;return h}
 (function(){const o=refPanel;refPanel=function(it,i){const r=o.apply(this,arguments);try{const x=cmRefHTML(it,i);const k=r.lastIndexOf('</div>');return k>=0?r.slice(0,k)+x+r.slice(k):r+x}catch{return r}}})();
 
-/* ===== v8.72.0: aparte tab "AI & aanvullen": dezelfde kaarten staan ook op hun oude plek (ze worden bij het openen van de tab hierheen gezet en bij het verlaten teruggezet) ===== */
+/* ===== v8.73.0: aparte tab "AI & aanvullen": dezelfde kaarten staan ook op hun oude plek (ze worden bij het openen van de tab hierheen gezet en bij het verlaten teruggezet) ===== */
 const AU_LIST=[['aaCard','fill'],['cmCard','fill'],['bpCard','fill'],['gCard','ai'],['gmCard','ai']];
 function auEl(id){const c=$(id);return c?(c.closest('.mgc')||c):null}
 function auPlace(){const on=((document.querySelector('.pane.on')||{}).id||'')==='tab-auto';
@@ -7331,7 +7331,7 @@ function ucInit(){if($('ucCard'))return;const g=$('sec-g-auto-fill');if(!g)retur
 (function(){const o=auInit;auInit=function(){const r=o.apply(this,arguments);try{ucInit();ucDraw()}catch{}return r}})();
 setTimeout(()=>{try{ucInit()}catch{}},800);
 
-/* ===== v8.72.0: onderbalk altijd bereikbaar (pijltjes + reservesleep) ===== */
+/* ===== v8.73.0: onderbalk altijd bereikbaar (pijltjes + reservesleep) ===== */
 (function(){const nav=$('nav');if(!nav||$('nvL'))return;nav.style.touchAction='pan-x';nav.style.overscrollBehaviorX='contain';
  const mk=(id,t,d)=>{const b=document.createElement('button');b.id=id;b.type='button';b.textContent=t;b.setAttribute('aria-label',d<0?'Balk naar links':'Balk naar rechts');
   b.style.cssText='position:fixed;z-index:6;display:none;width:26px;height:34px;padding:0;align-items:center;justify-content:center;font-size:1.3rem;line-height:1;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);opacity:.95;box-shadow:0 2px 8px rgba(0,0,0,.35)';
@@ -7370,7 +7370,7 @@ card();scan();setTimeout(()=>{card();scan()},1500);
 }catch(e){console.error('icl',e)}})();
 
 
-/* ===== v8.72.0: compacte lijst, lege schermen, slimmere invoer ===== */
+/* ===== v8.73.0: compacte lijst, lege schermen, slimmere invoer ===== */
 (function(){
  var st=document.createElement('style');st.textContent='.emp{text-align:center;padding:18px 12px}.emp b{display:block;margin-bottom:6px}.emp .sub{margin-bottom:10px}';document.head.appendChild(st);
 
@@ -7386,7 +7386,7 @@ card();scan();setTimeout(()=>{card();scan()},1500);
 })();
 
 
-/* ===== v8.72.0: centrale inbox "Te bevestigen", recent bekeken schermen ===== */
+/* ===== v8.73.0: centrale inbox "Te bevestigen", recent bekeken schermen ===== */
 (function(){
  function inGo(id){try{var e=document.getElementById(id),g=e&&e.closest('.grp');if(!g)return toast('Dit onderdeel is nog niet geladen');var p=g.dataset.p;switchTab(p);grpSet(p,g.dataset.g);setTimeout(function(){e.scrollIntoView({behavior:'smooth',block:'start'})},350)}catch(x){}}
  window.inGo=inGo;
@@ -7410,7 +7410,7 @@ card();scan();setTimeout(()=>{card();scan()},1500);
 })();
 
 
-/* ===== v8.72.0: typefout-tolerant zoeken, invoerwaarschuwing, extra inzichten, zelftest, A-Z-balk ===== */
+/* ===== v8.73.0: typefout-tolerant zoeken, invoerwaarschuwing, extra inzichten, zelftest, A-Z-balk ===== */
 function fzTok(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(Boolean)}
 function fzLev(a,b,m){if(Math.abs(a.length-b.length)>m)return m+1;var p=[],c,i,j;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.length;i++){c=[i];var mn=i;for(j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<mn)mn=c[j]}if(mn>m)return m+1;p=c}return p[b.length]}
 function fzHit(name,q){try{var qt=fzTok(q).filter(function(t){return t.length>=4});if(!qt.length)return false;var nt=fzTok(name);return qt.every(function(t){var m=t.length>=8?2:1;return nt.some(function(n){return n.indexOf(t)===0||n.indexOf(t)>0||fzLev(t,n.slice(0,Math.max(t.length,Math.min(n.length,t.length+1))),m)<=m||fzLev(t,n,m)<=m})})}catch(e){return false}}
@@ -7467,7 +7467,7 @@ async function stRun(){var el=document.getElementById('stOut');if(!el)return;var
  window.azUpd=upd;setInterval(upd,1500);
 })();
 
-/* ===== v8.72.0: kleurenblind-palet, receptversies ===== */
+/* ===== v8.73.0: kleurenblind-palet, receptversies ===== */
 (function(){
  var st=document.createElement('style');st.textContent='body.cb{--ok:#38bdf8;--no:#f59e0b;--am:#e9d5ff}body.cb .bk{background:rgba(56,189,248,.16);color:#38bdf8}';document.head.appendChild(st);
  window.cbSet=function(v){store('vape_cb',String(v));document.body.classList.toggle('cb',String(v)==='1');toast(String(v)==='1'?'🎨 Kleurenblind-palet aan':'🎨 Standaardkleuren')};
@@ -7478,7 +7478,7 @@ async function stRun(){var el=document.getElementById('stOut');if(!el)return;var
 
 function cmxSet(k,v){const CM=load('vape_catmax',{}),n=parseFloat(String(v).replace(',','.'));if(n>0)CM[k]=n;else delete CM[k];store('vape_catmax',CM);toast(n>0?'✅ Grens '+n+'% ingesteld':'Grens uitgezet');try{calculate()}catch(e){}}
 
-/* ===== v8.72.0: grootste batch met beschikbare basis ===== */
+/* ===== v8.73.0: grootste batch met beschikbare basis ===== */
 (function(){
  function mb(){var el=document.getElementById('maxBase2');if(!el){var m=document.getElementById('maxB');if(!m)return;el=document.createElement('div');el.id='maxBase2';el.style.cssText='margin:6px 0';el.innerHTML='<div class="sub">🧴 Ik heb nog <input type="number" id="maxBaseIn" inputmode="decimal" placeholder="…" style="width:80px;display:inline-block;margin:0 4px" oninput="mbUpd()"> ml basis (VG, PG en premix samen)</div><div class="sub" id="maxBaseOut"></div>';m.insertAdjacentElement('afterend',el)}mbUpd()}
  window.mbUpd=function(){try{var inp=document.getElementById('maxBaseIn'),out=document.getElementById('maxBaseOut');if(!inp||!out)return;var av=parseFloat(String(inp.value).replace(',','.'));if(!(av>0)){out.innerHTML='';return}var c=calc(),ml=+c.ml||0,part=(+c.vgMl||0)+(+c.pgMl||0)+(+c.mixMl||0);if(!(ml>0)||!(part>0)){out.innerHTML='Vul eerst een recept en volume in.';return}var byBase=Math.floor(av/(part/ml)),am=null;try{am=maxBatch(flavors)}catch(e){}var best=am!=null?Math.min(byBase,am):byBase,lim=am!=null&&am<byBase?'je aroma\'s zijn de beperking':'je basis is de beperking';out.innerHTML='📦 Met '+String(av).replace('.',',')+' ml basis kun je maximaal <b>'+best+' ml</b> maken ('+lim+'). <a href="#" style="color:var(--ac)" onclick="mbSet('+best+');return false">Zet volume op '+best+' ml</a>'}catch(e){}};
@@ -7486,7 +7486,7 @@ function cmxSet(k,v){const CM=load('vape_catmax',{}),n=parseFloat(String(v).repl
  var o=window.showMax;if(typeof o==='function')window.showMax=function(){var r=o.apply(this,arguments);try{mb()}catch(e){}return r};
 })();
 
-/* ===== v8.72.0: opmaak (merknaam, knoppen, stappers, validatie, snelwaarden, mixbalk, terugknop, merkgroepen) ===== */
+/* ===== v8.73.0: opmaak (merknaam, knoppen, stappers, validatie, snelwaarden, mixbalk, terugknop, merkgroepen) ===== */
 (function(){
  var busy=false,pend=0,PREV=null,CUR='calc',grpOn=load('vape_brandgrp',false),closed=new Set();
  var esc2=function(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
@@ -7519,7 +7519,7 @@ function cmxSet(k,v){const CM=load('vape_catmax',{}),n=parseFloat(String(v).repl
 (function(){var o=window.grpSet;if(typeof o==='function')window.grpSet=function(){var r=o.apply(this,arguments);try{ndDraw()}catch(e){}try{podRender()}catch(e){}return r}})();
 (function(){var o=window.mgSel;if(typeof o==='function')window.mgSel=function(h){var r=o.apply(this,arguments);try{if(h&&h.id==='mgPat')podRender()}catch(e){}return r}})();
 
-/* ===== v8.72.0: tarra uit metingen (aroma's en liquids) + type/merk fles in lege flessen ===== */
+/* ===== v8.73.0: tarra uit metingen (aroma's en liquids) + type/merk fles in lege flessen ===== */
 var TP={k:''};
 function tpItem(k){var t=k[0],id=k.slice(2);return t==='a'?inventory.find(function(x){return String(x.id)===id}):liquids.find(function(x){return String(x.id)===id})}
 function tpRho(k,it){return k[0]==='a'?wgDens(it):v69WlDens(it)}
@@ -7560,7 +7560,7 @@ function tpSaveEb(){var k=TP.k,it=tpItem(k);if(!it)return;var e=tpEst(k,it),w=e.
 v6card('sec-g-inv-manage','tpCard','🧮 Tarra uit metingen','<p class="note">De app rekent de tarra uit wegingen waarvan het volume op een andere manier bekend is (niveaumeting, bijna lege fles of een eigen meetpunt). Werkt voor aroma\'s en liquids. Je bevestigt altijd zelf.</p><div id="tpBulk"></div><div class="fg"><label>Aroma of liquid</label><select id="tpSel" onchange="TP.k=this.value;tpDraw()"></select></div><div id="tpOut"></div>');
 (function(){var o=window.switchTab;if(typeof o==='function')window.switchTab=function(){var r=o.apply(this,arguments);try{if($('tpSel')&&$('tpSel').offsetParent)tpDraw()}catch(e){}return r};var g=window.grpSet;if(typeof g==='function')window.grpSet=function(){var r=g.apply(this,arguments);try{if($('tpSel'))setTimeout(function(){if($('tpSel').offsetParent)tpDraw()},50)}catch(e){}return r}})();
 
-/* ===== v8.72.0: Chubby Gorilla-flesjes met web-schatting van het lege gewicht ===== */
+/* ===== v8.73.0: Chubby Gorilla-flesjes met web-schatting van het lege gewicht ===== */
 var CGW=[{s:30,w:13.0,n:'30 ml (stubby, met dop): ± 9 g enkel fles, ± 13 g met dop'},{s:60,w:16.2,n:'60 ml V3: 16,2 g (fabrieksopgave bij een groothandel)'},{s:120,w:24.0,n:'120 ml V3: tussen 20 en 27 g volgens verschillende winkels'}];
 function ebCG(quiet){var o=ebLoad(),t='Chubby Gorilla Unicorn V3',add=0,upd=0,skip=0;CGW.forEach(function(c){var r=o.l.find(function(x){return x.s===c.s&&ebMat(x)==='plastic'&&String(x.t||'').toLowerCase()===t.toLowerCase()});if(r&&r.w>0){skip++;return}if(r){r.w=c.w;r.web=1;upd++}else{o.l.push({id:ebId(),s:c.s,n:0,min:0,t:t,m:'plastic',w:c.w,nw:1,web:1});add++}});
  if(!add&&!upd)return quiet?0:toast('Chubby Gorilla-flesjes staan er al met een gewicht');undoPush('Chubby Gorilla-flesjes');o.l.sort(function(a,b){return a.s-b.s||String(a.t||'').localeCompare(String(b.t||''))});ebSave(o);try{ebRender()}catch(e){}try{ebFill();wgEbFill();var ls=$('lwSel');lwEbFill(ls&&ls.value!==''?liquids[+ls.value]:null)}catch(e){}if(quiet)return;toast('📚 '+(add+upd)+' Chubby Gorilla-flesje(s) toegevoegd: 30, 60 en 120 ml. Het zijn schattingen uit webwinkels: weeg er één om te controleren.')}
@@ -7579,11 +7579,11 @@ mg4();setTimeout(mg4,800);
 /* eenmalig: Chubby Gorilla-rijen automatisch klaarzetten */
 (function(){try{if(localStorage.getItem('vape_cg_auto'))return;ebCG(true);localStorage.setItem('vape_cg_auto','1')}catch(e){}})();
 
-/* ===== v8.72.0: liquids met dezelfde naam onderscheidbaar in de keuzelijst Liquid wegen ===== */
+/* ===== v8.73.0: liquids met dezelfde naam onderscheidbaar in de keuzelijst Liquid wegen ===== */
 function lwLabel(l,i){var n=liquids.filter(function(x){return String(x.name||'').trim().toLowerCase()===String(l.name||'').trim().toLowerCase()}).length;var s=esc(l.name)+(l.bottle?' ('+l.bottle+' ml)':'');if(n>1){var k=liquids.slice(0,i+1).filter(function(x){return String(x.name||'').trim().toLowerCase()===String(l.name||'').trim().toLowerCase()}).length;var d=l.date||(l.t?new Date(l.t).toLocaleDateString('nl-BE'):'');s+=' · #'+k+'/'+n+(+l.ml>0?' · nu '+(Math.round(l.ml*10)/10)+' ml':'')+(d?' · '+esc(d):'')}return s}
 function v69WlFill(){const s=$('lwSel');if(!s)return;const c=s.value;s.innerHTML='<option value="">Kies een liquid</option>'+liquids.map((l,i)=>'<option value="'+i+'">'+lwLabel(l,i)+'</option>').join('');s.value=c;v69WlCalc()}
 
-/* ===== v8.72.0: zoekveld bij lange keuzelijsten (select met veel opties) ===== */
+/* ===== v8.73.0: zoekveld bij lange keuzelijsten (select met veel opties) ===== */
 (function(){
  var MIN=12,DEB=140;
  var norm=function(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()};
@@ -7622,7 +7622,7 @@ function v69WlFill(){const s=$('lwSel');if(!s)return;const c=s.value;s.innerHTML
 })();
 
 
-/* ===== v8.72.0: controle op flessen zonder tarra, liquids met dezelfde naam; dubbeltikken om te bewerken ===== */
+/* ===== v8.73.0: controle op flessen zonder tarra, liquids met dezelfde naam; dubbeltikken om te bewerken ===== */
 (function(){
  var oC=zcChecks;
  zcChecks=function(){var C=oC.apply(this,arguments);try{
@@ -7664,7 +7664,7 @@ function v69WlFill(){const s=$('lwSel');if(!s)return;const c=s.value;s.innerHTML
  document.addEventListener('dblclick',function(e){try{if(last.done&&Date.now()-last.done<700)return;if(!ok(e.target))return;open(item(e.target))}catch(x){}});
 })();
 
-/* ===== v8.72.0: Wat past op wat: leesbare lijst met toestelchips in plaats van een brede tabel ===== */
+/* ===== v8.73.0: Wat past op wat: leesbare lijst met toestelchips in plaats van een brede tabel ===== */
 gzMatrix=function(){
  var D=devs.filter(function(d){return d.status!=='sold'});
  if(!D.length)return '<p class="note">Voeg eerst een toestel toe.</p>';
@@ -7677,7 +7677,7 @@ gzMatrix=function(){
    '<div class="chips" style="margin:0">'+D.map(function(d){var on=gzIn(x.dv,d.id);return '<span class="chip'+(on?' on':'')+'" role="button" onclick="gzTog(\''+r[0]+'\',\''+x.id+'\',\''+d.id+'\')" aria-pressed="'+(on?'true':'false')+'">'+(on?'✓ ':'')+esc(d.name)+'</span>'}).join('')+'</div></div>'}).join('');
  return h};
 
-/* ===== v8.72.0: zoekresultaat opent ook ingeklapte kaarten, groepen en tabbladen ===== */
+/* ===== v8.73.0: zoekresultaat opent ook ingeklapte kaarten, groepen en tabbladen ===== */
 function gsReveal(e){try{if(!e)return;
  const g=e.closest('.grp');if(g&&g.classList.contains('off')){const pane=g.closest('.tab,[id^="tab-"]');if(pane)grpSet(pane.id.replace(/^tab-/,''),g.dataset.g,false)}
  let m=e.closest('.mgin');if(m&&m.classList.contains('mgh')){const h=m.closest('.mgc');if(h)mgSel(h,[...h.querySelector('.mgps').children].indexOf(m))}
@@ -7692,7 +7692,56 @@ function gsGo(k,i){const q0=$('gsQ')?$('gsQ').value:'';gsClose();
 (function(){const o=govGo;govGo=function(g,i){const r=o.apply(this,arguments);if(g==='A'){setTimeout(()=>gsReveal($('invQ')),150);setTimeout(()=>gsReveal($('invQ')),500)}return r}})();
 
 
-/* ===== v8.72.0: instelbare nicotine-waarschuwingsgrens ===== */
+/* ===== v8.73.0: instelbare nicotine-waarschuwingsgrens ===== */
 function nicMax(){let v=NaN;try{v=+JSON.parse(localStorage.getItem('vape_nicmax'))}catch{}return v>0?v:20}
 function nicMaxSet(v){v=+v;if(!(v>0)){try{localStorage.removeItem('vape_nicmax')}catch{}}else store('vape_nicmax',v);try{calculate()}catch{}toast('✅ Nicotinegrens: '+nicMax()+' mg/ml')}
 (function(){const sync=()=>{const e=$('nicMaxIn');if(e&&document.activeElement!==e)e.value=nicMax()};sync();setInterval(sync,1500)})();
+
+
+/* ===== v8.73.0: begrippen, soort en status van short-/longfills zichtbaar ===== */
+function lqKindLbl(l){if(!l)return'';return l.kind==='long'?'Longfill':l.kind==='short'?'Shortfill':l.ready?'Kant-en-klaar':((l.mixed||(l.flavors&&l.flavors.length))?'Eigen mix':'')}
+function lqSpec(l){const vp=l.vg+'VG/'+(100-l.vg)+'PG';
+ if(l.kind==='long'&&mxRaw(l))return 'smaakconcentraat, nog aan te vullen · '+vp+'-basis';
+ if(l.kind==='short'&&mxRaw(l))return 'zonder nicotine, nicshots nog toe te voegen · '+vp;
+ return (+l.nic>0)?l.nic+' mg/ml · '+vp+' · '+(l.nt==='salts'?'nic salt':'freebase'):'0 mg/ml (zonder nicotine) · '+vp}
+function blendNote(x){const l=liq(x.id);if(!l||!mxRaw(l))return'';
+ const t=l.kind==='long'?'⚠️ Longfill, nog niet aangelengd: dit is een smaakconcentraat. Vul het eerst aan met base en nicshot via 🧴 Short-/longfill, of zet het op "Reeds gemengd" als het al klaar is.':'⚠️ Shortfill zonder nicotine: voeg eerst nicshots toe via 🧴 Short-/longfill, of zet het op "Reeds gemengd" als het al klaar is.';
+ return '<div class="sub" style="color:var(--am);margin:-4px 0 8px">'+t+'</div>'}
+const BEGR=[['Aroma','Smaakstof (concentraat). Je gebruikt 1 tot ongeveer 20% in een mix. Pur niet te vapen.'],
+['Smaak','Wat je proeft. Een recept is een smaak, opgebouwd uit één of meer aroma’s.'],
+['Nicotine','Het stofje zelf, uitgedrukt in mg per ml (mg/ml).'],
+['Nicshot','Een flesje nicotinebase (bijvoorbeeld 10 ml van 20 mg/ml) in VG/PG. Je voegt het toe aan een mix, short- of longfill. Freebase of nic salt.'],
+['Base','Basis zonder smaak en nicotine: pure VG, pure PG of een voorgemengde base (bijvoorbeeld 70VG/30PG).'],
+['Eigen mix','Zelf gemengd uit aroma’s, base en nicshot.'],
+['Kant-en-klaar','Een liquid die je zo kunt vapen.'],
+['Shortfill','Liquid zonder nicotine in een grotere fles met lege ruimte. Je voegt één of meer nicshots toe.'],
+['Longfill','Geconcentreerde smaak, meestal op PG-basis. Je vult hem zelf aan met base (VG/PG) en nicshot tot het eindvolume.'],
+['Nog niet gemengd / Reeds gemengd','Status van een short- of longfill: nog te vullen met nicshot en base, of al klaar. Je zet dit zelf om.'],
+['Freebase / nic salt','Twee soorten nicotine. Nic salt voelt zachter bij hoge sterkte en wordt vooral in pods gebruikt.']];
+function begrOpen(){let o=$('begrOv');if(!o){o=document.createElement('div');o.id='begrOv';o.className='ov';document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o)begrClose()})}
+ o.innerHTML='<div style="max-width:560px;width:100%;margin:0 auto;padding-bottom:30px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><b style="font-size:1.05rem;flex:1">📖 Begrippen</b><button class="b2 sm" style="width:auto" aria-label="Sluiten" onclick="begrClose()">✕</button></div>'+BEGR.map(([t,d])=>'<div class="it" style="display:block;margin-bottom:8px"><b>'+esc(t)+'</b><div class="sub">'+esc(d)+'</div></div>').join('')+'</div>';o.classList.add('on');document.body.style.overflow='hidden'}
+function begrClose(){const o=$('begrOv');if(o)o.classList.remove('on');document.body.style.overflow=''}
+
+/* ===== v8.73.0: grote CSV-import (voortgang, dubbelencontrole, voorbeeld, andere codering) ===== */
+function impDup(){const K=IMP.kind,L=impItems(),have=new Set((K==='aroma'?inventory:saved).map(i=>akey(i.name))),seen=new Set(),nw=[],ex=[],inf=[];
+ L.forEach(x=>{const k=akey(x.name);if(!k)return;if(have.has(k))ex.push(x);else if(seen.has(k))inf.push(x);else{seen.add(k);nw.push(x)}});
+ return{total:IMP.rows.length,L,nw,ex,inf,leeg:IMP.rows.length-L.length}}
+impPrev=function(){const el=$('impPrev');if(!el)return;const D=impDup(),w=IMP.kind==='aroma'?'aroma\'s':'recepten',nm=x=>'<div class="rr"><span>'+esc(x.name)+'</span><span class="rv">'+(IMP.kind==='aroma'?(x.ml||0)+' ml':(x.flavors||[]).length+' aroma\'s')+'</span></div>';
+ el.innerHTML='<div class="stats" style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0"><div class="st"><b>'+D.total+'</b><span>regels in bestand</span></div><div class="st"><b style="color:var(--ok)">'+D.nw.length+'</b><span>nieuw</span></div><div class="st"><b>'+D.ex.length+'</b><span>bestaan al (overslaan)</span></div><div class="st"><b>'+(D.inf.length+D.leeg)+'</b><span>dubbel in bestand of zonder naam</span></div></div>'
+  +(D.nw.length?'<p class="note"><b>Voorbeeld van wat erbij komt</b> (eerste 5 van '+D.nw.length+' '+w+'):</p>'+D.nw.slice(0,5).map(nm).join(''):'<p class="note">Er is niets nieuws om te importeren.</p>')
+  +(D.ex.length?'<p class="note" style="margin-top:8px"><b>Al aanwezig</b> (eerste 3 van '+D.ex.length+'):</p>'+D.ex.slice(0,3).map(nm).join(''):'')
+  +'<div id="impProg" style="display:none;margin:10px 0"><div style="height:8px;border-radius:5px;background:var(--in);overflow:hidden"><div id="impBar" style="height:100%;width:0;background:var(--ac)"></div></div><div class="sub" id="impPt" style="margin-top:4px"></div></div>'}
+impFile=function(inp){const f=inp.files&&inp.files[0];if(!f)return;if(/\.xlsx?$/i.test(f.name)){inp.value='';return toast('Excel: kies in Excel "Opslaan als" → CSV en laad dat bestand')}
+ const rd=async()=>{let buf;try{buf=await f.arrayBuffer()}catch{return toast('❌ Bestand kon niet gelezen worden')}
+  let t=new TextDecoder('utf-8').decode(buf);if(t.indexOf('�')>=0){try{t=new TextDecoder('windows-1252').decode(buf)}catch{}}
+  const big=t.length>200000;$('impTxt').value=big?'':t;$('impTxt').placeholder=big?('📄 '+f.name+' geladen ('+(t.length/1e6).toFixed(1)+' MB). Kies hieronder de kolommen.'):$('impTxt').placeholder;
+  try{xiParse(t)}catch(e){toast('❌ Bestand niet te lezen: '+(e&&e.message||e))}};
+ rd();inp.value=''}
+xiGo=async function(){if(IMP.busy)return;const D=impDup();if(!D.nw.length)return toast(D.L.length?'ℹ️ Alles staat er al in':'⚠️ Niets om te importeren: koppel minstens de kolom Naam');
+ IMP.busy=1;const pg=$('impProg'),bar=$('impBar'),pt=$('impPt'),btn=document.querySelector('#impMap button.b1');if(btn)btn.disabled=true;if(pg)pg.style.display='block';
+ undoPush('Import');const arr=IMP.kind==='aroma'?inventory:saved,base=Date.now(),N=D.nw.length,CH=400;
+ try{for(let s=0;s<N;s+=CH){D.nw.slice(s,s+CH).forEach((x,k)=>arr.push(IMP.kind==='aroma'?Object.assign({id:base+s+k},x):Object.assign({id:base+s+k,nicType:nicType},x)));
+   const p=Math.min(N,s+CH);if(bar)bar.style.width=(p/N*100)+'%';if(pt)pt.textContent=p+' van '+N+' toegevoegd…';await new Promise(r=>setTimeout(r,0))}
+  if(IMP.kind==='aroma'){store('vape_inv_master',inventory);try{renderInventory()}catch{}}else{store('vape_saved_recipes',saved);try{renderSaved()}catch{}}
+  const sk=D.ex.length+D.inf.length;toast('⬇️ '+N+' geïmporteerd'+(sk?', '+sk+' overgeslagen (stonden er al of dubbel in het bestand)':''));IMP.rows=[];$('impTxt').value='';impRender()}
+ finally{IMP.busy=0}}

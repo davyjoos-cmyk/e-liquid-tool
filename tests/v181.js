@@ -23,11 +23,11 @@ ok(await E(()=>/Vul een volume in/.test($('tab-calc').innerText)),'melding bij l
 await E(()=>{$('targetMl').value='-50';calculate()});await p.waitForTimeout(500);
 ok(await E(()=>/Vul een volume in/.test($('tab-calc').innerText)),'melding bij negatief volume');
 await E(()=>{$('targetMl').value='60';$('targetNic').value='3';$('nicBaseMg').value='0';calculate()});await p.waitForTimeout(500);
-ok(await E(()=>/sterkte van de nicotineshot is 0 of leeg/.test($('tab-calc').innerText)),'melding bij sterkte 0');
+ok(await E(()=>/sterkte van de nicshot is 0 of leeg/.test($('tab-calc').innerText)),'melding bij sterkte 0');
 ok(await E(()=>!/Vul een volume in/.test($('tab-calc').innerText)),'geen volume-melding bij geldig volume');
 await E(()=>{$('nicBaseMg').value='20';calculate()});await p.waitForTimeout(500);
-ok(await E(()=>!/sterkte van de nicotineshot is 0 of leeg/.test($('tab-calc').innerText)),'geen sterkte-melding bij 20 mg/ml');
+ok(await E(()=>!/sterkte van de nicshot is 0 of leeg/.test($('tab-calc').innerText)),'geen sterkte-melding bij 20 mg/ml');
 await E(()=>{$('targetNic').value='0';$('nicBaseMg').value='0';calculate()});await p.waitForTimeout(500);
-ok(await E(()=>!/sterkte van de nicotineshot is 0 of leeg/.test($('tab-calc').innerText)),'geen sterkte-melding zonder nicotine');
+ok(await E(()=>!/sterkte van de nicshot is 0 of leeg/.test($('tab-calc').innerText)),'geen sterkte-melding zonder nicotine');
 ok(errs.length===0,'geen JS-fouten '+errs.join('|'));
 console.log(bad?'FAILS '+bad:'OK');await b.close();process.exit(bad?1:0)})();

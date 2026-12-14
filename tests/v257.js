@@ -1,0 +1,16 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1500);
+const r=await p.evaluate(async()=>{const W=()=>new Promise(r=>setTimeout(r,250));const o={};
+ liquids.push({id:'L1',name:'Angel Of Migrants 0mg',ml:50,bottle:60,vg:50,nic:0,nt:'freebase',flavors:[],kind:'long',wh:[],lv:[],use:[]},{id:'S1',name:'Shorty',ml:50,bottle:60,vg:70,nic:0,nt:'freebase',flavors:[],kind:'short',mx:'done',wh:[],lv:[],use:[]});svLiq();
+ blend.length=0;blend.push({id:'L1',ml:10});renderBlend();renderLiquids();
+ const opt=document.querySelector('#blend select option[selected]');o.opt=opt&&opt.textContent;
+ o.note=/Longfill, nog niet aangelengd/.test(document.getElementById('blend').textContent);
+ const li=document.getElementById('liqs').textContent;o.spec=/smaakconcentraat, nog aan te vullen/.test(li);o.nofb=!/Angel Of Migrants 0mg[^]{0,200}0 mg\/ml · 50VG\/50PG · freebase/.test(li);o.flv=/smaak zit in het concentraat/.test(li);
+ blend.length=0;blend.push({id:'S1',ml:10});renderBlend();o.noteDone=document.getElementById('blend').textContent.includes('⚠️')===false;o.optS=(document.querySelector('#blend select option[selected]')||{}).textContent;
+ begrOpen();const ov=document.getElementById('begrOv');o.begr=ov&&ov.classList.contains('on')&&/Longfill/.test(ov.textContent)&&/Nicshot/.test(ov.textContent)&&/Shortfill/.test(ov.textContent);begrClose();o.closed=!ov.classList.contains('on');
+ o.chip=[...document.querySelectorAll('#tab-liq .chip,#liqs .chip,.chips .chip')].some(c=>/Begrippen/.test(c.textContent));
+ o.kindLbl=KIND.nic[1];return o});
+console.log(JSON.stringify(r));
+ok(/Longfill/.test(r.opt)&&/nog niet gemengd/.test(r.opt),'optie toont soort+status');ok(r.note,'waarschuwing in mix');ok(r.spec,'lijst: smaakconcentraat');ok(r.nofb,'geen freebase bij longfill');ok(r.flv,'smaak zit in concentraat');ok(r.noteDone,'geen waarschuwing als gemengd');ok(/Shortfill/.test(r.optS)&&!/nog niet/.test(r.optS),'gemengde shortfill label');ok(r.begr&&r.closed,'begrippen open/dicht');ok(r.chip,'chip Begrippen');ok(/Nicshot/.test(r.kindLbl),'KIND label');ok(errs.length===0,'errs '+errs);
+console.log(bad?'FOUT':'ALLES OK');await b.close()})();
