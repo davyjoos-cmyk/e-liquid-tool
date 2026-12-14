@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 node --check app.js || { echo "❌ app.js heeft een syntaxfout"; exit 1; }
 fail=0
-for t in smoke v220 v223 v224 v225 v226 v227 v228 v229 v230 v231 v232 v233 v234 v235 v236 v237 v238 v239 v240 v241 v242 v243 v244 v245 v246 v247 v248 v249 v250 v251 v252 v253 v254 v255 v256 v257 v258 v259 v260 v261; do
+for t in smoke v220 v223 v224 v225 v226 v227 v228 v229 v230 v231 v232 v233 v234 v235 v236 v237 v238 v239 v240 v241 v242 v243 v244 v245 v246 v247 v248 v249 v250 v251 v252 v253 v254 v255 v256 v257 v258 v259 v260 v261 v262; do
   [ -f "tests/$t.js" ] || continue
   out=$(timeout 180 node "tests/$t.js" "$ROOT/index.html" 2>&1)
   if echo "$out" | grep -qE "ALLES OK|SMOKE OK|NO ERRORS"; then echo "✅ $t"; else echo "❌ $t"; echo "$out" | grep -v "agent-proxy" | tail -5; fail=1; fi
