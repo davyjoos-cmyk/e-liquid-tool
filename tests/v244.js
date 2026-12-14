@@ -3,7 +3,7 @@ const {chromium}=require('/opt/npm-tools/node_modules/playwright');
 const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+process.argv[2]);await p.waitForTimeout(2500);
 const r=await p.evaluate(()=>{const o={};['mgWgA','mgThis','mgRest'].forEach(i=>{const h=document.getElementById(i);o[i]=h?h.querySelector('.mgbar').children.length:0});
-o.ids=['wgCard','irCard','tpCard','ebCard','evbCard','sbuCard','walCard','alcCard','zcCard'].filter(i=>!document.getElementById(i));
+o.ids=['wgCard','irCard','tarCard','ebCard','evbCard','sbuCard','walCard','alcCard','zcCard'].filter(i=>!document.getElementById(i));
 o.btn=!!document.getElementById('ebCgBtn');return o});
 console.log(JSON.stringify(r));
 ok(r.mgWgA===4,'weigh '+r.mgWgA);ok(r.mgThis===3,'this '+r.mgThis);ok(r.mgRest>=3,'rest '+r.mgRest);ok(r.ids.length===0,'missing '+r.ids);ok(r.btn,'cg knop');

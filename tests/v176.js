@@ -1,7 +1,7 @@
 const {chromium}=require('/opt/npm-tools/node_modules/playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
 const errs=[];const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();p.on('pageerror',e=>errs.push(e.message));
-await p.addInitScript(()=>{if(localStorage.getItem('seed'))return;localStorage.setItem('seed','1');localStorage.setItem('vape_emptybt',JSON.stringify({l:[{s:30,n:3,min:2},{s:60,n:1,min:2}]}))});
+await p.addInitScript(()=>{if(localStorage.getItem('seed'))return;localStorage.setItem('seed','1');localStorage.setItem('vape_cg_auto','true');localStorage.setItem('vape_emptybt',JSON.stringify({l:[{s:30,n:3,min:2},{s:60,n:1,min:2}]}))});
 await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1500);const E=f=>p.evaluate(f);
 await E(()=>{switchTab('inv');ebRender()});
 ok(await E(()=>$('ebBox').querySelectorAll('input[list=ebTypes]').length===2),'type-veld per rij');
