@@ -15,5 +15,5 @@ const r=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));
  const gd=Date.prototype.getDay;Date.prototype.getDay=()=>5;localStorage.removeItem('vape_frid');switchTab('today');autoSet('fri',true);await w(300);o.fri=!!document.getElementById('friCard');Date.prototype.getDay=gd;
  inventory=inventory.filter(x=>!/^s[12]$/.test(x.id));autoSet('scale',false);autoSet('fri',false);return o});
 console.log(JSON.stringify(r));
-ok(r.card&&r.sw===5,'automatiseringskaart met 5 schakelaars');ok(r.off,'vervanger voorgesteld: '+r.txt);ok(/TestAroma|Alt Aroma/.test(r.txt),'noemt aroma');ok(r.gone,'uit = weg');ok(!r.opts||r.t!=='5','geschaald naar fles');ok(r.fri,'vrijdagkaart zichtbaar');ok(errs.length===0,'errs '+errs);
+ok(r.card&&r.sw===7,'automatiseringskaart met 7 schakelaars');ok(r.off,'vervanger voorgesteld: '+r.txt);ok(/TestAroma|Alt Aroma/.test(r.txt),'noemt aroma');ok(r.gone,'uit = weg');ok(!r.opts||r.t!=='5','geschaald naar fles');ok(r.fri,'vrijdagkaart zichtbaar');ok(errs.length===0,'errs '+errs);
 console.log(bad?'FOUT':'ALLES OK');await b.close()})();
