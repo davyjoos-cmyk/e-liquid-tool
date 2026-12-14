@@ -1,0 +1,14 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.goto('file://'+process.argv[2]);await p.waitForTimeout(3500);
+const r=await p.evaluate(async()=>{const o={};const w=ms=>new Promise(r=>setTimeout(r,ms));
+ gear.push({id:'t1',k:'coil',name:'TestCoil',xf:{ohm:'0.8',wLo:'14'}},{id:'t2',k:'coil',name:'Dubbel',xf:{ohm:'1'}},{id:'t3',k:'coil',name:'dubbel',xf:{ohm:'1'}},{id:'t4',k:'coil',name:'Goed',xf:{ohm:'1.2',wLo:'10',wHi:'13'}});
+ switchTab('auto');await w(500);xfDraw();await w(100);
+ const box=document.getElementById('xpBox');o.box=!!box;o.bad=box.querySelectorAll('details')[0].innerText.slice(0,40);o.rows=box.querySelectorAll('.it').length;
+ const i=window._xpL.findIndex(p=>p.o.id==='t1');xpEd(i);document.getElementById('xpwHi'+i).value='16';xpSave(i);
+ o.wHi=gear.find(g=>g.id==='t1').xf.wHi;o.fixed=!window._xpL.find(p=>p.o.id==='t1').iss.length;
+ const j=window._xpL.findIndex(p=>p.o.id==='t4');xpClr(j);o.cleared=!gear.find(g=>g.id==='t4').xf;
+ gear=gear.filter(g=>!/^t\d$/.test(g.id||''));return o});
+console.log(JSON.stringify(r));
+ok(r.box,'xpBox');ok(/Controleren/.test(r.bad),'controleren bovenaan');ok(r.wHi===16||r.wHi==='16','watt opgeslagen');ok(r.fixed,'melding verdwenen');ok(r.cleared,'gegevens gewist');ok(errs.length===0,'errs '+errs);
+console.log(bad?'FOUT':'ALLES OK');await b.close()})();
