@@ -1,0 +1,11 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+process.argv[2]);await p.waitForTimeout(3500);
+const r=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const o={n:0,overlap:0,bad:[]};
+ if(!devs.length)devs.push({id:'d1',name:'T',type:'MTL',pods:[{start:Date.now()-864e5}],status:'active'});
+ devs.forEach(d=>{if(!d.pods||!d.pods.length)d.pods=[{start:Date.now()-864e5,id:'x'}]});
+ switchTab('today');await w(300);try{podRender&&podRender()}catch(e){}try{renderPods&&renderPods()}catch(e){}await w(400);
+ document.querySelectorAll('select[id^="pr-"]').forEach(s=>{o.n++;const rs=s.getBoundingClientRect();const row=s.parentNode;[...row.children].forEach(c=>{if(c===s)return;const r=c.getBoundingClientRect();if(!r.width)return;if(r.left<rs.right-1&&r.right>rs.left+1&&r.top<rs.bottom-1&&r.bottom>rs.top+1)o.overlap++});if(rs.right>innerWidth)o.bad.push('uit beeld')});return o});
+console.log(JSON.stringify(r));
+ok(r.n>0,'select aanwezig');ok(r.overlap===0,'geen overlap');ok(r.bad.length===0,'binnen scherm');ok(errs.length===0,'errs '+errs);
+console.log(bad?'FOUT':'ALLES OK');await b.close()})();
