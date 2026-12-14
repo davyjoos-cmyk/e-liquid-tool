@@ -1,0 +1,13 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+process.argv[2]);await p.waitForTimeout(3500);
+const r=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const o={};
+ devs.length=0;devs.push({id:'q1',name:'QT',status:'active',pods:[{t:Date.now()-5*864e5}]},{id:'q2',name:'QT2',status:'active',pods:[]});
+ qfOpen(true);await w(300);o.btn=!!document.querySelector('#qfPod button');o.sel=document.querySelectorAll('#qfRsn').length;
+ const n0=devs[0].pods.length;document.getElementById('qfRsn').value='lek';qfSwap('q1');await w(200);
+ o.pods=devs[0].pods.length-n0;o.reason=devs[0].pods[0].reason;o.age=document.querySelector('#qfPod .sub').innerText;
+ qfPick('dev','q2');await w(200);o.start=document.querySelector('#qfPod button').innerText;
+ qfClose();return o});
+console.log(JSON.stringify(r));
+ok(r.btn&&r.sel===1,'knop en reden');ok(r.pods===1,'nieuwe pod');ok(r.reason==='lek','reden opgeslagen');ok(/0 dagen/.test(r.age),'leeftijd bijgewerkt');ok(/Start/.test(r.start),'startknop bij toestel zonder pod');ok(errs.length===0,'errs '+errs);
+console.log(bad?'FOUT':'ALLES OK');await b.close()})();
