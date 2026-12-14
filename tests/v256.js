@@ -1,0 +1,10 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const p=await (await b.newContext({viewport:{width:393,height:873}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1500);
+const r=await p.evaluate(async()=>{const W=()=>new Promise(r=>setTimeout(r,200));const o={};o.def=nicMax();
+ const t=document.getElementById('targetNic');t.value='60';calculate();await W();o.hi=document.getElementById('calcWarn').textContent.includes('ligt boven je grens van 20')&&document.getElementById('calcWarn').textContent.includes('typefout');
+ t.value='12';calculate();await W();o.lo=!document.getElementById('calcWarn').textContent.includes('ligt boven je grens');
+ nicMaxSet(10);o.set=nicMax();t.value='12';calculate();await W();o.hi10=document.getElementById('calcWarn').textContent.includes('ligt boven je grens van 10');
+ nicMaxSet('');o.reset=nicMax();return o});
+console.log(JSON.stringify(r));ok(r.def===20,'standaard 20');ok(r.hi,'60 mg waarschuwt + typefout');ok(r.lo,'12 mg geen waarschuwing');ok(r.set===10,'instelbaar');ok(r.hi10,'12 boven 10 waarschuwt');ok(r.reset===20,'leeg=standaard');ok(errs.length===0,'errs '+errs);
+console.log(bad?'FOUT':'ALLES OK');await b.close()})();
