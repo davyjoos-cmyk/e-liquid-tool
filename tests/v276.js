@@ -1,0 +1,12 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await b.newPage({viewport:{width:393,height:800}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1500);
+const r=await p.evaluate(async()=>{let pr=[];gText=async(t)=>{pr.push(t);return {}};
+gear.push({id:991,k:'coil',name:'GeekVape P Series 0.8',ohm:0.8});podinv.push({id:992,name:'Vaporesso XROS pod',qty:2,min:1,price:3});devs.push({id:993,name:'Test Mod',type:'Mod',w:30,ohm:0.8});
+await sfRun('p');await new Promise(r=>setTimeout(r,200));
+let q=await sfRun('a');return {p:pr[0]||'',n:pr.length,a:pr[1]||''}});
+let f=0;const ok=(c,m)=>{if(!c){console.log('FAIL',m);f++}};
+ok(/HARDWARE-ONDERDELEN/.test(r.p),'hardware-instructie');ok(/coil \(verdamperkop\)/.test(r.p),'coil soort');ok(/pod \/ losse cartridge/.test(r.p),'pod soort');ok(/vape-apparaat/.test(r.p),'apparaat');ok(/weerstand_ohm/.test(r.p),'ohm');
+ok(!/HARDWARE-ONDERDELEN/.test(r.a),'aroma-prompt ongewijzigd '+r.n);ok(!errs.length,''+errs);
+console.log(f?'FOUT':'ALLES OK');await b.close();process.exit(f?1:0)})();

@@ -6691,7 +6691,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.79.4';
+var APPV='8.79.6';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
@@ -7124,11 +7124,27 @@ function xfBaseHTML(){const B=bases.filter(b=>b&&(b.kind==='nic'||b.kind==='mix'
 const XPSV=p=>{try{store(p.t==='g'?'vape_gear':p.t==='p'?'vape_podinv':'vape_devs',p.t==='g'?gear:p.t==='p'?podinv:devs)}catch(e){}};
 function xpIssues(){const L=xfParts().filter(p=>p.o.xf),seen={},out=[];L.forEach((p,i)=>{const k=(p.o.name||'').trim().toLowerCase();(seen[k]=seen[k]||[]).push(i)});
  L.forEach((p,i)=>{const x=p.o.xf,iss=[];if(seen[(p.o.name||'').trim().toLowerCase()].length>1)iss.push('dubbel');if((x.wLo||x.wHi)&&!(x.wLo&&x.wHi))iss.push('wattage onvolledig');p.iss=iss});return L}
-function xpRow(p,i){const x=p.o.xf,id=p.t+':'+(p.o.id||p.o.name);return`<div class="it" style="display:block;margin-top:6px"><div style="display:flex;gap:8px;align-items:center;cursor:pointer;min-height:40px" onclick="xpEd('${i}')"><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b style="font-size:.86rem">${esc(p.o.name)}</b>${p.iss&&p.iss.length?' <span class="sub">⚠️ '+p.iss.join(', ')+'</span>':''}<div class="sub">${esc(xfPartTxt(x))}</div></div><span class="sub">✏️</span></div><div id="xpE${i}"></div></div>`}
+function xpRow(p,i){const x=p.o.xf,id=p.t+':'+(p.o.id||p.o.name);return`<div class="it" style="display:block;margin-top:6px"><div style="display:flex;gap:8px;align-items:center;cursor:pointer;min-height:40px" onclick="xpEd('${i}')"><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b style="font-size:.86rem">${esc(p.o.name)}</b>${p.iss&&p.iss.length?' <span class="sub">⚠️ '+p.iss.join(', ')+'</span>':''}<div class="sub">${esc(xfPartTxt(x))}</div></div><span class="sub">✏️</span></div>${p.iss&&p.iss.includes('dubbel')?`<button class="b2" style="width:100%;margin-top:6px" onclick="xpMerge('${i}')">🔗 Samenvoegen met de andere</button>`:''}<div id="xpE${i}"></div></div>`}
 function xpHTML(){const L=xpIssues(),bad=L.map((p,i)=>[p,i]).filter(([p])=>p.iss.length),ok=L.map((p,i)=>[p,i]).filter(([p])=>!p.iss.length);window._xpL=L;
  return(bad.length?`<details open style="margin-top:6px"><summary>⚠️ Controleren (${bad.length})</summary>${bad.map(([p,i])=>xpRow(p,i)).join('')}</details>`:'')+`<details style="margin-top:6px"><summary>🔩 Onderdelen met gegevens (${ok.length})</summary>${ok.map(([p,i])=>xpRow(p,i)).join('')||'<div class="sub">nog geen</div>'}</details>`}
 function xpEd(i){const e=$('xpE'+i);if(!e)return;if(e.innerHTML){e.innerHTML='';return}const p=window._xpL[i],x=p.o.xf,f=(k,l,w)=>`<label class="sub" style="display:block">${l}<input id="xp${k}${i}" value="${esc(x[k]||'')}" inputmode="decimal" style="width:${w||'100%'}"></label>`;
  e.innerHTML=`<div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px">${f('ohm','Weerstand (Ω)')}${f('cap','Inhoud (ml)')}${f('wLo','Watt van')}${f('wHi','Watt tot')}${f('pr','Prijs (€)')}${f('life','Levensduur (dagen)')}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="b1" style="flex:1" onclick="xpSave(${i})">💾 Opslaan</button><button class="b2" style="flex:1" onclick="xpClr(${i})">🗑️ Gegevens wissen</button></div>`}
+function xpMerge(i){const p=window._xpL[i];if(!p)return;const nm=(p.o.name||'').trim().toLowerCase(),lst=p.t==='g'?gear:p.t==='p'?podinv:devs;
+ const same=lst.filter(o=>o&&(o.name||'').trim().toLowerCase()===nm);
+ if(same.length<2)return toast('ℹ️ Geen dubbele van hetzelfde soort gevonden (de andere staat in een andere lijst)');
+ const K=same.find(o=>o.xf)||same[0],R=same.filter(o=>o!==K);
+ if(!confirm('"'+K.name+'" '+same.length+'x samenvoegen tot 1? Aantallen worden opgeteld, ontbrekende gegevens aangevuld en koppelingen (setups) verwezen naar het behouden item.'))return;
+ undoPush('Onderdelen samengevoegd');
+ R.forEach(r=>{Object.keys(r).forEach(k=>{if(k==='id'||k==='uid')return;const a=K[k],b=r[k];
+  if(k==='qty'&&typeof a==='number'&&typeof b==='number')K[k]=a+b;
+  else if(Array.isArray(a)&&Array.isArray(b))K[k]=a.concat(b.filter(x=>!a.some(y=>JSON.stringify(y)===JSON.stringify(x))));
+  else if(k==='xf'&&a&&b&&typeof a==='object')Object.keys(b).forEach(q=>{if(a[q]==null||a[q]==='')a[q]=b[q]});
+  else if(a==null||a===''||(Array.isArray(a)&&!a.length))K[k]=b});
+  (setups||[]).forEach(st=>['dev','coil','bat','at'].forEach(f=>{if(st&&st[f]!=null&&String(st[f])===String(r.id))st[f]=K.id}));
+  podinv.forEach(pi=>{if(Array.isArray(pi.dv)){pi.dv=[...new Set(pi.dv.map(d=>String(d)===String(r.id)?K.id:d))]}});
+  const ix=lst.indexOf(r);if(ix>-1)lst.splice(ix,1)});
+ try{gzSave()}catch(e){}XPSV(p);try{renderInventory&&0}catch(e){}
+ toast('🔗 Samengevoegd: '+same.length+' → 1');$('xpBox').innerHTML=xpHTML();try{gzRender()}catch(e){}}
 function xpSave(i){const p=window._xpL[i],x=p.o.xf;['ohm','cap','wLo','wHi','pr','life'].forEach(k=>{const v=($('xp'+k+i).value||'').trim().replace(',','.');if(v)x[k]=isNaN(+v)?v:+v;else delete x[k]});XPSV(p);toast('✅ Opgeslagen');$('xpBox').innerHTML=xpHTML()}
 function xpClr(i){const p=window._xpL[i];if(!confirm('Gegevens van "'+p.o.name+'" wissen? Je kunt ze later opnieuw laten ophalen.'))return;delete p.o.xf;XPSV(p);toast('🗑️ Gewist');$('xpBox').innerHTML=xpHTML()}
 function xfDraw(){const e=$('xfBox');if(!e)return;const A=inventory.filter(xfEmpty).length,T=xfTodo().length,R=saved.filter(r=>r&&(r.flavors||[]).length&&!r.xtags).length,P=xfParts().filter(p=>!p.o.xf).length,withX=inventory.filter(i=>i.xf&&i.xf.fam).length;
@@ -7180,14 +7196,14 @@ var SFSEL=load('vape_sf_sel',null)||{};const sfSel=k=>Array.isArray(SFSEL[k])?SF
 function sfTog(k,f,on){const s=new Set(sfSel(k));on?s.add(f):s.delete(f);SFSEL[k]=[...s];store('vape_sf_sel',SFSEL);sfDraw()}
 const sfNeed=(k,o)=>SF_F[k].filter(f=>sfSel(k).includes(f.k)&&!f.has(o));
 const sfTodo=k=>sfL(k).filter(o=>o&&sfNeed(k,o).length&&!sfTried[k].has(sfKey(o)));
-const sfCtxOf=(k,o)=>k==='l'?{naam:o.name,merk:o.brand||undefined,nic:o.nic,vg:o.vg,aromas:(o.flavors||[]).map(f=>f.name+' '+f.pct+'%').join(', ')||undefined,notitie:o.note||undefined}:k==='a'?{naam:o.name,merk:brandOf(o)||undefined,categorie:o.cat||undefined,omschrijving:o.desc||undefined}:k==='r'?{naam:o.name,nic:o.targetNic,vg:o.targetVg,aromas:o.flavors.map(f=>f.name+' '+f.pct+'%').join(', ')}:{naam:o.name,soort:o.k||o.type||undefined};
+const sfCtxOf=(k,o)=>k==='l'?{naam:o.name,merk:o.brand||undefined,nic:o.nic,vg:o.vg,aromas:(o.flavors||[]).map(f=>f.name+' '+f.pct+'%').join(', ')||undefined,notitie:o.note||undefined}:k==='a'?{naam:o.name,merk:brandOf(o)||undefined,categorie:o.cat||undefined,omschrijving:o.desc||undefined}:k==='r'?{naam:o.name,nic:o.targetNic,vg:o.targetVg,aromas:o.flavors.map(f=>f.name+' '+f.pct+'%').join(', ')}:{naam:o.name,soort:o.k==='coil'?'coil (verdamperkop)':o.k==='tank'?'tank / clearomizer':o.k==='rba'?'RBA/RDA-deck':o.k?o.k:(o.qty!=null&&o.type==null?'pod / losse cartridge voor een vape':'vape-apparaat ('+(o.type||'mod')+')'),merk:o.brand||o.sup||undefined,weerstand_ohm:+o.ohm>0?+o.ohm:undefined,vermogen_w:+o.w>0?+o.w:undefined,opmerking:o.note||undefined};
 function sfSave(k){if(k==='l')svLiq();else if(k==='a')store('vape_inv_master',inventory);else if(k==='r')store('vape_saved_recipes',saved);else{try{gzSave()}catch{}store('vape_podinv',podinv);store('vape_devs',devs)}
  try{if(k==='l')renderLiquids();else if(k==='a')renderInventory();else if(k==='r')renderSaved()}catch{}}
 async function sfRun(k){const all=sfTodo(k),L=all.slice(0,GN());if(!L.length)return toast('✅ Niets meer te doen voor '+SFK[k].toLowerCase());
  L.forEach(o=>sfTried[k].add(sfKey(o)));sfCtx.stock=gStock(150);sfCtx.liq=liquids.map(l=>l.name).slice(0,80);
  const need=L.map(o=>sfNeed(k,o)),fs=[...new Set(need.flat().map(f=>f.k))].map(x=>SF_F[k].find(f=>f.k===x));
  const inp=L.map((o,i)=>({id:String(i+1),...sfCtxOf(k,o)}));
- try{toast('⏳ Gemini schat…');const j=await gText(`Dit is een zachte invulling voor mijn e-liquid app: ik weet dat het schattingen zijn en ik controleer ze zelf. Gebruik je kennis van merken, vergelijkbare producten en de samenstelling om per veld een redelijke, eerlijke inschatting te geven, ook als je het niet zeker weet. Laat een veld alleen weg als het echt niet van toepassing is. Items: ${JSON.stringify(inp)}.\nGeef JSON: een object met per "id" een object met deze velden: ${fs.map(f=>typeof f.ask==='function'?f.ask():f.ask).join('; ')}.`,{json:true,t:.4});
+ try{toast('⏳ Gemini schat…');const j=await gText(`${k==='p'?'BELANGRIJK: de items hieronder zijn HARDWARE-ONDERDELEN voor vapen (coils, tanks, pods, vape-apparaten). Het zijn GEEN e-liquids, aroma\'s of smaken: zoek dus niet naar een e-liquid met die naam, maar naar het apparaat of onderdeel zelf (fabrikant, type, specificaties). '+'':''}Dit is een zachte invulling voor mijn e-liquid app: ik weet dat het schattingen zijn en ik controleer ze zelf. Gebruik je kennis van merken, vergelijkbare producten en de samenstelling om per veld een redelijke, eerlijke inschatting te geven, ook als je het niet zeker weet. Laat een veld alleen weg als het echt niet van toepassing is. Items: ${JSON.stringify(inp)}.\nGeef JSON: een object met per "id" een object met deze velden: ${fs.map(f=>typeof f.ask==='function'?f.ask():f.ask).join('; ')}.`,{json:true,t:.4});
   undoPush('Zachte invulling');gTrim(j,inp,x=>x.id,x=>sfTried[k].delete(sfKey(L[+x.id-1])));let n=0,c=0;
   L.forEach((o,i)=>{const d=j&&j[String(i+1)];if(!d||typeof d!=='object')return;let ch=0;sfNeed(k,o).forEach(f=>{ch+=f.set(o,d)||0});if(ch){n++;c+=ch}});
   sfSave(k);sfDraw();toast(n?'✨ '+c+' schattingen bij '+n+' items, bevestig of wis ze hieronder'+gMissTxt():'Gemini gaf geen schattingen')}catch(e){toast('⚠️ '+e.message)}}
