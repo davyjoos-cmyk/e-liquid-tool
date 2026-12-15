@@ -6691,7 +6691,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.79.3';
+var APPV='8.79.4';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
@@ -8011,5 +8011,37 @@ try{
    else for(var j=0;j<m.addedNodes.length;j++)walk(m.addedNodes[j])}
  }).observe(document.body,{childList:true,subtree:true,characterData:true});
  setTimeout(function(){walk(document.body)},1200);
+}catch(e){}
+})();
+
+/* v8.79.4: "Leegmaken"-knop onder plak-velden */
+(function(){
+var ID=/^(imTxt|impIn|gA|gTxt|impTxt|lmPaste|v84Txt|gmTxt|gmLqD|cmP-\d+|elPaste|shareCode|lsTxt|wsTxt|ordIn|aiIn|csvPaste|lFl|ingIn)$/;
+var css=document.createElement('style');css.textContent='.clrb{display:block;margin:2px 0 10px auto;background:none;border:1px solid var(--bd);color:var(--tx);opacity:.85;border-radius:10px;padding:4px 12px;font-size:.78rem;min-height:32px;width:auto}';document.head.appendChild(css);
+var L=[];
+function sync(b,t){b.hidden=!t.value}
+window.clrGo=function(id){
+ var t=document.getElementById(id);if(!t)return;
+ t.value='';
+ try{t.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}
+ if(id==='imTxt'){try{imR=null}catch(e){}var o=document.getElementById('imOut');if(o)o.innerHTML=''}
+ t.focus();
+ var b=t.nextElementSibling;if(b&&b.classList.contains('clrb'))b.hidden=true;
+};
+function init(root){
+ var ts=(root.querySelectorAll?root.querySelectorAll('textarea'):[]);
+ for(var i=0;i<ts.length;i++){var t=ts[i];
+  if(!t.id||!ID.test(t.id)||t.readOnly||t.dataset.clr)continue;
+  t.dataset.clr='1';
+  var b=document.createElement('button');b.type='button';b.className='clrb';b.textContent='🗑️ Leegmaken';b.setAttribute('onclick',"clrGo('"+t.id+"')");
+  t.insertAdjacentElement('afterend',b);sync(b,t);
+  t.addEventListener('input',(function(b,t){return function(){sync(b,t)}})(b,t));
+  L.push([b,t]);
+ }
+}
+try{
+ init(document);
+ new MutationObserver(function(ms){for(var i=0;i<ms.length;i++)for(var j=0;j<ms[i].addedNodes.length;j++){var n=ms[i].addedNodes[j];if(n.nodeType===1)init(n)}}).observe(document.body,{childList:true,subtree:true});
+ setInterval(function(){L=L.filter(function(x){return document.contains(x[1])});for(var i=0;i<L.length;i++)sync(L[i][0],L[i][1])},800);
 }catch(e){}
 })();
