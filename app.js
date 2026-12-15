@@ -3038,7 +3038,7 @@ function imParse(t){const out={name:'',nic:null,vg:null,fl:[]},skip=/^(flavor to
   else if(m=l.match(/^(.+?\))\s*(\d+(?:[.,]\d+)?)$/)){nm=m[1];pc=m[2]}
   else if(m=l.match(/^(.+?)\s*[:–-]\s*(\d+(?:[.,]\d+)?)\s*%?$/)){nm=m[1];pc=m[2]}
   if(nm&&pc&&!skip.test(nm.trim())){const mt=imMatch(nm.trim()),p=parseFloat(String(pc).replace(',','.'));if(mt&&p>0&&p<100)out.fl.push({name:mt.name,pct:p,found:mt.found})}
-  else if(first&&!out.name&&!/\d+\s*(mg|ml)/i.test(l)&&l.length<80)out.name=l.replace(/^#+\s*/,'');first=false});return out}
+  else if(first&&!out.name){const l2=l.replace(/https?:\/\/\S+/g,' ').replace(/\s+/g,' ').replace(/\s*[:–|-]\s*$/,'').replace(/^#+\s*/,'').trim();if(l2&&!/\d+\s*(mg|ml)/i.test(l2)&&l2.length<80)out.name=l2;else if(!l2){const u=l.match(/\/([^\/?#\s]+)\s*$/);if(u){try{out.name=decodeURIComponent(u[1]).replace(/[-_+]+/g,' ').trim().slice(0,80)}catch(e){}}}}first=false});return out}
 var imR=null;
 function imRun(){const el=$('imOut');imR=imParse($('imTxt').value);if(!imR.fl.length){imR=null;return el.innerHTML='<p class="note">Ik vond geen aroma\'s. Gebruik regels zoals "Naam (Merk) | 3", "3% Naam (Merk)" of "Naam (Merk) 3%".</p>'}
  const miss=imR.fl.filter(f=>!f.found).length,f2=n=>String(+(+n).toFixed(2)).replace('.',',');
@@ -6691,7 +6691,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.79.1';
+var APPV='8.79.3';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
@@ -7988,3 +7988,28 @@ function gzCoilFr(it,u){const M=it?gzCoilMl(it):0,L=it?gzCoilLife(it):0;return M
  setTimeout(function(){var s=load('vape_seenv','');if(!s){store('vape_seenv',APPV)}else if(cmpV(APPV,s)>0)chgShow(false)},3500);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(autoFill,3000)});
  var o=switchTab;switchTab=function(id){var r=o.apply(this,arguments);if(id==='bkp')setTimeout(function(){ini();ntOv()},120);return r}})();
+
+/* v8.79.2: enkelvoud ("1 dag", "1 item") overal in zichtbare tekst */
+(function(){
+var MAP={dagen:'dag',items:'item',flesjes:'flesje',batches:'batch',recepten:'recept',"aroma's":'aroma',liquids:'liquid',pods:'pod',coils:'coil',stuks:'stuk',plekken:'plek',wijzigingen:'wijziging',weken:'week',maanden:'maand'};
+var RX=/(^|[^\d.,\/])1 (dagen|items|flesjes|batches|recepten|aroma's|liquids|pods|coils|stuks|plekken|wijzigingen|weken|maanden)(?![\w'])/g;
+function fixT(s){return s.replace(RX,function(m,a,w){return a+'1 '+MAP[w]})}
+function bad(n){var t=n&&n.parentNode&&n.parentNode.tagName;return t==='SCRIPT'||t==='STYLE'||t==='TEXTAREA'}
+function one(n){var v=n.nodeValue;if(v&&v.indexOf('1 ')>-1&&!bad(n)){var w=fixT(v);if(w!==v)n.nodeValue=w}}
+function walk(n){
+ if(!n)return;
+ if(n.nodeType===3){one(n);return}
+ if(n.nodeType!==1)return;
+ var tw=document.createTreeWalker(n,4,null),x;
+ while((x=tw.nextNode()))one(x);
+}
+window.nlSing=fixT;
+try{
+ new MutationObserver(function(ms){
+  for(var i=0;i<ms.length;i++){var m=ms[i];
+   if(m.type==='characterData')one(m.target);
+   else for(var j=0;j<m.addedNodes.length;j++)walk(m.addedNodes[j])}
+ }).observe(document.body,{childList:true,subtree:true,characterData:true});
+ setTimeout(function(){walk(document.body)},1200);
+}catch(e){}
+})();

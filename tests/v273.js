@@ -1,0 +1,14 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await b.newPage({viewport:{width:393,height:800}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1800);
+const r=await p.evaluate(async()=>{const d=document.createElement('div');d.id='tt';document.body.appendChild(d);
+d.innerHTML='<span>1 dagen</span> <span>11 dagen</span> <span>0,1 dagen</span> <span>1 items</span> <span>2 items</span> <span>Nog 1 flesjes, 1 aroma\'s</span> <span>1 stuks</span>';
+await new Promise(r=>setTimeout(r,200));const a=d.innerText;
+d.firstChild.firstChild.nodeValue='1 batches';await new Promise(r=>setTimeout(r,200));
+return {a,b:d.firstChild.textContent}});
+let f=0;const ok=(c,m)=>{if(!c){console.log('FAIL',m);f++}};
+ok(/1 dag(?!en)/.test(r.a),'1 dag');ok(/11 dagen/.test(r.a),'11 dagen blijft');ok(/0,1 dagen/.test(r.a),'0,1 dagen blijft');
+ok(/1 item(?!s)/.test(r.a)&&/2 items/.test(r.a),'items');ok(/1 flesje,/.test(r.a)&&/1 aroma(?!')/.test(r.a),'flesje/aroma');ok(/1 stuk(?!s)/.test(r.a),'stuk');
+ok(r.b==='1 batch','tekstwijziging '+r.b);ok(errs.length===0,'errors '+errs);
+console.log(f?'FOUT':'ALLES OK');await b.close();process.exit(f?1:0)})();
