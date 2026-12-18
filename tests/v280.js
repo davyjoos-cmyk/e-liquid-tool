@@ -1,0 +1,25 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await b.newPage({viewport:{width:393,height:800}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(2000);
+const r=await p.evaluate(async()=>{
+NAT._ok=true;store('vape_bp_gap',0.5);
+inventory.length=0;
+podinv.push({id:6001,name:'Vaporesso XROS Pod 0.8',qty:2,min:1,price:0});
+gear.push({id:6002,k:'coil',name:'Wenax M1 Coil 0.8',brand:'Geekvape',price:0});
+devs.push({id:6003,name:'Wenax M2',type:'Pod',w:0,ohm:0,status:'act',price:0,brand:'Geekvape'});
+devs.push({id:6004,name:'Onbekend Ding',type:'Mod',w:0,ohm:0,status:'act',price:0});
+psShops=()=>[{id:'s1',name:'Testshop',url:'https://x.test/?q={q}',cur:'€',rate:1,on:true}];
+psSearchShop=async(sh,q)=>{const Q=q.toLowerCase();
+ if(Q.includes('xros'))return[{t:'Vaporesso XROS Pod 0.8 ohm 4-pack',u:'https://x.test/p1',p:12,av:true},{t:'Iets anders',u:'https://x.test/p9',p:1,av:true}];
+ if(Q.includes('coil'))return[{t:'Geekvape Wenax M1 Coil 0.8 5 pcs',u:'https://x.test/p2',p:10,av:true}];
+ if(Q.includes('m2'))return[{t:'Geekvape Wenax M2 Kit',u:'https://x.test/p3',p:24.9,av:true}];
+ return[]};
+bpInit&&bpInit();const sel=document.getElementById('bpHw');
+await bpRun(15);
+const rows=BP.rows.map(x=>({h:x.h,eur:+x.b.eur.toFixed(2),n:x.b.n}));
+bpApplyAll();await new Promise(r=>setTimeout(r,200));
+return {has:!!sel,rows,pod:podinv.find(x=>x.id===6001).price,coil:gear.find(x=>x.id===6002).price,dev:devs.find(x=>x.id===6003).price,unk:devs.find(x=>x.id===6004).price,pshop:devs.find(x=>x.id===6003).pshop,saved:JSON.parse(localStorage.getItem('vape_devs')).find(x=>x.id===6003).price}});
+let f=0;const ok=(c,m)=>{if(!c){console.log('FAIL',m,JSON.stringify(r));f++}};
+ok(r.rows.length===3,'3 voorstellen');ok(r.pod===3,'pod per stuk 12/4');ok(r.coil===2,'coil 10/5');ok(r.dev===24.9,'toestel totaalprijs');ok(!r.unk,'onbekend blijft leeg');ok(r.pshop==='Testshop','winkel');ok(r.saved===24.9,'opgeslagen');ok(!errs.length,''+errs);
+console.log(f?'FOUT':'ALLES OK');await b.close();process.exit(f?1:0)})();
