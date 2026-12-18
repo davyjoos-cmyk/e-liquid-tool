@@ -5968,7 +5968,12 @@ function govGo(g,i){if(g==='A'){switchTab('inv');try{const q=$('invQ');if(q){q.v
 try{govRender()}catch(e){console.error(e)}
 /* v8.53.4: prijzen zoeken in je winkels (Nom Nomz in £, eSmokingSpain in €), met omrekening naar euro */
 const PS_DEF=[{id:'nn',name:'Nom Nomz',url:'https://nomnomz.co.uk/search?type=product&options%5Bunavailable_products%5D=show&options%5Bprefix%5D=last&q={q}',cur:'£',code:'GBP',rate:1.15,shopify:true,on:true},{id:'es',name:'eSmokingSpain',url:'https://www.esmokingspain.es/advanced_search_result.php?keywords={q}&categoria_padre_seleccionada=todas',cur:'€',code:'EUR',rate:1,shopify:false,on:true}];
-function psShops(){const w=load('vape_shops',null);return Array.isArray(w)&&w.length?w:JSON.parse(JSON.stringify(PS_DEF))}
+const PS_X=[{id:'dn',name:'Darnashop (Lille)',url:'https://darnashop.fr/recherche?controller=search&s={q}',cur:'€',code:'EUR',rate:1,shopify:false,on:true},
+{id:'lpv',name:'Le Petit Vapoteur',url:'https://www.lepetitvapoteur.com/recherche?controller=search&s={q}',cur:'€',code:'EUR',rate:1,shopify:false,on:false},
+{id:'al',name:'Arômes et Liquides',url:'https://www.aromes-et-liquides.fr/recherche?controller=search&s={q}',cur:'€',code:'EUR',rate:1,shopify:false,on:false},
+{id:'hc',name:'HealthCabin',url:'https://www.healthcabin.net/search?q={q}',cur:'$',code:'USD',rate:.85,shopify:false,on:false},
+{id:'3f',name:'3FVape',url:'https://www.3fvape.com/search?q={q}',cur:'$',code:'USD',rate:.85,shopify:false,on:false}];
+function psShops(){const w=load('vape_shops',null);if(Array.isArray(w)&&w.length){if(!load('vape_shops_x',false)){store('vape_shops_x',true);let ch=0;PS_X.forEach(x=>{if(!w.some(y=>y.id===x.id||String(y.url||'').split('/')[2]===x.url.split('/')[2])){w.push({...x});ch=1}});if(ch)store('vape_shops',w)}return w}return JSON.parse(JSON.stringify(PS_DEF.concat(PS_X)))}
 function psNum(x){let t=String(x==null?'':x).replace(/\s/g,'').replace(/[^\d.,]/g,'');if(!t)return 0;if(t.includes(',')&&t.includes('.'))t=t.lastIndexOf(',')>t.lastIndexOf('.')?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,'');else if(/,\d{1,2}$/.test(t))t=t.replace(',','.');else t=t.replace(/,/g,'');const v=parseFloat(t);return isFinite(v)?v:0}
 const psEur=(sh,v)=>Math.round(v*(+sh.rate>0?+sh.rate:1)*100)/100;
 const psFmt=(sh,v)=>sh.cur+v.toFixed(2).replace('.',',')+((sh.cur!=='€'&&+sh.rate>0)?' ≈ €'+psEur(sh,v).toFixed(2).replace('.',','):'');
@@ -6705,7 +6710,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.80.2';
+var APPV='8.80.3';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
@@ -7208,6 +7213,7 @@ r:[
  {k:'score',lab:'Scorevoorspelling',ask:'"score" (verwacht cijfer 1 tot 10) en "why" (korte reden, max 15 woorden)',has:o=>sx(o,'score'),set:(o,d)=>{const v=gClamp(d.score,1,10);if(v==null)return 0;const w=xfS(d.why,100);return sS(o,'score',v.toFixed(1)+'/10'+(w?' · '+w:''))}}],
 p:[
  {k:'note',lab:'Gebruiksopmerking',ask:'"note" (welke liquids erbij passen: type, MTL of DTL, VG-verhouding; max 25 woorden)',has:o=>sx(o,'note'),set:(o,d)=>{const v=xfS(d.note,200);return v?sS(o,'note',v):0}},
+ {k:'pr',lab:'Geschatte prijs (€)',ask:'"pr" (gangbare verkoopprijs in euro per stuk in België of de EU, alleen een getal zoals 9.9; weglaten als je het niet zeker weet)',has:o=>sx(o,'pr')||+o.price>0,set:(o,d)=>{const v=+String(d.pr==null?'':d.pr).replace(',','.').replace(/[^\d.]/g,'');return v>0&&v<2000?sS(o,'pr',Math.round(v*100)/100):0}},
  {k:'life',lab:'Levensduur coil',ask:'"life" (verwachte levensduur in dagen bij dagelijks gebruik met een korte reden; alleen voor coils en pods, anders weglaten)',has:o=>sx(o,'life'),set:(o,d)=>{const v=xfS(d.life,120);return v?sS(o,'life',v):0}}]
 };
 var SFSEL=load('vape_sf_sel',null)||{};const sfSel=k=>Array.isArray(SFSEL[k])?SFSEL[k]:SF_F[k].map(f=>f.k);
