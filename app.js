@@ -5985,6 +5985,13 @@ const PS_X=[{id:'dn',name:'Darnashop (Lille)',url:'https://darnashop.fr/recherch
 {id:'vt',name:'Vapeototal (ES)',url:'https://www.vapeototal.net/buscar?controller=search&s={q}',cur:'€',code:'EUR',rate:1,shopify:false,on:false},
 {id:'bb',name:'Barabrume (FR)',url:'https://www.barabrume.fr/recherche?controller=search&s={q}',cur:'€',code:'EUR',rate:1,shopify:false,on:false},
 {id:'uv',name:'Unicorn Vape (FR)',url:'https://unicornvape.com/fr/recherche?controller=search&s={q}',cur:'€',code:'EUR',rate:1,shopify:false,on:false},
+{id:'vk',name:'Vapeklub (SK)',url:'https://vapeklub.sk/?s={q}&post_type=product',cur:'€',code:'EUR',rate:1,shopify:false,on:false},
+{id:'vb',name:'VBar (IT)',url:'https://www.vbar.it/shop?search={q}',cur:'€',code:'EUR',rate:1,shopify:false,on:false},
+{id:'vx',name:'Vapexperts (GR)',url:'https://vapexperts.gr/index.php?option=com_virtuemart&view=category&keyword={q}',cur:'€',code:'EUR',rate:1,shopify:false,on:false},
+{id:'mm',name:'MMSmoke (IT)',url:'https://mmsmoke.it/?s={q}&post_type=product',cur:'€',code:'EUR',rate:1,shopify:false,on:false},
+{id:'ep',name:'Emporiopan (IT)',url:'https://emporiopan.it/?s={q}',cur:'€',code:'EUR',rate:1,shopify:false,on:false},
+{id:'av',name:'Arsène Valentin (FR)',url:'https://www.arsenevalentin.com/jolisearch?s={q}',cur:'€',code:'EUR',rate:1,shopify:false,on:false},
+{id:'ac',name:'Aromacreaties (NL)',url:'https://www.aromacreaties.nl/search/{q}/',cur:'€',code:'EUR',rate:1,shopify:false,on:false},
 {id:'3f',name:'3FVape',url:'https://www.3fvape.com/search?q={q}',cur:'$',code:'USD',rate:.85,shopify:false,on:false}];
 function psShops(){const w=load('vape_shops',null);if(Array.isArray(w)&&w.length){if(!load('vape_shops_x',false)){store('vape_shops_x',true);let ch=0;PS_X.forEach(x=>{if(!w.some(y=>y.id===x.id||String(y.url||'').split('/')[2]===x.url.split('/')[2])){w.push({...x});ch=1}});if(ch)store('vape_shops',w)}return w}return JSON.parse(JSON.stringify(PS_DEF.concat(PS_X)))}
 function psNum(x){let t=String(x==null?'':x).replace(/\s/g,'').replace(/[^\d.,]/g,'');if(!t)return 0;if(t.includes(',')&&t.includes('.'))t=t.lastIndexOf(',')>t.lastIndexOf('.')?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,'');else if(/,\d{1,2}$/.test(t))t=t.replace(',','.');else t=t.replace(/,/g,'');const v=parseFloat(t);return isFinite(v)?v:0}
@@ -6723,7 +6730,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.80.5';
+var APPV='8.80.6';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
