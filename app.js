@@ -6730,7 +6730,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.81.0';
+var APPV='8.81.1';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
@@ -8108,7 +8108,7 @@ try{
 
 /* ===== v8.81.0: voortgangsbalk bij lange acties + overzichtelijke winkellijst ===== */
 function pgBar(t){const m=String(t||'').match(/(\d+)\s*\/\s*(\d+)/);if(!m)return'';const k=+m[1],n=+m[2];if(!(n>0))return'';const p=Math.min(100,Math.round(k/n*100));return'<div class="pgb" style="margin-top:6px;height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden" role="progressbar" aria-valuenow="'+p+'" aria-valuemin="0" aria-valuemax="100"><div style="height:100%;width:'+p+'%;background:#4aa8ff;transition:width .3s"></div></div><div class="sub pgt" style="margin-top:2px;opacity:.7;font-size:12px">'+k+' van '+n+' ('+p+'%)</div>'}
-function pgFix(){try{document.querySelectorAll('#bpOut .sub,#cmOut .sub,#ucBox .sub').forEach(e=>{if(e.classList.contains('pgt'))return;if(!/^⏳/.test(e.textContent.trim()))return;const nx=e.nextElementSibling;if(nx&&nx.classList.contains('pgb'))return;const h=pgBar(e.textContent);if(h)e.insertAdjacentHTML('afterend',h)})}catch(e){}}
+function pgFix(){try{document.querySelectorAll('#bpOut .sub,#cmOut .sub,#ucBox .sub,#wtOut .sub').forEach(e=>{if(e.classList.contains('pgt'))return;if(!/^⏳/.test(e.textContent.trim()))return;const nx=e.nextElementSibling;if(nx&&nx.classList.contains('pgb'))return;const h=pgBar(e.textContent);if(h)e.insertAdjacentHTML('afterend',h)})}catch(e){}}
 ['bpDraw','cmDraw','ucDraw'].forEach(n=>{try{const o=window[n];if(typeof o!=='function')return;window[n]=function(){const r=o.apply(this,arguments);pgFix();return r}}catch(e){}});
 function shopOk(id){try{if(!id)return;const m=load('vape_shop_ok',{});m[id]=(m[id]||0)+1;store('vape_shop_ok',m)}catch(e){}}
 (function(){try{const a=psSearchShop;psSearchShop=async function(sh){const r=await a.apply(this,arguments);if(r&&r.length&&sh)shopOk(sh.id);return r};const b=bpFind;bpFind=async function(){const r=await b.apply(this,arguments);if(r&&r.sh)shopOk(r.sh.id);return r};const c=bpFindH;bpFindH=async function(){const r=await c.apply(this,arguments);if(r&&r.sh)shopOk(r.sh.id);return r}}catch(e){}})();
@@ -8123,3 +8123,26 @@ function psShopsFix(i){try{const out=$('psOut-'+i);if(!out)return;const S=psShop
  const old=out.querySelector('#psGrp');if(old)old.remove();out.insertBefore(wrap,out.firstChild);if(!out.querySelector('#psFlt')){out.insertBefore(f,out.firstChild)}else{}
  const fi=out.querySelector('#psFlt');if(fi&&document.activeElement!==fi)fi.value=PSF.q}catch(e){}}
 (function(){try{const o=psShopsUI;psShopsUI=function(i){const r=o.apply(this,arguments);psShopsFix(i);return r}}catch(e){}})();
+
+/* ===== v8.81.1: winkels testen ===== */
+var WT={q:'',res:{},run:false};
+async function wtOne(sh){const q=WT.q||'vanilla',enc=encodeURIComponent(q),t0=Date.now();let html='';
+ try{html=await natGet(sh.url.replace('{q}',enc))}catch(e){return{st:'err',msg:natMsg(e).slice(0,90)}}
+ const sec=Math.round((Date.now()-t0)/100)/10,kb=Math.round(String(html).length/1024);let r=[];try{r=psParseHtml(html,sh.url.replace('{q}',''),q)}catch{}
+ if(!r.length&&sh.shopify){try{r=await psSearchShop(sh,q)}catch{}}
+ if(r.length){shopOk(sh.id);const x=r[0];return{st:'ok',n:r.length,sec,kb,ex:x.t+' · '+x.p+' '+sh.cur,u:x.u}}
+ const tt=(String(html).match(/<title[^>]*>([^<]{0,80})/i)||[])[1]||'';const cf=/just a moment|cloudflare|captcha|access denied|attention required/i.test(tt+String(html).slice(0,3000));
+ return{st:'none',sec,kb,tt:tt.replace(/\s+/g,' ').trim(),cf}}
+async function wtRun(ids){if(!NAT.ok)return toast('ℹ️ Dit werkt alleen in de apk');if(WT.run)return;WT.run=true;const q=($('wtQ')||{}).value;WT.q=(q||'vanilla').trim();const S=psShops().filter(x=>!ids||ids.includes(x.id));let k=0;
+ try{for(const sh of S){k++;WT.msg='⏳ '+k+' / '+S.length+': '+sh.name;WT.res[sh.id]={st:'run'};wtDraw();WT.res[sh.id]=await wtOne(sh);wtDraw();if(k<S.length)await new Promise(r=>setTimeout(r,1200))}}
+ finally{WT.run=false;WT.msg='✅ Klaar. Zoekwoord: '+WT.q;wtDraw()}}
+function wtOn(id,v){const S=psShops(),n=S.findIndex(x=>x.id===id);if(n<0)return;S[n].on=!!v;store('vape_shops',S);wtDraw()}
+function wtUrl(id,v){const S=psShops(),n=S.findIndex(x=>x.id===id);if(n<0)return;if(!/^https?:\/\/.+\{q\}/i.test(v))return toast('⚠️ De zoeklink moet met https:// beginnen en {q} bevatten');S[n].url=v.trim();store('vape_shops',S);toast('✅ Zoeklink opgeslagen');wtRun([id])}
+function wtDraw(){const o=$('wtOut');if(!o)return;setTimeout(pgFix,0);const S=psShops(),ok=load('vape_shop_ok',{});
+ o.innerHTML=(WT.msg?`<div class="sub" style="margin-top:6px">${esc(WT.msg)}</div>`:'')+S.map(sh=>{const r=WT.res[sh.id],id=esc(sh.id);let st='<span class="sub" style="opacity:.7">nog niet getest</span>';
+  if(r){if(r.st==='run')st='⏳ bezig…';else if(r.st==='ok')st=`<span style="color:#4ade80">✅ ${r.n} resultaten</span> <span class="sub">(${r.sec} s · ${r.kb} kB)</span><br><span class="sub">${esc(r.ex)}</span>`;else if(r.st==='none')st=`<span style="color:#f59e0b">⚠️ pagina geladen, maar geen producten met prijs herkend</span> <span class="sub">(${r.sec} s · ${r.kb} kB${r.tt?' · "'+esc(r.tt)+'"':''})</span>${r.cf?'<br><span class="sub">Lijkt een bot-controle (Cloudflare of captcha) te zijn: deze winkel werkt dan niet in de app.</span>':'<br><span class="sub">De zoeklink klopt waarschijnlijk niet. Pas hem hieronder aan.</span>'}`;else st=`<span style="color:#f87171">❌ ${esc(r.msg)}</span>`}
+  else if(ok[sh.id])st=`<span style="color:#4ade80">✅ eerder prijs gevonden (${ok[sh.id]}×)</span>`;
+  return `<div class="it" style="display:block;margin-top:6px"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>${esc(sh.name)}</b><label class="sub" style="flex:none"><input type="checkbox" ${sh.on!==false?'checked':''} onchange="wtOn('${id}',this.checked)"> actief</label></div><div style="margin-top:4px">${st}</div>${r&&r.st!=='ok'&&r.st!=='run'?`<div class="fg" style="margin-top:6px"><label>Zoeklink (met {q})</label><input type="url" value="${esc(sh.url)}" onchange="wtUrl('${id}',this.value)"></div>`:''}<button class="b2 sm" style="margin-top:6px" ${WT.run?'disabled':''} onclick="wtRun(['${id}'])">🧪 Test deze winkel</button></div>`}).join('')}
+function wtInit(){if($('wtCard'))return;const g=$('sec-g-auto-fill');if(!g)return;const a=$('ucCard');const h='<div class="card" id="wtCard"><div class="ch"><span class="ct">🧪 Winkels testen</span></div><p class="note">Zoekt in elke winkel naar één woord en laat zien of er producten met een prijs herkend worden. Winkels die werken, zet je aan. Een winkel die niets geeft, kun je hier een andere zoeklink geven. Werkt alleen in de apk.</p><div class="fg"><label>Testwoord</label><input id="wtQ" value="vanilla" onchange="WT.q=this.value"></div><button class="b1" style="width:100%;margin-top:6px" onclick="wtRun()">🧪 Test alle winkels</button><div id="wtOut"></div></div>';if(a)a.insertAdjacentHTML('afterend',h);else g.insertAdjacentHTML('beforeend',h);wtDraw()}
+(function(){const o=auInit;auInit=function(){const r=o.apply(this,arguments);try{wtInit()}catch{}return r}})();
+setTimeout(()=>{try{wtInit()}catch{}},1000);
