@@ -6730,7 +6730,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.80.6';
+var APPV='8.81.0';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
@@ -8105,3 +8105,21 @@ try{
  setInterval(function(){L=L.filter(function(x){return document.contains(x[1])});for(var i=0;i<L.length;i++)sync(L[i][0],L[i][1])},800);
 }catch(e){}
 })();
+
+/* ===== v8.81.0: voortgangsbalk bij lange acties + overzichtelijke winkellijst ===== */
+function pgBar(t){const m=String(t||'').match(/(\d+)\s*\/\s*(\d+)/);if(!m)return'';const k=+m[1],n=+m[2];if(!(n>0))return'';const p=Math.min(100,Math.round(k/n*100));return'<div class="pgb" style="margin-top:6px;height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden" role="progressbar" aria-valuenow="'+p+'" aria-valuemin="0" aria-valuemax="100"><div style="height:100%;width:'+p+'%;background:#4aa8ff;transition:width .3s"></div></div><div class="sub pgt" style="margin-top:2px;opacity:.7;font-size:12px">'+k+' van '+n+' ('+p+'%)</div>'}
+function pgFix(){try{document.querySelectorAll('#bpOut .sub,#cmOut .sub,#ucBox .sub').forEach(e=>{if(e.classList.contains('pgt'))return;if(!/^⏳/.test(e.textContent.trim()))return;const nx=e.nextElementSibling;if(nx&&nx.classList.contains('pgb'))return;const h=pgBar(e.textContent);if(h)e.insertAdjacentHTML('afterend',h)})}catch(e){}}
+['bpDraw','cmDraw','ucDraw'].forEach(n=>{try{const o=window[n];if(typeof o!=='function')return;window[n]=function(){const r=o.apply(this,arguments);pgFix();return r}}catch(e){}});
+function shopOk(id){try{if(!id)return;const m=load('vape_shop_ok',{});m[id]=(m[id]||0)+1;store('vape_shop_ok',m)}catch(e){}}
+(function(){try{const a=psSearchShop;psSearchShop=async function(sh){const r=await a.apply(this,arguments);if(r&&r.length&&sh)shopOk(sh.id);return r};const b=bpFind;bpFind=async function(){const r=await b.apply(this,arguments);if(r&&r.sh)shopOk(r.sh.id);return r};const c=bpFindH;bpFindH=async function(){const r=await c.apply(this,arguments);if(r&&r.sh)shopOk(r.sh.id);return r}}catch(e){}})();
+var PSF={q:''};
+function psFlt(v,i){PSF.q=String(v||'').toLowerCase().trim();psShopsUI(i);const f=$('psFlt');if(f){f.focus();try{f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}}
+function psShopsFix(i){try{const out=$('psOut-'+i);if(!out)return;const S=psShops(),ok=load('vape_shop_ok',{}),bl=[...out.children].slice(0,S.length);if(bl.length!==S.length||!bl.every(b=>b.classList.contains('it')))return;
+ const G={ok:[],on:[],off:[]};bl.forEach((b,n)=>{const sh=S[n],t=b.querySelector('b');if(t&&ok[sh.id]&&!t.dataset.okm){t.dataset.okm=1;t.insertAdjacentHTML('afterend',' <span class="sub" style="color:#4ade80">✅ prijs gevonden ('+ok[sh.id]+'×)</span>')}b.dataset.nm=(sh.name+' '+sh.url).toLowerCase();(ok[sh.id]?G.ok:sh.on!==false?G.on:G.off).push(b)});
+ const q=PSF.q,L=[['ok','✅ Werkt bewezen',1],['on','🟢 Actief, nog niet bewezen',1],['off','⚪ Uit (niet getest)',0]];let h='';
+ const wrap=document.createElement('div');wrap.id='psGrp';
+ L.forEach(([k,lab,op])=>{const items=G[k].filter(b=>!q||b.dataset.nm.indexOf(q)>=0);if(!G[k].length)return;const d=document.createElement('details');d.open=!!(op||q);const s=document.createElement('summary');s.innerHTML='<b>'+lab+'</b> <span class="sub">('+items.length+(q&&items.length!==G[k].length?' van '+G[k].length:'')+')</span>';d.appendChild(s);items.forEach(b=>d.appendChild(b));wrap.appendChild(d)});
+ const f=document.createElement('div');f.className='fg';f.style.marginTop='6px';f.innerHTML='<label>Winkel zoeken</label><input id="psFlt" type="search" placeholder="Naam of land, bijv. FR of vape" value="'+esc(PSF.q)+'" oninput="psFlt(this.value,'+i+')">';
+ const old=out.querySelector('#psGrp');if(old)old.remove();out.insertBefore(wrap,out.firstChild);if(!out.querySelector('#psFlt')){out.insertBefore(f,out.firstChild)}else{}
+ const fi=out.querySelector('#psFlt');if(fi&&document.activeElement!==fi)fi.value=PSF.q}catch(e){}}
+(function(){try{const o=psShopsUI;psShopsUI=function(i){const r=o.apply(this,arguments);psShopsFix(i);return r}}catch(e){}})();
