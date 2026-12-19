@@ -6730,7 +6730,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.81.1';
+var APPV='8.81.2';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
@@ -8146,3 +8146,16 @@ function wtDraw(){const o=$('wtOut');if(!o)return;setTimeout(pgFix,0);const S=ps
 function wtInit(){if($('wtCard'))return;const g=$('sec-g-auto-fill');if(!g)return;const a=$('ucCard');const h='<div class="card" id="wtCard"><div class="ch"><span class="ct">🧪 Winkels testen</span></div><p class="note">Zoekt in elke winkel naar één woord en laat zien of er producten met een prijs herkend worden. Winkels die werken, zet je aan. Een winkel die niets geeft, kun je hier een andere zoeklink geven. Werkt alleen in de apk.</p><div class="fg"><label>Testwoord</label><input id="wtQ" value="vanilla" onchange="WT.q=this.value"></div><button class="b1" style="width:100%;margin-top:6px" onclick="wtRun()">🧪 Test alle winkels</button><div id="wtOut"></div></div>';if(a)a.insertAdjacentHTML('afterend',h);else g.insertAdjacentHTML('beforeend',h);wtDraw()}
 (function(){const o=auInit;auInit=function(){const r=o.apply(this,arguments);try{wtInit()}catch{}return r}})();
 setTimeout(()=>{try{wtInit()}catch{}},1000);
+
+/* ===== v8.81.2: eigen favorieten in het Opvullen-scherm (max 8) ===== */
+var QFP_MAX=8;
+function qfPins(){const a=load('vape_qf_pins',null);return Array.isArray(a)?a.map(String):null}
+(function(){const o=qfFavs;qfFavs=function(){const p=qfPins();if(!p)return o();return p.map(id=>liq(id)).filter(l=>l&&!l.arch).slice(0,QFP_MAX)}})();
+function qfPinTog(){const d=devOf(QF.dev)||devs[0],id=String(QF.liq||(d&&d.liq)||'');if(!id)return toast('ℹ️ Kies eerst een liquid in de lijst');
+ let p=qfPins();if(!p)p=qfFavs().map(l=>String(l.id));
+ const i=p.indexOf(id);if(i>=0)p.splice(i,1);else{if(p.length>=QFP_MAX)return toast('⚠️ Maximaal '+QFP_MAX+' favorieten. Haal er eerst één weg.');p.push(id)}
+ store('vape_qf_pins',p);qfDraw()}
+function qfPinsReset(){localStorage.removeItem('vape_qf_pins');qfDraw()}
+(function(){const o=qfDraw;qfDraw=function(){const r=o.apply(this,arguments);try{const b=$('qfBody');if(!b)return r;const s=b.querySelector('select[onchange^="qfPick(\'liq\'"]');if(!s)return r;const fg=s.closest('.fg');if(!fg)return r;
+ const d=devOf(QF.dev)||devs[0],id=String((QF&&QF.liq)||(d&&d.liq)||''),p=qfPins()||qfFavs().map(l=>String(l.id)),on=id&&p.includes(id);
+ fg.insertAdjacentHTML('afterend',`<div style="display:flex;gap:6px;align-items:center;margin:-4px 0 8px"><button class="b2 sm" onclick="qfPinTog()">${on?'★ Uit favorieten halen':'☆ Bij favorieten zetten'}</button><span class="sub">${p.length} van ${QFP_MAX}</span>${qfPins()?'<button class="b2 sm" style="margin-left:auto" onclick="qfPinsReset()">↺ Automatisch</button>':''}</div>`)}catch{}return r}})();
