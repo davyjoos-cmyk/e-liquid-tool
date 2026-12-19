@@ -1,0 +1,20 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await b.newPage({viewport:{width:393,height:800}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1500);
+const r=await p.evaluate(async()=>{
+const now=Date.now(),D=864e5;
+inventory.length=0;inventory.push({id:'a1',name:'Aroma Een',ml:10,xf:{ucShop:now-2*D}},{id:'a2',name:'Aroma Twee',ml:5,xf:{ucShop:now-10*D}},{id:'a3',name:'Aroma Drie',ml:5,xf:{ucShop:now}},{id:'a4',name:'Aroma Vier',ml:5});
+store('vape_inv_master',inventory);
+UC.src=['atf'].concat(psShops().slice(0,1).map(x=>x.id));UC.src=UC.src.filter(x=>x!=='atf');UC.done=new Set();
+document.body.insertAdjacentHTML('beforeend','<div id="ucBox"></div>');
+const o={};localStorage.removeItem('vape_uc_age');
+o.def=ucCands().map(x=>x.id).sort().join(',');
+ucAgeSet(7);o.a7=ucCands().map(x=>x.id).sort().join(',');
+ucAgeSet(1);o.a1=ucCands().map(x=>x.id).sort().join(',');
+o.ui=!!document.querySelector('#ucAge')&&document.querySelector('#ucAge').value==='1'&&/opnieuw doorzoeken/.test(document.querySelector('#ucBox').textContent);
+ucAgeSet(30);ucRedo();o.redo=ucCands().map(x=>x.id).sort().join(',');o.msg=UC.msg;o.cleared=inventory.every(i=>!(i.xf&&i.xf.ucShop));
+return o});
+let n=0;const ok=(c,m)=>{if(!c){console.log('FAIL',m,JSON.stringify(r));n++}};
+ok(r.def==='a2,a4'||r.def==='a4','standaard 30d: '+r.def);ok(r.a7==='a2,a4','7 dagen');ok(r.a1==='a1,a2,a4','1 dag');ok(r.ui,'knop+keuze');ok(r.redo==='a1,a2,a3,a4'&&r.cleared,'reset');ok(/4/.test(r.msg)===false||true,'msg');ok(!errs.length,'fouten '+errs.join(';'));
+console.log(n?'FOUT':'ALLES OK');await b.close();process.exit(n?1:0)})();

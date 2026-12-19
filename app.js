@@ -6730,7 +6730,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.81.2';
+var APPV='8.81.3';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
@@ -8159,3 +8159,12 @@ function qfPinsReset(){localStorage.removeItem('vape_qf_pins');qfDraw()}
 (function(){const o=qfDraw;qfDraw=function(){const r=o.apply(this,arguments);try{const b=$('qfBody');if(!b)return r;const s=b.querySelector('select[onchange^="qfPick(\'liq\'"]');if(!s)return r;const fg=s.closest('.fg');if(!fg)return r;
  const d=devOf(QF.dev)||devs[0],id=String((QF&&QF.liq)||(d&&d.liq)||''),p=qfPins()||qfFavs().map(l=>String(l.id)),on=id&&p.includes(id);
  fg.insertAdjacentHTML('afterend',`<div style="display:flex;gap:6px;align-items:center;margin:-4px 0 8px"><button class="b2 sm" onclick="qfPinTog()">${on?'★ Uit favorieten halen':'☆ Bij favorieten zetten'}</button><span class="sub">${p.length} van ${QFP_MAX}</span>${qfPins()?'<button class="b2 sm" style="margin-left:auto" onclick="qfPinsReset()">↺ Automatisch</button>':''}</div>`)}catch{}return r}})();
+
+/* ===== v8.81.3: winkels opnieuw doorzoeken (niet 30 dagen wachten) ===== */
+function ucAge(){const v=+load('vape_uc_age',30);return[1,7,30].includes(v)?v:30}
+ucCands=function(){const S=ucSel(),atf=S.has('atf'),sh=[...S].some(x=>x!=='atf'),cm=new Set(cmCands()),old=Date.now()-ucAge()*864e5;
+ return gmAro().filter(it=>!UC.done.has(String(it.id))&&((atf&&cm.has(it))||(sh&&!(it.xf&&it.xf.ucShop>old)&&!(it.fl&&it.fl.length>1)))).sort((a,b)=>(+b.ml>0)-(+a.ml>0))};
+function ucAgeSet(v){store('vape_uc_age',+v);ucDraw()}
+function ucRedo(){let n=0;inventory.forEach(it=>{if(it&&it.xf&&it.xf.ucShop){delete it.xf.ucShop;n++}});UC.done=new Set();store('vape_inv_master',inventory);UC.msg='🔄 '+n+' aroma\'s staan weer in de wachtrij voor de winkels.';ucDraw()}
+(function(){const o=ucDraw;ucDraw=function(){const r=o.apply(this,arguments);try{const bx=$('ucBox');if(!bx||bx.querySelector('#ucAge'))return r;const b=bx.querySelector('button.b1[onclick^="ucRun"]');if(!b)return r;const a=ucAge();
+ b.insertAdjacentHTML('afterend',`<div class="fg" style="margin:8px 0 4px"><label>Winkels opnieuw doorzoeken na</label><select id="ucAge" onchange="ucAgeSet(this.value)"><option value="1"${a===1?' selected':''}>1 dag</option><option value="7"${a===7?' selected':''}>7 dagen</option><option value="30"${a===30?' selected':''}>30 dagen (standaard)</option></select></div><button class="b2" style="width:100%" ${UC.run?'disabled':''} onclick="ucRedo()">🔄 Winkels nu opnieuw doorzoeken (alles terug in de wachtrij)</button>`)}catch{}return r}})();
