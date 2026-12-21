@@ -297,3 +297,13 @@ button.x[data-lb]{width:auto;min-width:36px;height:auto;min-height:36px;padding:
 /* v8.71.4: knoppenrijen in een raster mogen krimpen (geen horizontale scroll bij brede lettertypes) */
 .g2>button{min-width:0;overflow-wrap:anywhere}
 @media(max-width:480px){.g2>button.sm{padding-left:6px;padding-right:6px;font-size:.8rem}}
+
+/* v8.82.0: grotere tikdoelen en leesbaardere koplabels */
+.chip,.pane>.secbar .chip{min-height:36px;display:inline-flex;align-items:center;justify-content:center}
+header>button .icl{font-size:.54rem;font-weight:600;opacity:.9}
+label:has(>input[type=checkbox]){min-height:32px}
+.cbx,input[type=checkbox]{min-width:20px;min-height:20px}
+header>button:not(#inst),header>button.hasicl:not(#inst){height:48px!important;padding-bottom:3px!important}
+header>button .icl{line-height:1.15;overflow:visible}
+/* terugknop bedekte de titel; nu naast de rij met Alles in-/uitklappen en scrolt mee */
+#backPill{position:absolute!important;top:calc(env(safe-area-inset-top) + 86px)!important;left:12px;z-index:44}

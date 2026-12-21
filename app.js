@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=(id,d=0)=>{const v=parseFloat($(id).value);return isNaN(v)?d:v};
 const today=()=>new Date().toLocaleDateString('nl-BE');
-var __elq=[];const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{try{elPush('laden','Kon '+k+' niet lezen; standaardwaarde gebruikt')}catch{}return d}};
+var __elq=[];const load=(k,d)=>{try{let v=JSON.parse(localStorage.getItem(k));if(!v)return d;if(Array.isArray(d)){if(!Array.isArray(v)){try{elPush('laden',k+' had een onverwacht formaat; standaardwaarde gebruikt')}catch{}return d}if(v.some(x=>x==null))v=v.filter(x=>x!=null)}else if(d&&typeof d==='object'&&(typeof v!=='object'||Array.isArray(v))){try{elPush('laden',k+' had een onverwacht formaat; standaardwaarde gebruikt')}catch{}return d}return v}catch{try{elPush('laden','Kon '+k+' niet lezen; standaardwaarde gebruikt')}catch{}return d}};
 let chgT=0;const CHGK=['vape_disp','vape_dispu','vape_setups','vape_gear','vape_inv_master','vape_steep_master','vape_saved_recipes','vape_log','vape_liquids','vape_bases','vape_bottles','vape_devs','vape_prices','vape_emptybt','vape_gifts','vape_tpl'];
 let fullT=0;const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(CHGK.includes(k)&&Date.now()-chgT>60000){chgT=Date.now();localStorage.setItem('vape_chg',String((+localStorage.getItem('vape_chg')||0)+1))}}catch{if(Date.now()-fullT>8000){fullT=Date.now();try{elPush('opslag','Opslaan van '+k+' mislukt (opslag vol?)')}catch{}try{toast('⚠️ Opslag vol: wijziging NIET bewaard. Maak een backup en ruim op.')}catch{}}}};
 let tt;const toast=m=>{if(typeof humErr==='function')m=humErr(m);const t=$('toast');t.textContent=m;try{if(/^(✅ (Gecontroleerd en opgeslagen|Back-up in de browser opgeslagen|Mix)|📉 \d+ aroma)/.test(m)&&typeof sparkle==='function')sparkle()}catch{}t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
@@ -6730,7 +6730,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.81.4';
+var APPV='8.82.0';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
