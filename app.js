@@ -1306,7 +1306,7 @@ setTimeout(bkCheck,2500);
 /* ===== v5.5.4 backup-bewaking en blijvende opslag ===== */
 function chgN(){return +localStorage.getItem('vape_chg')||0}
 (function(){const m=markBackup;window.markBackup=function(){m();try{localStorage.setItem('vape_chg','0')}catch{}}})();
-function bkCheck(){const b=$('bkBar');if(!b)return;if(!(log.length||saved.length))return;if(b.style.display==='flex')return;
+function bkCheck(){const b=$('bkBar');if(!b)return;if(!(log.length||saved.length>1))return;if(b.style.display==='flex')return;
  const age=Date.now()-load('vape_lastbackup',0),old=bkDays()>0&&age>bkDays()*864e5,many=bkDays()>0&&chgN()>=8&&age>864e5;
  if(!(old||many)||load('vape_bksnooze',0)>Date.now())return;
  const why=old?'de laatste is ouder dan '+bkDays()+' dagen':chgN()+' wijzigingen sinds je laatste backup';
@@ -6730,7 +6730,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.82.0';
+var APPV='8.83.0';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
@@ -7385,7 +7385,7 @@ function ucDraw(){const o=$('ucBox');if(!o)return;const S=ucSel(),sum=d=>d?cmSum
  o.innerHTML=`<div class="sub" style="margin-bottom:4px"><b>Bronnen</b></div>`+ucSrcAll().map(x=>`<label class="sub" style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><input type="checkbox" class="cbx" ${S.has(x.id)?'checked':''} onchange="ucTog('${esc(x.id)}',this.checked)"><span><b>${esc(x.n)}</b><br><span style="opacity:.7">${esc(x.d)}</span></span></label>`).join('')+
  `<label class="sub" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="ucMore" class="cbx" checked> Bij toepassen ook de productpagina lezen (merk, %, steep, drager, plaatje, EAN, voorraad; alleen lege velden)</label>
  <div class="fg" style="margin:8px 0"><label>Aantal aroma's per keer (1 tot 50)</label><input type="number" id="ucN" min="1" max="50" value="${UC.n}" inputmode="numeric" onchange="ucN(this.value)"></div>${cmGapSel()}<button class="b1" style="width:100%" ${UC.run?'disabled':''} onclick="ucRun(UC.n)">🌐 Haal de volgende ${Math.min(UC.n,ucCands().length)} op (${ucCands().length} in de wachtrij)</button>
- <details style="margin-top:6px"><summary class="sub">ℹ️ Welke velden worden opgehaald?</summary><div class="sub" style="line-height:1.5"><b>AllTheFlavors</b>: gemiddeld %, bereik (van/tot), aantal recepten, score en stemmen, flavor notes, beschrijving, tags, combineert met, gelijkaardig, populaire recepten. Vult aanbevolen % en max % in als die leeg zijn.<br><b>Winkels</b>: prijs, flesgrootte, merk, aanbevolen %, max %, steeptijd, drager (PG/VG), plaatje, EAN, artikelnummer, voorraadstatus, dieet, land, houdbaarheid. Een winkel levert alleen wat op zijn pagina staat. De pauze tussen aanvragen stel je in bij Communitydata.</div></details>`+
+ <details style="margin-top:6px"><summary class="sub">ℹ️ Welke velden worden opgehaald?</summary><div class="sub" style="line-height:1.5"><b>AllTheFlavors</b>: gemiddeld %, bereik (van/tot), aantal recepten, score en stemmen, flavor notes, beschrijving, tags, combineert met, gelijkaardig, populaire recepten. Vult aanbevolen % en max % in als die leeg zijn.<br><b>Winkels</b>: prijs, flesgrootte, merk, aanbevolen %, max %, steeptijd, drager (PG/VG), plaatje, EAN, artikelnummer, voorraadstatus, dieet, land, houdbaarheid. Een winkel levert alleen wat op zijn pagina staat. De pauze tussen aanvragen stel je hierboven in. Dezelfde pauze geldt ook bij Communitydata.</div></details>`+
  (UC.msg?`<div class="sub" style="margin-top:6px">${esc(UC.msg)}</div>`:'')+(UC.run&&UC.prog?`<div class="sub" style="margin-top:6px">${esc(UC.prog)}</div><button class="b2 sm" style="margin-top:6px" onclick="ucStop()">⏹ Stoppen</button>`:'')+
  UC.rows.map((r,i)=>`<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><div class="sub" style="flex:1;min-width:0"><b>${esc(r.it.name)}</b>${r.d?`<br>🌐 ${esc(sum(r.d))}`:''}${r.b?`<br>🛒 ${esc(r.b.sh.name)} · ${r.b.ml} ml · <b>${f(r.b.eur)}</b>`:''}</div><button class="b2 sm" style="flex:none" onclick="ucApply(${i})" title="Klopt">✔</button><button class="b2 sm" style="flex:none" onclick="ucSkip(${i})" title="Verkeerd aroma">✕</button></div>`).join('')+
  (UC.rows.length&&!UC.run?`<button class="b1" style="width:100%;margin-top:8px" onclick="ucApplyAll()">Alles toepassen (${UC.rows.length})</button>`:'')+
@@ -8171,3 +8171,45 @@ function ucRedo(){let n=0;inventory.forEach(it=>{if(it&&it.xf&&it.xf.ucShop){del
 
 /* ===== v8.81.4: Le Vapoteur Discount: zoeklink wees naar de accountpagina ===== */
 (function(){try{if(load('vape_lv_fix',0))return;const S=psShops();let c=0;S.forEach(x=>{if(/levapoteur-discount\.fr\/mon-compte/i.test(x.url||'')){x.url='https://www.levapoteur-discount.fr/recherche?controller=search&s={q}';c++}});if(c)store('vape_shops',S);store('vape_lv_fix',1)}catch{}})();
+
+/* ===== v8.83.0: live wisselkoersen voor winkels in $ of £ ===== */
+function fxGet(){const f=load('vape_fx',{});return f&&typeof f==='object'?f:{}}
+(function(){const o=psShops;psShops=function(){const S=o.apply(this,arguments),f=fxGet();(S||[]).forEach(sh=>{const c=String(sh.code||'').toUpperCase();if(c&&c!=='EUR'&&!sh.fxManual&&f[c]>0)sh.rate=f[c]});return S}})();
+(function(){const o=psShopSet;psShopSet=function(n,k,v){if(k!=='rate')return o.apply(this,arguments);const S=psShops();if(!S[n])return;S[n].rate=psNum(v)||1;S[n].fxManual=true;store('vape_shops',S)}})();
+async function fxFetch(u){if(NAT.ok){const r=await natP('CapacitorHttp').request({url:u,method:'GET',headers:{Accept:'application/json'}});if(r.status>=400)throw new Error('HTTP '+r.status);return typeof r.data==='string'?JSON.parse(r.data):r.data}const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function fxRefresh(force){const f=fxGet();if(!force&&f.t&&Date.now()-f.t<20*36e5)return f;
+ const need=[...new Set(psShops().map(s=>String(s.code||'').toUpperCase()).filter(c=>c&&c!=='EUR'))];if(!need.length)return f;
+ let rates=null;
+ for(const u of ['https://api.frankfurter.dev/v1/latest?base=EUR&symbols='+need.join(','),'https://open.er-api.com/v6/latest/EUR']){try{const j=await fxFetch(u);if(j&&j.rates){rates=j.rates;break}}catch{}}
+ if(!rates)return f;const n={t:Date.now()};need.forEach(c=>{const x=+rates[c];if(x>0)n[c]=Math.round(1e4/x)/1e4});if(Object.keys(n).length<2)return f;store('vape_fx',n);return n}
+function fxUnlock(){const S=psShops();S.forEach(x=>{delete x.fxManual});store('vape_shops',S)}
+async function fxNow(i){toast('⏳ Koersen ophalen…');fxUnlock();const f=await fxRefresh(true);if(f&&f.t&&Date.now()-f.t<6e4){toast('✅ Koersen bijgewerkt');}else toast('⚠️ Koersen ophalen mislukt, de laatste koers blijft gelden');try{psShopsUI(i)}catch{}}
+setTimeout(()=>{try{if(location.protocol!=='file:')fxRefresh()}catch{}},2500);
+(function(){const o=psShopsFix;psShopsFix=function(i){const r=o.apply(this,arguments);try{const out=$('psOut-'+i);if(!out||out.querySelector('#fxNote'))return r;const f=fxGet(),ks=Object.keys(f).filter(k=>k!=='t');const t=f.t?new Date(f.t).toLocaleDateString('nl-BE',{day:'numeric',month:'short'}):'';
+ const h=`<div id="fxNote" class="sub" style="margin:6px 0">💱 ${ks.length?ks.map(k=>'1 '+k+' = €'+f[k].toFixed(3).replace('.',',')).join(' · ')+' (bijgewerkt '+t+')':'Koersen nog niet opgehaald (vaste waarde wordt gebruikt)'} <a href="#" onclick="fxNow(${i});return false">↻ nu vernieuwen</a></div>`;
+ const g=out.querySelector('#psFlt');const anchor=g?g.closest('.fg')||g.parentElement:null;if(anchor)anchor.insertAdjacentHTML('afterend',h);else out.insertAdjacentHTML('afterbegin',h)}catch{}return r}})();
+
+/* ===== v8.83.0: dubbel item in twee lijsten (bv. coil/tank en podvoorraad): uit één lijst halen ===== */
+function xpDrop(i){const p=(window._xpL||[])[i];if(!p||p.t==='d')return;const lst=p.t==='g'?gear:podinv,nm=p.t==='g'?'Coils/tanks':'Podvoorraad';
+ if((setups||[]).some(st=>st&&['dev','coil','bat','at'].some(f=>st[f]!=null&&String(st[f])===String(p.o.id))))return toast('⚠️ "'+p.o.name+'" is gekoppeld aan een setup. Verwijder eerst die koppeling.');
+ if(!confirm('"'+p.o.name+'" uit '+nm+' halen? Het staat ook in een andere lijst en blijft daar staan. Je kunt dit ongedaan maken.'))return;
+ undoPush('Dubbel onderdeel uit '+nm+' gehaald');const k=lst.indexOf(p.o);if(k>-1)lst.splice(k,1);XPSV(p);try{gzSave()}catch{}try{gzRender()}catch{}toast('🗑️ Uit '+nm+' gehaald');$('xpBox').innerHTML=xpHTML()}
+(function(){const o=xpRow;xpRow=function(p,i){let h=o.apply(this,arguments);try{if(p.also&&p.also.length&&p.t!=='d'){const nm=p.t==='g'?'Coils/tanks':'Podvoorraad';h=h.replace('<div id="xpE'+i+'">','<button class="b2" style="width:100%;margin-top:6px" onclick="xpDrop(\''+i+'\')">🗑️ Haal uit '+nm+' (staat ook elders)</button><div id="xpE'+i+'">')}}catch{}return h}})();
+
+/* ===== v8.83.0: korte uitleg (rondleiding), back-upmelding onder de koptekst ===== */
+var TOUR=[
+['👋 Welkom bij E-Liquid Lab','Dit is je eigen mixlab: je voorraad, je recepten, je liquids en je gebruik op één plek. Onderaan staan de hoofdschermen. Met de pijltjes links en rechts van die balk zie je de rest.'],
+['📅 Vandaag','Hier zie je hoeveel je vandaag hebt opgevuld, wat het kost en hoe je week eruitziet. Met de 💧-knop bovenaan log je in één tik een vulling.'],
+['🧪 Mixen','Vul inhoud, nicotine en VG/PG in en kies je aroma\'s. De app rekent uit hoeveel ml en gram van alles je nodig hebt, en waarschuwt bij onzin of te weinig voorraad. Sla het op als recept.'],
+['📦 Voorraad','Je aroma\'s, basis, nicotine en materiaal. Zet een drempel, dan krijg je een seintje als iets bijna op is. Je kunt scannen, importeren en prijzen laten zoeken.'],
+['🍶 Liquids','Je gemixte flesjes met steeptijd, zakflesjes om te verdelen en je favorieten voor snel opvullen. In het Opvullen-scherm zet je met ☆ tot 8 favorieten vast.'],
+['🤖 AI & aanvullen','Laat de app gegevens ophalen uit AllTheFlavors en winkels, en prijzen zoeken. Jij bevestigt elk resultaat: er verandert niets zonder jouw ja. Dit werkt alleen in de apk.'],
+['💾 Back-up en opties','Met ⚙️ bovenaan open je de instellingen. Maak daar regelmatig een back-up. Deze uitleg kun je daar ook opnieuw bekijken.']];
+var TOURI=0;
+function tourShow(i){TOURI=Math.max(0,Math.min(TOUR.length-1,i));let o=$('tourBox');if(!o){document.body.insertAdjacentHTML('beforeend','<div id="tourBox" style="position:fixed;inset:0;z-index:200;background:rgba(5,10,20,.72);display:flex;align-items:center;justify-content:center;padding:16px"><div id="tourCard" style="background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:18px;max-width:420px;width:100%;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.5)"></div></div>');o=$('tourBox')}
+ const t=TOUR[TOURI],last=TOURI===TOUR.length-1;$('tourCard').innerHTML=`<div class="sub" style="margin-bottom:6px">${TOURI+1} van ${TOUR.length}</div><div style="font-size:1.1rem;font-weight:800;margin-bottom:8px">${t[0]}</div><div style="font-size:.92rem;line-height:1.5">${t[1]}</div><div style="display:flex;gap:8px;margin-top:16px"><button class="b2" style="flex:1" ${TOURI?'':'disabled'} onclick="tourShow(TOURI-1)">‹ Terug</button><button class="b1" style="flex:2" onclick="${last?'tourClose()':'tourShow(TOURI+1)'}">${last?'✅ Klaar':'Volgende ›'}</button></div>${last?'':'<div style="text-align:center;margin-top:10px"><a href="#" class="sub" onclick="tourClose();return false">Overslaan</a></div>'}`}
+function tourClose(){const o=$('tourBox');if(o)o.remove();store('vape_tour',1)}
+(function(){try{v6card('sec-backup','tourCard0','👋 Korte uitleg','<p class="note">Een rondleiding van een minuut door de hoofdschermen.</p><button class="b2" style="width:100%" onclick="tourShow(0)">👋 Uitleg bekijken</button>');const c=$('tourCard0'),h=$('sec-backup');if(c&&h&&h.firstChild!==c)h.insertBefore(c,h.firstChild)}catch{}
+ setTimeout(()=>{try{if(!load('vape_tour',0)&&!(log&&log.length)&&!(saved&&saved.length>1))tourShow(0)}catch{}},1800)})();
+/* back-upmelding: gewone regel onder de koptekst in plaats van over de titel */
+(function(){const mv=()=>{try{const b=$('bkBar'),h=document.querySelector('header');if(b&&h&&h.nextSibling!==b)h.parentNode.insertBefore(b,h.nextSibling)}catch{}};mv();setTimeout(mv,500)})();

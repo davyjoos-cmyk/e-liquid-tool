@@ -1,0 +1,12 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(800);
+const r=await p.evaluate(()=>{gear.length=0;podinv.length=0;gear.push({id:'g1',k:'coil',name:'M2 0.8 ohm',qty:3,xf:{ohm:.8}},{id:'g2',k:'coil',name:'Andere coil',qty:1,xf:{ohm:1}});podinv.push({id:'p1',name:'M2 0.8 ohm',qty:5,xf:{ohm:.8}},{id:'p2',name:'Pod X',qty:1,xf:{cap:2}});
+ setups.length=0;document.body.insertAdjacentHTML('beforeend','<div id="xpBox"></div>');
+ $('xpBox').innerHTML=xpHTML();const html=$('xpBox').innerHTML;const btns=(html.match(/Haal uit (Coils\/tanks|Podvoorraad)/g)||[]);
+ const i=window._xpL.findIndex(p=>p.t==='p'&&p.o.name==='M2 0.8 ohm');xpDrop(i);
+ return {btns:btns.length,g:gear.map(x=>x.id).join(','),p:podinv.map(x=>x.id).join(','),noBtn:!/Haal uit/.test($('xpBox').innerHTML),stored:JSON.parse(localStorage.getItem('vape_podinv')).length}});
+let n=0;const ok=(c,m)=>{if(!c){console.log('FAIL',m,JSON.stringify(r));n++}};
+ok(r.btns===2,'knop bij beide rijen');ok(r.p==='p2','uit podvoorraad');ok(r.g==='g1,g2','coil blijft');ok(r.noBtn,'knop weg');ok(r.stored===1,'opgeslagen');ok(!errs.length,'fouten '+errs.join(';'));
+console.log(n?'FOUT':'ALLES OK');await b.close();process.exit(n?1:0)})();

@@ -307,3 +307,5 @@ header>button:not(#inst),header>button.hasicl:not(#inst){height:48px!important;p
 header>button .icl{line-height:1.15;overflow:visible}
 /* terugknop bedekte de titel; nu naast de rij met Alles in-/uitklappen en scrolt mee */
 #backPill{position:absolute!important;top:calc(env(safe-area-inset-top) + 86px)!important;left:12px;z-index:44}
+/* v8.83.0: back-up- en updatemelding als gewone regel onder de koptekst */
+#bkBar{position:static!important;margin:8px 12px 0!important;top:auto!important;left:auto!important;right:auto!important}
