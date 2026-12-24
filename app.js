@@ -5146,7 +5146,7 @@ function qfFill(){const d=devOf(QF.dev);if(!d)return;const ml=parseFloat(String(
  if(QF.ml!==''&&!(ml>0&&ml<=50))return toast('⚠️ Geef een hoeveelheid tussen 0 en 50 ml');
  const oL=d.liq,oM=d.fillMl,had=Object.prototype.hasOwnProperty.call(d,'fillMl');
  try{if(QF.liq)d.liq=QF.liq;if(ml>0)d.fillMl=ml;pfAdd(d.id)}finally{d.liq=oL;if(had)d.fillMl=oM;else delete d.fillMl;store('vape_devs',devs)}
- qfClose()}
+ toast("✅ Gevuld"+(d.name?": "+d.name:""));qfDraw()}
 function qfPick(k,v){QF[k]=v;if(k==='dev'){QF.ml=''}qfDraw()}
 function qfFavGo(id){QF.liq=String(id);qfFill()}
 qfOpen=function(force){
@@ -6730,7 +6730,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.83.0';
+var APPV='8.83.1';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
