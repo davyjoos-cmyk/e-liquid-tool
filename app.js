@@ -6730,7 +6730,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.85.0';
+var APPV='8.86.0';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
@@ -8227,7 +8227,7 @@ function cqDel(){try{localStorage.removeItem('vape_akey')}catch{}$('cqKey').valu
 async function cqTest(){cqSave();if(!cqKey())return;const e=$('cqStat');e.textContent='⏳ Testen…';try{const t=await cqAsk('Antwoord alleen met het woord: OK',{});e.innerHTML='✅ Werkt: Claude antwoordde “'+esc(String(t).slice(0,40))+'”.'}catch(x){e.innerHTML='⚠️ '+esc(x.message||String(x))}setTimeout(cqStatDraw,6000)}
 async function cqAsk(prompt,o){
  const key=cqKey();if(!key)throw new Error('Geen Claude-sleutel');
- const model=cqModel(),web=!!load('vape_aweb',false)&&typeof G_SEARCH==='string'&&String(prompt).indexOf(G_SEARCH)===0;
+ const model=cqModel(),web=!!o.web||(!!load('vape_aweb',false)&&typeof G_SEARCH==='string'&&String(prompt).indexOf(G_SEARCH)===0);
  const user=prompt+(o.json?'\n\nGeef je antwoord ALLEEN als geldige JSON, zonder uitleg ervoor of erna.':'\n\nGeef je antwoord ALLEEN als platte tekst, zonder uitleg ervoor of erna.');
  const go=async(withWeb)=>{
   const body={model,max_tokens:8000,system:G_SYS,messages:[{role:'user',content:(o.images&&o.images.length)?o.images.map(m=>({type:'image',source:m})).concat([{type:'text',text:user}]):user}]};
@@ -8275,3 +8275,58 @@ mgFind=function(t){const N=s=>String(s).replace(/Claude/g,'Gemini');return[...do
 (function(){let q=[],t=0;new MutationObserver(ms=>{if(!cqKey())return;ms.forEach(m=>m.addedNodes.forEach(n=>q.push(n)));if(!t)t=requestAnimationFrame(()=>{t=0;const L=q.splice(0);L.forEach(n=>{try{cqWalk(n)}catch{}})})}).observe(document.body,{childList:true,subtree:true})})();
 (function(){const s=cqSave,d=cqDel;cqSave=function(){s.apply(this,arguments);cqRel()};cqDel=function(){d.apply(this,arguments);cqRel()}})();
 setTimeout(cqRel,300);setTimeout(cqRel,2500);
+
+/* v8.86.0: Claude doet meer zelf: chat, auto-aanvullen, scans, prijzen, snelle check, proeftips */
+function cqOpt(k){const o=load('vape_aopt',{fill:true,rev:true,tip:true});return !o||o[k]!==false}
+function cqOptSave(){store('vape_aopt',{fill:$('cqOFill').checked,rev:$('cqORev').checked,tip:$('cqOTip').checked})}
+function cqOptInit(){try{if(!$('cqOFill'))return;$('cqOFill').checked=cqOpt('fill');$('cqORev').checked=cqOpt('rev');$('cqOTip').checked=cqOpt('tip')}catch{}}
+async function cqCall(messages,o){o=o||{};const key=cqKey();if(!key)throw new Error('Geen Claude-sleutel');const model=cqModel();
+ const body={model,max_tokens:o.max||2000,system:o.system||G_SYS,messages};
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),120000);let r;
+ try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)})}
+ catch(e){clearTimeout(to);throw new Error(e&&e.name==='AbortError'?'Claude antwoordde niet op tijd':'Geen verbinding met Claude')}
+ clearTimeout(to);if(r.status===401||r.status===403)throw new Error('Ongeldige Claude-sleutel');if(r.status===429)throw new Error('Te veel aanvragen of tegoed op: probeer straks opnieuw');
+ if(!r.ok)throw new Error('Claude gaf fout '+r.status);const j=await r.json();
+ try{const u=j.usage||{},P=CQP[model],s=cqUse();s.n++;s.i+=u.input_tokens||0;s.o+=u.output_tokens||0;s.usd+=((u.input_tokens||0)*P[0]+(u.output_tokens||0)*P[1])/1e6;store('vape_ause',s);cqStatDraw()}catch{}
+ const t=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n').trim();if(!t)throw new Error('Claude gaf een leeg antwoord');return t}
+/* 1. chat */
+var CQC={h:[],busy:false};
+function cqCtx(){const st=inventory.filter(i=>i.kind!=='add'&&!i.wish&&(+i.ml||0)>0).slice(0,120).map(i=>[i.name,Math.round(+i.ml)+' ml',i.rec?'aanb. '+i.rec+'%':''].filter(Boolean).join(' · '));
+ const rc=saved.slice(0,30).map(r=>({naam:r.name,aroma:(r.flavors||[]).filter(f=>f.name).map(f=>f.name+' '+f.pct+'%'),nic:r.targetNic,vg:r.targetVg}));
+ const ba=(typeof steep!=='undefined'?steep:[]).slice(-15).map(b=>({recept:b.name,score:b.rating||null,notitie:b.notes||'',proef:(b.tm||[]).map(x=>({dag:x.d,score:x.r,n:x.n}))}));
+ let cur='';try{cur=gRecipeCtx()}catch{}
+ return('VOORRAAD: '+JSON.stringify(st)+'\nOPGESLAGEN RECEPTEN: '+JSON.stringify(rc)+'\nBATCHES EN PROEVEN: '+JSON.stringify(ba)+'\nRECEPT IN DE CALCULATOR: '+cur).slice(0,14000)}
+function cqChatDraw(){const l=$('cqChatLog');if(!l)return;l.innerHTML=CQC.h.map(m=>'<div class="it" style="display:block;margin-bottom:6px"><div class="sub"><b>'+(m.role==='user'?'Jij':'🤖 Claude')+'</b></div><div style="white-space:pre-wrap;font-size:.9rem">'+esc(m.content)+'</div></div>').join('')+(CQC.busy?'<div class="note">⏳ Claude denkt na…</div>':'');l.scrollTop=l.scrollHeight;const h=$('cqChatHint');if(h)h.textContent=cqKey()?'Claude kent je voorraad, recepten en batches en antwoordt kort.':'Voeg eerst je Claude-sleutel toe bij Instellingen.'}
+function cqChatQ(q){const i=$('cqChatIn');if(i)i.value=q;cqChatSend()}
+function cqChatClear(){CQC.h=[];cqChatDraw()}
+async function cqChatSend(){const i=$('cqChatIn');if(!i||CQC.busy)return;const q=i.value.trim();if(!q)return;if(!cqKey()){cqChatDraw();return toast('🔑 Zet eerst je Claude-sleutel in bij Instellingen')}
+ CQC.h.push({role:'user',content:q});i.value='';CQC.busy=true;cqChatDraw();
+ try{const t=await cqCall(CQC.h.slice(-10).map(m=>({role:m.role,content:m.content})),{system:G_SYS+'\nJe krijgt hieronder de gegevens van de gebruiker. Gebruik ze om te antwoorden en noem alleen aroma\'s uit zijn voorraad als het om "wat heb ik" gaat. Antwoord kort (rond 150 woorden) tenzij er meer gevraagd wordt.\n'+cqCtx(),max:1500});CQC.h.push({role:'assistant',content:t})}
+ catch(e){CQC.h.push({role:'assistant',content:'⚠️ '+e.message})}CQC.busy=false;cqChatDraw()}
+/* 2. nieuw aroma automatisch aanvullen */
+(function(){const o=addInv;addInv=function(){const n0=inventory.length;const r=o.apply(this,arguments);try{if(cqKey()&&cqOpt('fill')&&inventory.length===n0+1){const it=inventory[inventory.length-1];if(it&&!it.wish&&it.kind!=='add')setTimeout(()=>{const j=inventory.indexOf(it);if(j>=0&&typeof gFill==='function')gFill([j])},700)}}catch{}return r}})();
+/* 3. scans */
+async function cqScanFles(){try{await gLabel();const t=(($('gOut')||{}).innerText||'').replace(/\s+/g,' ').trim();toast(t?t.slice(0,140):'Klaar')}catch(e){if(!/Geannuleerd|Vervangen/.test(e.message))toast('⚠️ '+e.message)}}
+async function cqScanBon(){try{const ta=$('v84Txt');if(ta)ta.value='';await bmRead();const o=$('v84Out');if(o){const p=o.closest('.pane');if(p&&p.id)try{switchTab(p.id.replace(/^tab-/,''))}catch{}setTimeout(()=>o.scrollIntoView({behavior:'smooth',block:'start'}),200)}}catch(e){if(!/Geannuleerd|Vervangen/.test(e.message))toast('⚠️ '+e.message)}}
+/* 4. prijzen opzoeken */
+async function cqPrijzen(){const L=inventory.map((it,i)=>({it,i})).filter(x=>!x.it.wish&&x.it.kind!=='add'&&!(+x.it.price>0)).slice(0,10);
+ if(!L.length)return toast('ℹ️ Alle aroma\'s hebben al een prijs');
+ const inp=L.map((x,k)=>({id:String(k+1),naam:x.it.name,...(+x.it.size>0?{fles_ml:+x.it.size}:{})}));
+ try{toast('⏳ Claude zoekt prijzen…');
+  const j=await gText(G_SEARCH+'Zoek de actuele verkoopprijs (in euro, incl. btw) van deze e-liquid aroma\'s bij webshops die naar België leveren: '+JSON.stringify(inp)+'.\nGeef JSON: een object met per "id" {"prijs":getal,"fles_ml":getal,"winkel":"naam","url":"productpagina"}. Laat een id weg als je geen prijs vindt. Verzin geen prijzen.',{json:true,web:true});
+  undoPush('Prijzen opzoeken');let n=0;L.forEach((x,k)=>{const d=j&&j[String(k+1)];if(!d||typeof d!=='object')return;const p=gClamp(d.prijs,0.5,500),sz=gClamp(d.fles_ml,1,1000);if(!p)return;x.it.price=+p.toFixed(2);if(!(+x.it.size>0)&&sz)x.it.size=sz;if(d.winkel)x.it.pshop=String(d.winkel).slice(0,40);if(/^https?:\/\//.test(String(d.url||'')))x.it.purl=String(d.url).slice(0,300);x.it.pt=Date.now();x.it.ai=true;n++});
+  store('vape_inv_master',inventory);renderInventory();toast(n?'✅ '+n+' prijzen ingevuld (controleer ze)':'Geen prijzen gevonden')}catch(e){if(!/Geannuleerd|Vervangen/.test(e.message))toast('⚠️ '+e.message)}}
+/* 5. snelle check onder de calculator */
+async function cqRev(manual){if(!manual&&!cqKey())return;const out=$('cqRevOut');if(!out)return;out.style.display='block';out.textContent='⏳ Claude kijkt naar je recept…';
+ try{const j=await gText('Beoordeel dit e-liquid recept kort voor een hobbyist.\nRecept (JSON): '+gRecipeCtx()+'\nAroma\'s in voorraad: '+JSON.stringify(gStock(80))+'\n\nGeef JSON: {"score":getal 1-10,"samenvatting":"max 2 zinnen","risicos":["max 3 korte punten, bv. te hoog aromapercentage of een vreemde nicotine- of VG-verhouding"],"tip":"1 concrete verbetering"}. Wees eerlijk en kort.',{json:true,t:.2});
+  const s=gClamp(j&&j.score,1,10),R=Array.isArray(j&&j.risicos)?j.risicos.slice(0,3):[];out.innerHTML='<b>🤖 Check'+(s!=null?' · '+s+'/10':'')+'</b><br>'+esc((j&&j.samenvatting)||'')+(R.length?'<br>⚠️ '+R.map(esc).join('<br>⚠️ '):'')+(j&&j.tip?'<br>💡 '+esc(j.tip):'')+'<br><span style="opacity:.7">AI-antwoord: controleer nicotine en percentages zelf.</span>'}
+ catch(e){out.textContent=/Geannuleerd|Vervangen/.test(e.message)?'':'⚠️ '+e.message}}
+(function(){const o=saveRecipeV;saveRecipeV=function(){const r=o.apply(this,arguments);try{if(cqKey()&&cqOpt('rev'))setTimeout(()=>cqRev(false),500)}catch{}return r}})();
+/* 6. proeftip na een proefmoment */
+async function cqTip(i){const b=steep[i];if(!b)return;try{const r=(saved.find(x=>x.name===b.name)||(log.find(l=>l.r&&l.r.name===b.name)||{}).r)||{};
+ const t=await gText('Een hobbyist proeft zijn eigen e-liquid tijdens het steepen. Gegevens (JSON): '+JSON.stringify({recept:b.name,aromas:(r.flavors||[]).map(f=>f.name+' '+f.pct+'%'),nicotine:r.targetNic,vg:r.targetVg,score:b.rating||null,notitie:b.notes||'',proefmomenten:(b.tm||[]).map(x=>({dag:x.d,score:x.r,n:x.n}))})+'\nGeef in 1 tot 2 korte zinnen een tip: wat zegt de ontwikkeling over de steeptijd, of wat zou je bij een volgende batch aanpassen? Verzin niets als er te weinig data is.',{t:.3});
+ b.tip=String(t).replace(/\s+/g,' ').trim().slice(0,300);b.tipd=Date.now();store('vape_steep_master',steep);renderSteep();toast('🤖 '+b.tip.slice(0,110))}catch(e){}}
+(function(){const o=tmAdd;tmAdd=function(i){const b=steep[i],n0=b&&b.tm?b.tm.length:0;const r=o.apply(this,arguments);try{if(cqKey()&&cqOpt('tip')&&steep[i]&&steep[i].tm&&steep[i].tm.length>n0)setTimeout(()=>cqTip(i),500)}catch{}return r}})();
+(function(){const o=tmPanel;tmPanel=function(b,i){return o(b,i)+(b&&b.tip?'<div class="sub" style="margin-top:6px">🤖 '+esc(b.tip)+'</div>':'')}})();
+cqOptInit();cqChatDraw();
+(function(){const o=cqSave;cqSave=function(){o.apply(this,arguments);cqChatDraw()}})();
