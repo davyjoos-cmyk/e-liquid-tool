@@ -6730,7 +6730,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.84.0';
+var APPV='8.85.0';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
@@ -8230,7 +8230,7 @@ async function cqAsk(prompt,o){
  const model=cqModel(),web=!!load('vape_aweb',false)&&typeof G_SEARCH==='string'&&String(prompt).indexOf(G_SEARCH)===0;
  const user=prompt+(o.json?'\n\nGeef je antwoord ALLEEN als geldige JSON, zonder uitleg ervoor of erna.':'\n\nGeef je antwoord ALLEEN als platte tekst, zonder uitleg ervoor of erna.');
  const go=async(withWeb)=>{
-  const body={model,max_tokens:8000,system:G_SYS,messages:[{role:'user',content:user}]};
+  const body={model,max_tokens:8000,system:G_SYS,messages:[{role:'user',content:(o.images&&o.images.length)?o.images.map(m=>({type:'image',source:m})).concat([{type:'text',text:user}]):user}]};
   if(o.t!=null)body.temperature=o.t;
   if(withWeb)body.tools=[{type:'web_search_20250305',name:'web_search',max_uses:4}];
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),withWeb?180000:120000);
@@ -8247,6 +8247,31 @@ async function cqAsk(prompt,o){
  if(!t)throw new Error('Claude gaf een leeg antwoord');
  if(o.json){return gJson(t)}
  const fb=/```[a-z]*\s*\n?([\s\S]*?)```/i.exec(t);return fb?fb[1].trim():t}
-(function(){const o=gText;gText=function(prompt,opt){opt=opt||{};if(!cqKey()||opt.photo)return o(prompt,opt);return cqAsk(prompt,opt).catch(e=>{try{toast('⚠️ '+(e&&e.message||'Claude lukte niet')+'. Je kunt het zelf via kopiëren en plakken doen.')}catch{}return o(prompt,opt)})}})();
+(function(){const o=gText;const fb=(prompt,opt)=>e=>{try{toast('⚠️ '+(e&&e.message||'Claude lukte niet')+'. Je kunt het zelf via kopiëren en plakken doen.')}catch{}return o(prompt,opt)};
+gText=function(prompt,opt){opt=opt||{};if(!cqKey())return o(prompt,opt);if(opt.photo)return cqPhotos(4).then(im=>cqAsk(prompt,{...opt,images:im}).catch(fb(prompt,opt)));return cqAsk(prompt,opt).catch(e=>{try{toast('⚠️ '+(e&&e.message||'Claude lukte niet')+'. Je kunt het zelf via kopiëren en plakken doen.')}catch{}return o(prompt,opt)})}})();
 (function(){const o=gOutSet;gOutSet=function(h){if(cqKey()&&typeof h==='string'&&h.indexOf('⏳')>-1&&h.length<200)h=h.replace(/Gemini/g,'Claude');return o(h)}})();
 cqInit();
+
+/* v8.85.0: foto's rechtstreeks naar Claude, en Claude-namen in de app als er een sleutel is */
+function cqImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{try{const M=1568,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const data=c.toDataURL('image/jpeg',.85).split(',')[1];URL.revokeObjectURL(u);res({type:'base64',media_type:'image/jpeg',data})}catch(e){rej(e)}};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Foto onleesbaar'))};im.src=u})}
+function cqPhotos(max){return new Promise((res,rej)=>{
+ const old=$('cqPh');if(old)old.remove();
+ const d=document.createElement('div');d.id='cqPh';d.style.cssText='position:fixed;inset:0;z-index:125;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center';
+ d.innerHTML='<div class="card" style="width:100%;max-width:520px;margin:0;border-radius:18px 18px 0 0"><div class="ch"><span class="ct">📷 Kies je foto</span></div><div class="sub" style="margin-bottom:8px">Claude leest de foto rechtstreeks. Je kunt tot '+(max||4)+' foto\'s kiezen.</div><label class="b1" style="display:block;text-align:center;cursor:pointer;margin-bottom:6px">📷 Foto maken<input type="file" accept="image/*" capture="environment" hidden id="cqPh1"></label><label class="b2" style="display:block;text-align:center;cursor:pointer;margin-bottom:8px">🖼️ Uit galerij of bestanden<input type="file" accept="image/*" multiple hidden id="cqPh2"></label><div class="note" id="cqPhE" style="margin-bottom:8px"></div><button class="b2" style="width:100%" id="cqPhX">Annuleren</button></div>';
+ document.body.appendChild(d);
+ const close=()=>d.remove();
+ $('cqPhX').onclick=()=>{close();rej(new Error('Geannuleerd'))};
+ const pick=async e=>{const fs=[...e.target.files].slice(0,max||4);if(!fs.length)return;$('cqPhE').textContent='⏳ Foto verwerken…';try{const out=[];for(const f of fs)out.push(await cqImg(f));close();res(out)}catch(x){$('cqPhE').textContent='⚠️ Deze foto kon ik niet lezen'}};
+ $('cqPh1').onchange=pick;$('cqPh2').onchange=pick})}
+var CQR=new Map();
+function cqRepl(s){if(/^\s*Geen sleutel nodig: de app maakt een opdracht/.test(s))return'De app stuurt je opdracht rechtstreeks naar Claude en toont het antwoord hier. Alleen wat je zelf invoert gaat mee: je recept en de namen van je aroma\'s. Contextknoppen vind je ook bij een recept (🤖), bij een aroma (🗂️ en selecteren) en bij de radar.';return s.replace(/Gemini/g,'Claude')}
+function cqSkip(n){const p=n.parentElement;if(!p)return true;if(p.closest('#gDlg,#cqPh,[data-keepgem],#lblInfo,script,style,textarea'))return true;if(p.id==='toast'&&/^\W*❌ Gemini|API-sleutel|achtergrond/i.test(n.nodeValue))return true;return false}
+function cqWalk(root){if(!root)return;const tx=root.nodeType===3?root.nodeValue:root.textContent;if(!tx||(tx.indexOf('Gemini')<0&&tx.indexOf('Geen sleutel nodig')<0))return;
+ const nodes=[];if(root.nodeType===3)nodes.push(root);else if(root.nodeType===1){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))nodes.push(n)}
+ nodes.forEach(n=>{const v=n.nodeValue;if(v.indexOf('Gemini')<0&&!/Geen sleutel nodig: de app maakt/.test(v))return;if(cqSkip(n))return;const nv=cqRepl(v);if(nv!==v){CQR.set(n,v);n.nodeValue=nv}})}
+function cqMark(){try{document.querySelectorAll('.card .ch .ct').forEach(e=>{const t=e.textContent.trim();if(t==='✨ AI-achtergrond · Gemini'||t==='🤖 Instructie voor Gemini'){const c=e.closest('.card');if(c)c.dataset.keepgem='1'}})}catch{}}
+function cqRel(){if(cqKey()){cqMark();cqWalk(document.body)}else{CQR.forEach((v,n)=>{if(n.isConnected)n.nodeValue=v});CQR.clear()}}
+mgFind=function(t){const N=s=>String(s).replace(/Claude/g,'Gemini');return[...document.querySelectorAll('.card')].find(c=>{const e=c.querySelector(':scope>.ch>.ct');return e&&N(e.textContent.trim())===N(t)})};
+(function(){let q=[],t=0;new MutationObserver(ms=>{if(!cqKey())return;ms.forEach(m=>m.addedNodes.forEach(n=>q.push(n)));if(!t)t=requestAnimationFrame(()=>{t=0;const L=q.splice(0);L.forEach(n=>{try{cqWalk(n)}catch{}})})}).observe(document.body,{childList:true,subtree:true})})();
+(function(){const s=cqSave,d=cqDel;cqSave=function(){s.apply(this,arguments);cqRel()};cqDel=function(){d.apply(this,arguments);cqRel()}})();
+setTimeout(cqRel,300);setTimeout(cqRel,2500);

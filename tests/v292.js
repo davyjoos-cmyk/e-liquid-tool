@@ -31,7 +31,7 @@ R.retry=await p.evaluate(async()=>{const j=await gText(G_SEARCH+'Zoek nog iets',
 // platte tekst
 mode='ok';R.txt=await p.evaluate(async()=>{const t=await gText('Schrijf',{});return t});
 // foto-opdracht blijft kopieer/plak
-R.photo=await p.evaluate(async()=>{const pr=gText('Foto',{json:true,photo:true}).catch(()=>{});await new Promise(r=>setTimeout(r,200));const d=!!$('gDlg');if($('gNo'))$('gNo').click();await pr;return d});
+R.photo=await p.evaluate(async()=>{try{tourClose()}catch{}const pr=gText('Foto',{json:true,photo:true}).catch(()=>{});await new Promise(r=>setTimeout(r,200));const d=!!$('cqPh')&&!$('gDlg');if($('cqPhX'))$('cqPhX').click();await pr;return d});
 // 401 -> terugval op venster
 mode='401';R.fallback=await p.evaluate(async()=>{const pr=gText('Test',{json:true}).catch(()=>{});await new Promise(r=>setTimeout(r,500));const d=!!$('gDlg');if($('gNo'))$('gNo').click();await pr;return d});
 // verbruik en back-up
@@ -41,6 +41,6 @@ let n=0;const ok=(c,m)=>{if(!c){console.log('FAIL',m,JSON.stringify(R));n++}};
 ok(R.noKey,'zonder sleutel: oud venster');ok(R.stored,'sleutel en model bewaard');ok(R.badKey,'sleutel zonder sk-ant- geweigerd');
 ok(R.json.j&&R.json.j.b==='x'&&!R.json.dlg,'json rechtstreeks');ok(R.hdr,'headers');ok(R.model,'model');ok(R.sys,'systeemprompt');ok(R.noTools,'geen internet bij gewone opdracht');
 ok(R.tools,'internet bij opzoek-opdracht');ok(R.retry&&R.retryCalls===2,'terugval zonder internet bij 400');ok(R.txt==='{"a":[1,2],"b":"x"}'||/"b"/.test(R.txt),'platte tekst');
-ok(R.photo,'foto blijft kopieer/plak');ok(R.fallback,'terugval bij 401');
+ok(R.photo,'foto-opdracht toont fotoscherm');ok(R.fallback,'terugval bij 401');
 ok(R.use&&R.use.n>=4&&R.use.w>=2&&R.use.usd>0,'verbruik geteld');ok(!R.backup.ls&&!R.backup.bs,'sleutel niet in back-up');ok(!errs.length,'fouten '+errs.join(';'));
 console.log(n?'FOUT':'ALLES OK');await b.close();process.exit(n?1:0)})();
