@@ -3996,7 +3996,7 @@ function lvBt(){const s=$('lvBt');if(!s||!s.value)return;const b=lvBtList().find
  $('lvHf').value=(cap/(Math.PI*ri*ri/1000)+b.B).toFixed(1)}
 /* herstelpunten: laatste 5 toestanden, bewaard in IndexedDB */
 var RP={db:null,N:5,last:0,gap:5e3,arm:0};
-var LS_SKIP=/^vape_(devid|lastbackup|natbk|natids|ntsent|ntfinit|sync|synct|btp|bksnooze|vers|natcal)$/,LS_DONE=/^vape_(inv_master|steep_master|saved_recipes|log|prices|bases|liquids|bottles|devs|podinv|gear|setups|disp|dispu|meas|badges|cnt)$/;
+var LS_SKIP=/^vape_(akey|devid|lastbackup|natbk|natids|ntsent|ntfinit|sync|synct|btp|bksnooze|vers|natcal)$/,LS_DONE=/^vape_(inv_master|steep_master|saved_recipes|log|prices|bases|liquids|bottles|devs|podinv|gear|setups|disp|dispu|meas|badges|cnt)$/;
 function bkStamp(){const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'_'+z(d.getHours())+'-'+z(d.getMinutes())+'-'+z(d.getSeconds())}
 function lsAll(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('vape_')===0&&!LS_SKIP.test(k)&&(k!=='vape_img'||lsNum('vape_imgbk',0))){let v=localStorage.getItem(k);if(k==='vape_cfg'){try{const c=JSON.parse(v);c.key='';c.ok=false;v=JSON.stringify(c)}catch{}}o[k]=v}}}catch{}return o}
 function lsRestore(s){let n=0;if(!s||typeof s!=='object')return 0;Object.keys(s).forEach(k=>{if(k.indexOf('vape_')!==0||LS_SKIP.test(k)||LS_DONE.test(k)||typeof s[k]!=='string')return;if(k==='vape_cfg'){try{const c=JSON.parse(s[k]),cur=load('vape_cfg',{});c.key=cur.key||'';c.ok=!!cur.ok;s[k]=JSON.stringify(c)}catch{}}try{localStorage.setItem(k,s[k]);n++}catch{}});return n}
@@ -6730,7 +6730,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.83.1';
+var APPV='8.84.0';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
@@ -8213,3 +8213,40 @@ function tourClose(){const o=$('tourBox');if(o)o.remove();store('vape_tour',1)}
  setTimeout(()=>{try{if(!load('vape_tour',0)&&!(log&&log.length)&&!(saved&&saved.length>1))tourShow(0)}catch{}},1800)})();
 /* back-upmelding: gewone regel onder de koptekst in plaats van over de titel */
 (function(){const mv=()=>{try{const b=$('bkBar'),h=document.querySelector('header');if(b&&h&&h.nextSibling!==b)h.parentNode.insertBefore(b,h.nextSibling)}catch{}};mv();setTimeout(mv,500)})();
+
+/* v8.84.0 Claude-koppeling (Anthropic API) voor de tekstopdrachten; sleutel alleen op dit toestel */
+var CQP={'claude-haiku-5-5':[0.10,0.50],'claude-sonnet-5-5':[3,15]};
+function cqKey(){try{return(localStorage.getItem('vape_akey')||'').trim()}catch{return''}}
+function cqModel(){const m=load('vape_amodel','claude-haiku-5-5');return CQP[m]?m:'claude-haiku-5-5'}
+function cqUse(){const u=load('vape_ause',{n:0,i:0,o:0,w:0,usd:0});return u&&typeof u==='object'?u:{n:0,i:0,o:0,w:0,usd:0}}
+function cqStatDraw(){const e=$('cqStat');if(!e)return;const u=cqUse();e.innerHTML=(cqKey()?'✅ Sleutel ingesteld. ':'Nog geen sleutel ingesteld. ')+(u.n?'<br>Verbruik tot nu toe: '+u.n+' opdrachten, ±$'+u.usd.toFixed(3)+' (schatting'+(u.w?', incl. '+u.w+' zoekacties':'')+'). <a href="#" onclick="cqUseReset();return false">wissen</a>':'')}
+function cqUseReset(){store('vape_ause',{n:0,i:0,o:0,w:0,usd:0});cqStatDraw()}
+function cqInit(){try{const k=$('cqKey');if(!k)return;k.value=cqKey();$('cqModel').value=cqModel();$('cqWeb').checked=!!load('vape_aweb',false);cqStatDraw()}catch{}}
+function cqSave(){const k=($('cqKey').value||'').trim();if(k&&!/^sk-ant-/.test(k)){toast('⚠️ Een Claude-sleutel begint met sk-ant-');return}try{if(k)localStorage.setItem('vape_akey',k);else localStorage.removeItem('vape_akey')}catch{}store('vape_amodel',$('cqModel').value);store('vape_aweb',!!$('cqWeb').checked);cqStatDraw();toast(k?'✅ Claude-sleutel opgeslagen':'Sleutel gewist')}
+function cqDel(){try{localStorage.removeItem('vape_akey')}catch{}$('cqKey').value='';cqStatDraw();toast('🗑️ Sleutel verwijderd')}
+async function cqTest(){cqSave();if(!cqKey())return;const e=$('cqStat');e.textContent='⏳ Testen…';try{const t=await cqAsk('Antwoord alleen met het woord: OK',{});e.innerHTML='✅ Werkt: Claude antwoordde “'+esc(String(t).slice(0,40))+'”.'}catch(x){e.innerHTML='⚠️ '+esc(x.message||String(x))}setTimeout(cqStatDraw,6000)}
+async function cqAsk(prompt,o){
+ const key=cqKey();if(!key)throw new Error('Geen Claude-sleutel');
+ const model=cqModel(),web=!!load('vape_aweb',false)&&typeof G_SEARCH==='string'&&String(prompt).indexOf(G_SEARCH)===0;
+ const user=prompt+(o.json?'\n\nGeef je antwoord ALLEEN als geldige JSON, zonder uitleg ervoor of erna.':'\n\nGeef je antwoord ALLEEN als platte tekst, zonder uitleg ervoor of erna.');
+ const go=async(withWeb)=>{
+  const body={model,max_tokens:8000,system:G_SYS,messages:[{role:'user',content:user}]};
+  if(o.t!=null)body.temperature=o.t;
+  if(withWeb)body.tools=[{type:'web_search_20250305',name:'web_search',max_uses:4}];
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),withWeb?180000:120000);
+  let r;try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)})}
+  catch(e){clearTimeout(to);throw new Error(e&&e.name==='AbortError'?'Claude antwoordde niet op tijd':'Geen verbinding met Claude')}
+  clearTimeout(to);
+  if(r.status===401||r.status===403)throw new Error('Ongeldige Claude-sleutel');
+  if(r.status===429)throw new Error('Te veel aanvragen of tegoed op: probeer straks opnieuw');
+  if(!r.ok){let m='';try{m=((await r.json()).error||{}).message||''}catch{}const er=new Error('Claude gaf fout '+r.status+(m?': '+m.slice(0,90):''));er.status=r.status;throw er}
+  return r.json()};
+ let j;try{j=await go(web)}catch(e){if(web&&e.status===400)j=await go(false);else throw e}
+ try{const u=j.usage||{},P=CQP[model],w=(u.server_tool_use&&u.server_tool_use.web_search_requests)||0,s=cqUse();s.n++;s.i+=u.input_tokens||0;s.o+=u.output_tokens||0;s.w+=w;s.usd+=((u.input_tokens||0)*P[0]+(u.output_tokens||0)*P[1])/1e6+w*0.01;store('vape_ause',s);cqStatDraw()}catch{}
+ const t=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n').trim();
+ if(!t)throw new Error('Claude gaf een leeg antwoord');
+ if(o.json){return gJson(t)}
+ const fb=/```[a-z]*\s*\n?([\s\S]*?)```/i.exec(t);return fb?fb[1].trim():t}
+(function(){const o=gText;gText=function(prompt,opt){opt=opt||{};if(!cqKey()||opt.photo)return o(prompt,opt);return cqAsk(prompt,opt).catch(e=>{try{toast('⚠️ '+(e&&e.message||'Claude lukte niet')+'. Je kunt het zelf via kopiëren en plakken doen.')}catch{}return o(prompt,opt)})}})();
+(function(){const o=gOutSet;gOutSet=function(h){if(cqKey()&&typeof h==='string'&&h.indexOf('⏳')>-1&&h.length<200)h=h.replace(/Gemini/g,'Claude');return o(h)}})();
+cqInit();
