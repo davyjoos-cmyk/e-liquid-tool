@@ -3128,7 +3128,8 @@ function pkMixNorm(P){const m=P.mix||{},s=Object.values(m).reduce((a,b)=>a+b,0);
 function pkNote(P){const m=P.mix||{},s=Object.values(m).reduce((a,b)=>a+b,0);P.note=s>0?'Zakflesje: '+Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([n,v])=>Math.round(v/s*100)+'% '+n).join(' · '):'Zakflesje (leeg)'}
 function pkNew(){if(pkAll().length>=4)return toast('ℹ️ Maximaal 4 zakflesjes');const n=pkAll().length,nm=($('pkName').value||'').trim()||('👜 Zakflesje'+(n?' '+(n+1):'')),cap=Math.max(0,parseFloat(String($('pkCap').value).replace(',','.'))||0);const t=Date.now();undoPush('Zakflesje aangemaakt');
  liquids.unshift({id:t,t,name:nm,ml:0,nic:0,vg:0,nt:'freebase',flavors:[],note:'Zakflesje (leeg)',date:dqLoc(t),cpm:0,pocket:true,cap,mix:{}});svLiq();try{renderLiquids();renderBlend()}catch{}pkRender();toast('✅ '+nm+' aangemaakt')}
-function pkAdd(id){const P=pkGet(id),S=liq(($('pkSrc-'+id)||{}).value);if(!P)return;if(!S||S.pocket)return toast('⚠️ Kies de fles waaruit je vult');let a=parseFloat(String($('pkMl-'+id).value).replace(',','.'))||0;if(!(a>0))return toast('⚠️ Geef het aantal ml');
+function pkAdd(id){return pkDo(pkGet(id),liq(($('pkSrc-'+id)||{}).value),parseFloat(String(($('pkMl-'+id)||{}).value).replace(',','.'))||0)}
+function pkDo(P,S,a){if(!P)return false;if(!S||S.pocket){toast('⚠️ Kies de fles waaruit je vult');return false}if(!(a>0)){toast('⚠️ Geef het aantal ml');return false}
  if(a>(+S.ml||0)){a=+S.ml||0;if(!(a>0))return toast('⚠️ Die fles is leeg');toast('ℹ️ Maar '+fmtMl(a)+' ml beschikbaar in '+S.name)}
  if(P.cap>0&&P.ml+a>P.cap+1e-9){a=Math.max(0,P.cap-P.ml);if(!(a>0))return toast('⚠️ Het zakflesje is vol');toast('ℹ️ Beperkt tot '+fmtMl(a)+' ml: het zakflesje is dan vol')}
  if(P.ml>0&&S.nt&&P.nt&&S.nt!==P.nt&&!confirm('Je mengt '+(S.nt==='salts'?'nic-salt':'freebase')+' met '+(P.nt==='salts'?'nic-salt':'freebase')+' in je zakflesje. Doorgaan?'))return;
@@ -3136,7 +3137,7 @@ function pkAdd(id){const P=pkGet(id),S=liq(($('pkSrc-'+id)||{}).value);if(!P)ret
  P.nic=+(w0*(+P.nic||0)+wa*(+S.nic||0)).toFixed(3);P.vg=+(w0*(+P.vg||0)+wa*(+S.vg||0)).toFixed(2);P.cpm=+(w0*(+P.cpm||0)+wa*(+S.cpm||0)).toFixed(5);
  const f=new Map();(P.flavors||[]).forEach(x=>f.set(x.name,w0*(+x.pct||0)));(S.flavors||[]).forEach(x=>f.set(x.name,(f.get(x.name)||0)+wa*(+x.pct||0)));P.flavors=[...f.entries()].map(([name,pct])=>({name,pct:+pct.toFixed(3)})).filter(x=>x.pct>.001).sort((x,y)=>y.pct-x.pct);
  if(m0<=0)P.nt=S.nt||P.nt;P.mix=P.mix||{};P.mix[S.name]=(P.mix[S.name]||0)+a;P.ml=+m1.toFixed(2);S.ml=+Math.max(0,(+S.ml||0)-a).toFixed(2);pkNote(P);
- svLiq();try{renderLiquids();renderBlend()}catch{}pkRender();toast(`👜 +${fmtMl(a)} ml uit ${S.name} · ${P.name} ${fmtMl(P.ml)} ml`)}
+ svLiq();try{renderLiquids();renderBlend()}catch{}pkRender();toast(`👜 +${fmtMl(a)} ml uit ${S.name} · ${P.name} ${fmtMl(P.ml)} ml`);return true}
 function pkFill(did,srcId){const d=devOf(did);if(!d)return;const L=liq(srcId);if(!L)return toast('⚠️ Geen bron gevonden');if(!(+L.ml>0))return toast('⚠️ '+L.name+' is leeg');
  const old=d.liq;d.liq=L.id;try{pfAdd(did)}finally{d.liq=old;store('vape_devs',devs)}pkRender()}
 function pkFillFrom(did){const v=($('pkAlt')||{}).value;if(!v)return toast('⚠️ Kies eerst de fles waaruit je rechtstreeks vult');pkFill(did,v)}
@@ -6730,7 +6731,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.86.0';
+var APPV='8.87.0';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
@@ -8330,3 +8331,21 @@ async function cqTip(i){const b=steep[i];if(!b)return;try{const r=(saved.find(x=
 (function(){const o=tmPanel;tmPanel=function(b,i){return o(b,i)+(b&&b.tip?'<div class="sub" style="margin-top:6px">🤖 '+esc(b.tip)+'</div>':'')}})();
 cqOptInit();cqChatDraw();
 (function(){const o=cqSave;cqSave=function(){o.apply(this,arguments);cqChatDraw()}})();
+
+/* v8.87.0: zakflesje bijvullen uit een andere fles, rechtstreeks in het Opvullen-scherm */
+var QFZ={t:'',s:'',m:'',open:false};
+function qfZkRead(){const g=id=>($(id)||{}).value;if($('qfZkT')){QFZ.t=g('qfZkT')||'';QFZ.s=g('qfZkS')||'';QFZ.m=g('qfZkM')||''}}
+function qfZkVol(){qfZkRead();const P=pkGet(QFZ.t),S=liq(QFZ.s);if(!P||!S)return toast('⚠️ Kies eerst het zakflesje en de fles');if(!(P.cap>0))return toast('ℹ️ Dit zakflesje heeft geen vaste inhoud');const a=Math.max(0,Math.min(P.cap-(+P.ml||0),+S.ml||0));if(!(a>0))return toast(P.cap-(+P.ml||0)<=0?'⚠️ Het zakflesje is al vol':'⚠️ Die fles is leeg');QFZ.m=String(+a.toFixed(1));$('qfZkM').value=QFZ.m}
+function qfZkGo(){qfZkRead();const P=pkGet(QFZ.t),S=liq(QFZ.s);if(!P)return toast('⚠️ Kies het zakflesje');const ok=pkDo(P,S,parseFloat(String(QFZ.m).replace(',','.'))||0);if(ok){try{store('vape_qf_zkt',QFZ.t);store('vape_qf_zks',QFZ.s)}catch{}QFZ.m='';QFZ.open=true;qfDraw()}}
+(function(){const o=qfDraw;qfDraw=function(){const r=o.apply(this,arguments);try{const b=$('qfBody');if(!b||b.querySelector('#qfZk'))return r;
+ const A=pkAll();if(!A.length)return r;const f1=n=>String(+(+n).toFixed(1)).replace('.',',');
+ if(!A.some(p=>String(p.id)===String(QFZ.t))){const pr=String(load('vape_qf_zkt','')),sel=liq(QF&&QF.liq);QFZ.t=(sel&&sel.pocket)?String(sel.id):(A.some(p=>String(p.id)===pr)?pr:String(A[0].id))}
+ const src=liquids.filter(l=>l&&!l.pocket&&+l.ml>0);if(!src.some(l=>String(l.id)===String(QFZ.s)))QFZ.s=(()=>{const q=String(load('vape_qf_zks',''));return src.some(l=>String(l.id)===q)?q:''})();
+ const P=pkGet(QFZ.t),free=P&&P.cap>0?Math.max(0,P.cap-(+P.ml||0)):null;
+ const h='<details id="qfZk" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--bd,#3a3f4b)"'+(QFZ.open?' open':'')+' ontoggle="QFZ.open=this.open"><summary style="cursor:pointer;color:var(--sky,#38bdf8);font-weight:600">👜 Zakflesje bijvullen uit een andere fles</summary>'
+  +'<div class="fg" style="margin-top:8px"><label>Zakflesje</label><select id="qfZkT" onchange="qfZkRead();qfDraw()">'+A.map(p=>'<option value="'+esc(String(p.id))+'"'+(String(p.id)===String(QFZ.t)?' selected':'')+'>'+esc(p.name)+' · '+f1(p.ml)+(p.cap>0?' / '+f1(p.cap):'')+' ml</option>').join('')+'</select></div>'
+  +'<div class="fg"><label>Uit fles</label><select id="qfZkS" onchange="qfZkRead()"><option value="">Kies een fles</option>'+src.map(l=>'<option value="'+esc(String(l.id))+'"'+(String(l.id)===String(QFZ.s)?' selected':'')+'>'+esc(l.name)+' · '+f1(l.ml)+' ml · '+f1(l.nic)+' mg · '+f1(l.vg)+'% VG</option>').join('')+'</select></div>'
+  +'<div class="fg"><label>Hoeveel (ml)'+(free!=null?' <small class="hint">nog '+f1(free)+' ml vrij</small>':'')+'</label><input type="number" id="qfZkM" inputmode="decimal" min="0" step="0.5" value="'+esc(QFZ.m)+'" oninput="QFZ.m=this.value"></div>'
+  +'<div class="g2"><button class="b2" onclick="qfZkVol()">↥ Tot vol</button><button class="b1" onclick="qfZkGo()">➕ Bijvullen</button></div>'
+  +(src.length?'':'<p class="note" style="margin-top:8px">Geen andere fles met inhoud gevonden.</p>')+'</details>';
+ const pod=b.querySelector('#qfPod');if(pod)pod.insertAdjacentHTML('beforebegin',h);else b.insertAdjacentHTML('beforeend',h)}catch(e){}return r}})();
