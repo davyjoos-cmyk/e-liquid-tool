@@ -6731,7 +6731,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.89.1';
+var APPV='8.89.2';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
@@ -8405,7 +8405,7 @@ document.addEventListener('visibilitychange',()=>{try{if(!sy2On())return;if(docu
 
 
 /* v8.89.1: Inventaris-scherm (lijst links, detail rechts: wegen, aanpassen, toevoegen) */
-var IV={k:'a',sel:null,q:'',f:'all',add:0,step:5};
+var IV={k:'a',sel:null,q:'',f:'all',add:0,step:5,auto:!!load('vape_ivauto',0)};
 (function(){const p=document.createElement('div');p.id='tab-ivx';p.className='pane';p.innerHTML='<div id="ivBox"></div>';document.querySelector('.app').appendChild(p);
  const s=document.createElement('style');s.textContent='#ivBox{display:flex;flex-direction:column;gap:12px}#ivTop{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#ivTop input[type=search]{flex:1 1 180px;min-width:0}#ivGrid{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}'+
  '@media(min-width:760px){#ivGrid{grid-template-columns:minmax(260px,2fr) 3fr}#ivList{max-height:calc(100vh - 190px);overflow-y:auto;overscroll-behavior:contain}#ivDet{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow-y:auto;overscroll-behavior:contain}}'+
@@ -8441,6 +8441,7 @@ function ivDetail(){const el=$('ivDet');if(!el)return;if(IV.add){return ivAddFor
  <div class="ch" style="margin-top:14px"><span class="ct">⚖️ Wegen</span></div>
  <div class="g2 ivw"><div class="fg"><label>Volle fles incl. dop (g)</label><input id="ivG" inputmode="decimal" placeholder="bijv. 62,4" oninput="ivCalc()"></div><div class="fg"><label>Lege fles / tarra (g)</label><input id="ivT" inputmode="decimal" value="${t>0?String(t).replace('.',','):''}" oninput="ivCalc()"></div></div>
  <div id="ivWo" style="margin-top:8px"></div><div class="g2" style="margin-top:8px"><button class="b1" id="ivWb" onclick="ivWApply()" disabled>✅ Zet op gewogen waarde</button><button class="b2" onclick="ivTareSave()">💾 Tarra opslaan</button></div>
+ <div class="g2" style="margin-top:10px"><button class="b2" onclick="ivNext(-1)">◀ Vorige</button><button class="b2" onclick="ivNext(1)">Volgende ▶</button></div><label class="note" style="display:flex;gap:8px;align-items:center;margin:10px 0 0"><input type="checkbox" ${IV.auto?'checked':''} onchange="IV.auto=this.checked;store('vape_ivauto',this.checked?1:0)"> Na het wegen automatisch naar de volgende</label>
  ${typeof whHTML==='function'?whHTML(o):''}${A?`<button class="b2" style="width:100%;margin-top:12px" onclick="switchTab('inv')">✏️ Alle gegevens bewerken (Voorraad)</button>`:''}</div>`;ivCalc()}
 function ivAdj(d){const o=ivCur();if(!o||!d)return;if(IV.k==='a'){const i=inventory.indexOf(o);cntAdj(i,d)}else{undoPush('Liquid aangepast',1);o.ml=Math.max(0,+((+o.ml||0)+d).toFixed(2));o.est=false;svLiq();renderLiquids();try{renderBlend()}catch{}}ivList();ivDetail()}
 function ivSetMl(){const o=ivCur(),v=v6n($('ivM').value);if(!o)return;if($('ivM').value.trim()===''||v<0)return toast('⚠️ Vul een aantal ml in');ivAdj(+(v-(+o.ml||0)).toFixed(2)||0);toast('✅ '+o.name+': '+ivF(o.ml)+' ml')}
@@ -8452,7 +8453,7 @@ function ivWApply(){const o=ivCur();if(!o)return;const g=v6n($('ivG').value),t=v
  const ml=+Math.max(0,(g-t)/ivDens(o)).toFixed(1);undoPush('Gewogen');
  if(IV.k==='a'){const i=inventory.indexOf(o),d=+(ml-(+o.ml||0)).toFixed(2);if(o.fl&&o.fl.length){if(d)cntAdj(i,d)}else o.ml=ml;whAdd(o,g,t,ml);if(t>0&&!ebRowByKey(o.bt)&&!(tareFor(o).w>0))o.tare=t;store('vape_inv_master',inventory);try{renderInventory()}catch{}try{calculate()}catch{}}
  else{o.ml=ml;whAdd(o,g,t,ml);o.est=false;svLiq();renderLiquids();try{renderBlend()}catch{}}
- toast('⚖️ '+o.name+': '+ivF(ml)+' ml');ivList();ivDetail()}
+ toast('⚖️ '+o.name+': '+ivF(ml)+' ml');ivList();ivDetail();if(IV.auto)ivNext(1)}
 function ivTareSave(){const o=ivCur();if(!o)return;const t=v6n($('ivT').value);if(!(t>0))return toast('⚠️ Vul het gewicht van de lege fles in');
  const rw=ebRowByKey(o.bt);if(rw){const e=ebLoad(),q=e.l.find(x=>x.id===rw.id);q.w=Math.round(t*100)/100;ebSave(e);try{ebRender()}catch{}return toast('✅ Gewicht van '+ebName(q)+' bijgewerkt: '+t+' g')}
  if(IV.k==='a'){undoPush('Tarra');o.tare=t;store('vape_inv_master',inventory)}else{const s=Math.round(o.bottle||0);if(!s){undoPush('Tarra');o.tare=t;svLiq()}else{const m=load('vape_bttare',{});m[s]=t;store('vape_bttare',m)}}
@@ -8471,3 +8472,5 @@ function ivAddSave(){const n=($('ivAn').value||'').trim();if(!n)return toast('�
 (function(){const o=switchTab;switchTab=function(id){const r=o.apply(this,arguments);if(id==='ivx')ivDraw();return r};
  ['renderInventory','renderLiquids'].forEach(fn=>{const f=window[fn];if(typeof f!=='function')return;window[fn]=function(){const r=f.apply(this,arguments);try{const p=$('tab-ivx');if(p&&p.classList.contains('on')&&!window.__ivBusy){window.__ivBusy=1;try{ivList();if(!IV.add)ivDetail()}finally{window.__ivBusy=0}}}catch{}return r}});
  try{const n=load('vape_navord',null);if(Array.isArray(n)&&!n.includes('ivx')){const i=n.indexOf('inv');n.splice(i<0?n.length:i+1,0,'ivx');store('vape_navord',n)}navDraw()}catch{}})();
+
+function ivNext(d){const R=ivItems();if(!R.length)return;let i=R.findIndex(x=>x.id===String(IV.sel));i=i<0?(d>0?0:R.length-1):i+d;if(i<0||i>=R.length)return toast(d>0?'✅ Einde van de lijst':'Begin van de lijst');IV.sel=R[i].id;IV.add=0;ivList();ivDetail();try{const r=document.querySelector('#ivList .ivr.on');if(r)r.scrollIntoView({block:'nearest'});$('ivG').focus()}catch{}}

@@ -1,0 +1,14 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});let n=0;const ok=(c,m)=>{if(!c){console.log('FAIL',m);n++}};
+const p=await b.newPage({viewport:{width:1280,height:800}});const e=[];p.on('pageerror',x=>e.push(x.message));await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1200);
+const R=await p.evaluate(()=>{const r={};try{tourClose()}catch{};
+ inventory=['A','B','C'].map((x,i)=>({id:i+1,name:x+' aroma',ml:10,size:30,price:3,tare:20}));store('vape_inv_master',inventory);
+ switchTab('ivx');IV.auto=false;document.querySelector('#ivList .ivr').click();r.s0=IV.sel;
+ ivNext(1);r.s1=IV.sel;r.focus=document.activeElement&&document.activeElement.id;ivNext(1);r.s2=IV.sel;ivNext(1);r.end=IV.sel;ivNext(-1);r.back=IV.sel;
+ IV.sel='1';ivDetail();IV.auto=true;$('ivT').value='20';$('ivG').value='45';ivCalc();ivWApply();r.auto=IV.sel;r.w=inventory[0].ml>10;
+ IV.auto=false;IV.f='out';ivDraw();ivNext(1);r.empty=IV.sel;
+ return r});
+console.log(JSON.stringify(R));
+ok(R.s0==='1'&&R.s1==='2'&&R.s2==='3','volgende');ok(R.end==='3','einde blijft op laatste');ok(R.back==='2','vorige');ok(R.focus==='ivG','focus op gewicht');
+ok(R.auto==='2'&&R.w,'automatisch naar volgende na wegen');ok(!e.length,'fouten '+e.join(';'));
+console.log(n?'FOUT':'ALLES OK');await b.close();process.exit(n?1:0)})();
