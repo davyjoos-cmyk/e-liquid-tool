@@ -1,6 +1,6 @@
 const {chromium}=require('/opt/npm-tools/node_modules/playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});let n=0;const ok=(c,m)=>{if(!c){console.log('FAIL',m);n++}};
-const p=await b.newPage({viewport:{width:1280,height:800}});const e=[];p.on('pageerror',x=>e.push(x.message));await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1200);
+const p=await b.newPage({viewport:{width:1280,height:800}});p.on('dialog',d=>d.accept());const e=[];p.on('pageerror',x=>e.push(x.message));await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1200);
 const R=await p.evaluate(()=>{const r={};try{tourClose()}catch{};
  inventory=['A','B','C'].map((x,i)=>({id:i+1,name:x+' aroma',ml:10,size:30,price:3,tare:20}));store('vape_inv_master',inventory);
  switchTab('ivx');IV.auto=false;document.querySelector('#ivList .ivr').click();r.s0=IV.sel;

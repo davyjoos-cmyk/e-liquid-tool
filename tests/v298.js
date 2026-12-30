@@ -1,6 +1,6 @@
 const {chromium}=require('/opt/npm-tools/node_modules/playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});let n=0;const ok=(c,m)=>{if(!c){console.log('FAIL',m);n++}};
-const p=await b.newPage({viewport:{width:1280,height:800}});const e=[];p.on('pageerror',x=>e.push(x.message));await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1200);
+const p=await b.newPage({viewport:{width:1280,height:800}});p.on('dialog',d=>d.accept());const e=[];p.on('pageerror',x=>e.push(x.message));await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1200);
 const R=await p.evaluate(async()=>{const r={};try{tourClose()}catch{};
  inventory=[{id:11,name:'Capella - Sweet Strawberry',ml:20,size:30,price:3},{id:12,name:'TPA - Bavarian Cream',ml:2,size:30,price:3},{id:13,name:'FA - Vanilla',ml:0,size:30,price:3}];store('vape_inv_master',inventory);
  liquids=[{id:21,t:1,date:'1/1/2026',name:'Custard',ml:40,nic:3,vg:70,nt:'freebase',flavors:[],bottle:60,cpm:0}];svLiq();
