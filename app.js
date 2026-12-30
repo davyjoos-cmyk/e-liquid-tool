@@ -3997,7 +3997,7 @@ function lvBt(){const s=$('lvBt');if(!s||!s.value)return;const b=lvBtList().find
  $('lvHf').value=(cap/(Math.PI*ri*ri/1000)+b.B).toFixed(1)}
 /* herstelpunten: laatste 5 toestanden, bewaard in IndexedDB */
 var RP={db:null,N:5,last:0,gap:5e3,arm:0};
-var LS_SKIP=/^vape_(akey|devid|lastbackup|natbk|natids|ntsent|ntfinit|sync|synct|btp|bksnooze|vers|natcal)$/,LS_DONE=/^vape_(inv_master|steep_master|saved_recipes|log|prices|bases|liquids|bottles|devs|podinv|gear|setups|disp|dispu|meas|badges|cnt)$/;
+var LS_SKIP=/^vape_(akey|sy2|sy2on|devid|lastbackup|natbk|natids|ntsent|ntfinit|sync|synct|btp|bksnooze|vers|natcal)$/,LS_DONE=/^vape_(inv_master|steep_master|saved_recipes|log|prices|bases|liquids|bottles|devs|podinv|gear|setups|disp|dispu|meas|badges|cnt)$/;
 function bkStamp(){const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'_'+z(d.getHours())+'-'+z(d.getMinutes())+'-'+z(d.getSeconds())}
 function lsAll(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('vape_')===0&&!LS_SKIP.test(k)&&(k!=='vape_img'||lsNum('vape_imgbk',0))){let v=localStorage.getItem(k);if(k==='vape_cfg'){try{const c=JSON.parse(v);c.key='';c.ok=false;v=JSON.stringify(c)}catch{}}o[k]=v}}}catch{}return o}
 function lsRestore(s){let n=0;if(!s||typeof s!=='object')return 0;Object.keys(s).forEach(k=>{if(k.indexOf('vape_')!==0||LS_SKIP.test(k)||LS_DONE.test(k)||typeof s[k]!=='string')return;if(k==='vape_cfg'){try{const c=JSON.parse(s[k]),cur=load('vape_cfg',{});c.key=cur.key||'';c.ok=!!cur.ok;s[k]=JSON.stringify(c)}catch{}}try{localStorage.setItem(k,s[k]);n++}catch{}});return n}
@@ -6731,7 +6731,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.87.0';
+var APPV='8.88.0';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
@@ -8349,3 +8349,42 @@ function qfZkGo(){qfZkRead();const P=pkGet(QFZ.t),S=liq(QFZ.s);if(!P)return toas
   +'<div class="g2"><button class="b2" onclick="qfZkVol()">↥ Tot vol</button><button class="b1" onclick="qfZkGo()">➕ Bijvullen</button></div>'
   +(src.length?'':'<p class="note" style="margin-top:8px">Geen andere fles met inhoud gevonden.</p>')+'</details>';
  const pod=b.querySelector('#qfPod');if(pod)pod.insertAdjacentHTML('beforebegin',h);else b.insertAdjacentHTML('beforeend',h)}catch(e){}return r}})();
+
+/* v8.88.0: slimme synchronisatie (overdracht): de nieuwste gegevens volgen je van toestel naar toestel */
+var SY2K=/^vape_(inv_master|steep_master|saved_recipes|log|bases|liquids|bottles|devs|podinv|gear|setups|disp|dispu|meas|emptybt)$/,SY2A={apply:false,ready:false,busy:false,tm:0,last:0};
+function sy2(){const s=load('vape_sy2',{p:0,d:0,msg:'',mt:0});return s&&typeof s==='object'?s:{p:0,d:0,msg:'',mt:0}}
+function sy2Save(s){try{localStorage.setItem('vape_sy2',JSON.stringify(s))}catch{}}
+function sy2On(){return !!load('vape_sy2on',0)&&NAT.ok}
+function sy2Dirty(){const s=sy2();s.d=Date.now();sy2Save(s);if(sy2On()){clearTimeout(SY2A.tm);SY2A.tm=setTimeout(()=>sy2Push(),45000)}}
+(function(){const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{if(this===localStorage&&!SY2A.apply&&SY2K.test(k)&&localStorage.getItem(k)!==String(v))sy2Dirty()}catch{}return o.apply(this,arguments)}})();
+function sy2Count(d){return['inventory','savedRecipes','liquids','mixLog','steepBatches','bases'].reduce((n,k)=>n+(Array.isArray(d&&d[k])?d[k].length:0),0)}
+async function sy2Snap(){try{await natP('FolderBackup').write({name:'eliquid-backup-voorsync-'+bkStamp()+'.json',data:await natBackupText(),keep:14})}catch{}}
+async function sy2Apply(x){const d=JSON.parse(JSON.stringify(x.d)),ls=d.ls||{};delete d.settings;delete d.ls;SY2A.apply=true;
+ try{importBackup({target:{files:[new File([JSON.stringify(d)],'sync.json',{type:'application/json'})]}});await new Promise(r=>setTimeout(r,1500));const keep={};['vape_emptybt','vape_shops'].forEach(k=>{if(typeof ls[k]==='string')keep[k]=ls[k]});lsRestore(keep)}
+ finally{await new Promise(r=>setTimeout(r,300));SY2A.apply=false}}
+async function sy2Push(force,keep){if(!sy2On()||!SY2A.ready)return;if(SY2A.busy&&!force)return;const S=sy2();if(!force&&S.p&&S.d<=S.p)return;
+ try{const txt=await natBackupText(),m=/"exportDate":\s*"([^"]+)"/.exec(txt),t=m?Date.parse(m[1]):Date.now();await natP('FolderBackup').write({name:SY_PFX+syDev()+'.json',data:txt,keep:14});const s=sy2();s.p=t;if(s.d<=t)s.d=0;if(!keep){s.msg='Gegevens naar de map gezet';s.mt=Date.now()}sy2Save(s)}
+ catch(e){const s=sy2();s.msg='Wegschrijven mislukt: '+natMsg(e).slice(0,50);s.mt=Date.now();sy2Save(s)}try{syRender()}catch{}}
+async function sy2Run(quiet){if(!NAT.ok){if(!quiet)toast('ℹ️ Slim synchroniseren werkt alleen in de apk');return}
+ if(SY2A.busy)return;const bk=load('vape_natbk',{});if(!bk.on){if(!quiet)toast('⚠️ Kies eerst een map bij "Automatische back-up".');return}
+ SY2A.busy=true;SY2A.last=Date.now();let msg='',err='';
+ try{const P=natP('FolderBackup');let r;try{r=await P.readAll({prefix:SY_PFX})}catch(e){throw new Error('Andere toestellen lezen lukt niet: '+natMsg(e).slice(0,50))}
+  const me=SY_PFX+syDev()+'.json',rem=[];
+  ((r&&r.files)||[]).forEach(f=>{if(f.name===me)return;try{const d=JSON.parse(f.data),t=Date.parse((d&&d.exportDate)||'');if(t>0)rem.push({name:f.name,d,t})}catch{}});
+  rem.sort((a,b)=>b.t-a.t);const S=sy2(),newer=rem.filter(x=>x.t>S.p);SY2A.ready=true;
+  const nm=x=>x.name.replace(SY_PFX,'').replace(/\.json$/,''),when=x=>new Date(x.t).toLocaleString('nl-BE'),pmax=Math.max(0,...newer.map(x=>x.t));
+  if(newer.length){
+   if(!S.p){await sy2Snap();undoPush('Eerste synchronisatie');let a=0;rem.forEach(x=>{a+=syMerge(x.d).added});msg='Eerste keer: '+a+' nieuwe items toegevoegd';const s=sy2();s.p=pmax;s.d=Math.max(s.d,Date.now());s.msg=msg;s.mt=Date.now();sy2Save(s)}
+   else if(S.d<=S.p){const x=newer[0],lc=sy2Count({inventory,savedRecipes:saved,liquids,mixLog:log,steepBatches:steep,bases}),rc=sy2Count(x.d);
+    if(lc>=20&&rc<lc*.5&&!confirm('Het andere toestel ('+nm(x)+') heeft veel minder gegevens ('+rc+' tegenover '+lc+' hier). Toch overnemen?')){msg='Overnemen geannuleerd';const s=sy2();s.p=pmax;s.d=Math.max(s.d,Date.now());s.msg=msg;s.mt=Date.now();sy2Save(s)}
+    else{await sy2Snap();await sy2Apply(x);msg='Gegevens van '+nm(x)+' ('+when(x)+') overgenomen';const s=sy2();s.p=Math.max(Date.now(),pmax);s.d=0;s.msg=msg;s.mt=Date.now();sy2Save(s)}}
+   else{await sy2Snap();undoPush('Gesynchroniseerd');let a=0,c=0;newer.forEach(x=>{const m=syMerge(x.d);a+=m.added;c+=m.conf});msg='Beide toestellen waren gewijzigd: '+a+' nieuwe items samengevoegd'+(c?', '+c+' verschillen (lokaal blijft staan)':'');const s=sy2();s.p=pmax;s.d=Math.max(s.d,Date.now());s.msg=msg;s.mt=Date.now();sy2Save(s)}}
+  SY2A.busy=false;await sy2Push(false,!!msg)}
+ catch(e){err=e.message||String(e);const s=sy2();s.msg='❌ '+err.slice(0,80);s.mt=Date.now();sy2Save(s)}
+ SY2A.busy=false;if(msg)toast('☁️ '+msg);else if(err&&!quiet)toast('❌ '+err.slice(0,80));else if(!quiet)toast('☁️ Alles is bij');try{syRender()}catch{}}
+function sy2Tog(on){store('vape_sy2on',on?1:0);if(on){store('vape_sync',0);SY2A.ready=false;SY2A.busy=false;sy2Run(false)}else clearTimeout(SY2A.tm);syRender()}
+(function(){const o=syRun;syRun=function(q){return sy2On()?sy2Run(q):o.apply(this,arguments)}})();
+(function(){const o=syRender;syRender=function(){o.apply(this,arguments);try{const el=$('syBox');if(!el)return;const S=sy2(),on=!!load('vape_sy2on',0);
+ el.insertAdjacentHTML('afterbegin',`<div id="sy2Box" style="margin-bottom:12px;padding:10px;border:1px solid var(--ac);border-radius:12px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${on?'checked':''} ${NAT.ok?'':'disabled'} onchange="sy2Tog(this.checked)" style="width:22px;height:22px"> <b>☁️ Slim synchroniseren</b></label><p class="note" style="margin:8px 0 0">Voor als je telefoon en tablet na elkaar gebruikt. Bij het openen neemt dit toestel de nieuwste gegevens van het andere toestel over (ook wijzigingen en verwijderingen), zolang je hier niets veranderd hebt. Zijn er op beide toestellen wijzigingen, dan voegt de app ze samen. Vóór elke overname komt er een back-up in de map. Je wijzigingen gaan 45 seconden na je laatste aanpassing of bij het sluiten naar de map. Zet dit op beide toestellen aan en kies op beide dezelfde map.</p>${NAT.ok?'':'<div class="sub" style="margin-top:6px">📱 Werkt alleen in de apk.</div>'}${on&&S.msg?'<div class="sub" style="margin-top:6px">Laatst: '+esc(S.msg)+(S.mt?' · '+esc(new Date(S.mt).toLocaleString('nl-BE')):'')+'</div>':''}</div>`)}catch{}}})();
+setTimeout(()=>{try{if(sy2On())sy2Run(true)}catch{}},6000);
+document.addEventListener('visibilitychange',()=>{try{if(!sy2On())return;if(document.hidden){clearTimeout(SY2A.tm);sy2Push()}else if(Date.now()-SY2A.last>3*60000)sy2Run(true)}catch{}});
