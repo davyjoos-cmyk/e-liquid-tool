@@ -6731,7 +6731,7 @@ v8515Init();
 
 /* ===== v8.53.4: instellingenzoeker, eenvoudige modus, app-dagboek ===== */
 Object.assign(IXD,{"allescontroleren":["Loop je aroma's, liquids, basis, apparaten en materiaal één voor één af. Bevestig, pas de hoeveelheid of naam aan, of haal iets weg.","controle inventaris inventariseren tellen nakijken alles"],"instellingenzoeken":["Zoek in de instellingen en kaarten van de app en spring er meteen naartoe.","zoeken instellingen opties vinden kaart"],"eenvoudigemodus":["Een afgeslankte app met alleen Mixen en Voorraad, voor als je even geen zin hebt in de rest.","eenvoudig simpel afgeslankt minder tabbladen"],"appdagboek":["Noteer wat niet werkte zoals je hoopte. De app bewaart er de context bij, zodat je het kunt delen.","dagboek feedback probleem notitie fout melden"]});
-var APPV='8.88.0';
+var APPV='8.89.0';
 /* instellingenzoeker */
 var STZ={all:0};
 function stzTxt(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('button,select,.ixi,script,style'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t)}return srN(o.join(' '))}
@@ -8388,3 +8388,17 @@ function sy2Tog(on){store('vape_sy2on',on?1:0);if(on){store('vape_sync',0);SY2A.
  el.insertAdjacentHTML('afterbegin',`<div id="sy2Box" style="margin-bottom:12px;padding:10px;border:1px solid var(--ac);border-radius:12px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${on?'checked':''} ${NAT.ok?'':'disabled'} onchange="sy2Tog(this.checked)" style="width:22px;height:22px"> <b>☁️ Slim synchroniseren</b></label><p class="note" style="margin:8px 0 0">Voor als je telefoon en tablet na elkaar gebruikt. Bij het openen neemt dit toestel de nieuwste gegevens van het andere toestel over (ook wijzigingen en verwijderingen), zolang je hier niets veranderd hebt. Zijn er op beide toestellen wijzigingen, dan voegt de app ze samen. Vóór elke overname komt er een back-up in de map. Je wijzigingen gaan 45 seconden na je laatste aanpassing of bij het sluiten naar de map. Zet dit op beide toestellen aan en kies op beide dezelfde map.</p>${NAT.ok?'':'<div class="sub" style="margin-top:6px">📱 Werkt alleen in de apk.</div>'}${on&&S.msg?'<div class="sub" style="margin-top:6px">Laatst: '+esc(S.msg)+(S.mt?' · '+esc(new Date(S.mt).toLocaleString('nl-BE')):'')+'</div>':''}</div>`)}catch{}}})();
 setTimeout(()=>{try{if(sy2On())sy2Run(true)}catch{}},6000);
 document.addEventListener('visibilitychange',()=>{try{if(!sy2On())return;if(document.hidden){clearTimeout(SY2A.tm);sy2Push()}else if(Date.now()-SY2A.last>3*60000)sy2Run(true)}catch{}});
+
+/* v8.89.0: tabletweergave (breed scherm): zijbalk links, Mixen in twee vensters */
+(function(){const s=document.createElement('style');s.id='tabletCss';s.textContent='@media(min-width:760px) and (min-height:600px){'+
+ 'body{padding:12px 14px 24px 112px!important}'+
+ '.app{max-width:1360px!important}'+
+ 'nav{left:10px!important;right:auto!important;top:10px!important;bottom:10px!important;transform:none!important;width:86px!important;flex-direction:column!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-mask-image:none!important;mask-image:none!important;border-radius:20px!important;gap:4px!important;padding:8px 5px!important}'+
+ 'nav button{flex:0 0 auto!important;width:100%!important;min-width:0!important;min-height:62px;padding:9px 2px!important;font-size:.68rem!important;justify-content:center!important}'+
+ 'nav button i{font-size:1.4rem!important;height:1.8rem!important}'+
+ '#undoBar{left:112px!important}#crmBtn{left:104px!important}#backPill{left:104px!important}#bkBar{left:104px!important}#toast{left:calc(50% + 48px)}'+
+ '}@media(min-width:1000px) and (min-height:600px){#tab-calc{max-width:none!important;width:100%!important}'+
+ '#sec-g-calc-calc{display:grid!important;grid-template-columns:minmax(400px,5fr) minmax(0,6fr);column-gap:16px;row-gap:0!important;align-items:start}'+
+ '#sec-g-calc-calc>*{grid-column:2;margin-bottom:14px}'+
+ '#sec-g-calc-calc>.card:first-child{grid-column:1;grid-row:1/span 60;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow-y:auto;overscroll-behavior:contain}'+
+ '}';document.head.appendChild(s)})();

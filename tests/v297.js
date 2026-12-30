@@ -1,0 +1,12 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});let n=0;const ok=(c,m)=>{if(!c){console.log('FAIL',m);n++}};
+const run=async(w,h)=>{const p=await b.newPage({viewport:{width:w,height:h}});const e=[];p.on('pageerror',x=>e.push(x.message));await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1200);
+ const r=await p.evaluate(()=>{try{tourClose()}catch{};switchTab('calc');const nv=getComputedStyle($('nav')),g=document.getElementById('sec-g-calc-calc'),f=g.firstElementChild,l=f.getBoundingClientRect(),s=g.children[1]&&[...g.children].find(c=>c.offsetHeight&&c!==f);
+  return{col:nv.flexDirection,w:nv.width,grid:getComputedStyle(g).display,fx:l.left,sx:s?s.getBoundingClientRect().left:0,pos:getComputedStyle(f).position,sw:document.documentElement.scrollWidth,iw:innerWidth}});
+ r.e=e;await p.close();return r};
+const L=await run(1280,800),P=await run(820,1180),M=await run(390,800),S=await run(915,412);
+ok(L.col==='column'&&L.w==='86px','landscape: zijbalk');ok(L.grid==='grid'&&L.pos==='sticky'&&L.sx>L.fx+300,'landscape: recept links, resultaten rechts');ok(L.sw<=L.iw,'geen horizontale scroll L');
+ok(P.col==='column'&&P.grid!=='grid','portret: zijbalk, 1 kolom');ok(P.sw<=P.iw,'geen horizontale scroll P');
+ok(M.col==='row'&&M.grid!=='grid','telefoon blijft onderbalk');ok(S.col==='row','telefoon liggend (lage hoogte) blijft onderbalk');
+ok(![L,P,M,S].some(x=>x.e.length),'fouten');
+console.log(n?'FOUT':'ALLES OK',JSON.stringify({L,P}));await b.close();process.exit(n?1:0)})();
